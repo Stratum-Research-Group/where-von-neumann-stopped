@@ -202,8 +202,10 @@ def drive_arm(ag, port, on_s, off_s, seq, settle=32):
     ag.set(port[0], port[1], orig if had else U)
 
 
-def run_arm_construction(x1, y1, alpha, beta, target):
-    """Execute the 4-step Burks construction at cell level from the 4-cell origin tip."""
+def run_arm_construction(x1, y1, alpha, beta, xs_from_tape):
+    """Execute the 4-step Burks construction at cell level from the 4-cell origin tip,
+    taking gamma/delta states directly from `xs_from_tape` (read off physical tape L)."""
+    assert len(xs_from_tape) == alpha * beta
     origin_tip = {(0, 0): SR, (0, 1): SR, (1, 0): OR, (1, 1): OU}
     ag = ActiveGrid(dict(origin_tip))
 
@@ -233,19 +235,29 @@ def run_arm_construction(x1, y1, alpha, beta, target):
     for _ in range(y1 + beta):
         v_adv()
 
-    # Step 2
+    # Step 2: consume xs_from_tape directly in pass order (top-down, right-to-left)
+    coords = []
+    idx = 0
     for p in range(beta // 2):
         r_top = -(y1 + beta) + 2 * p
         r_bot = r_top + 1
         for _ in range(alpha - 2):
             h_adv()
         for col in range(x1 + 2 + alpha - 1, x1 + 3, -1):
-            h_ret(NAME_OF[target[(r_top, col)]], NAME_OF[target[(r_bot, col)]])
-        v_ret(NAME_OF[target[(r_top, x1 + 2)]], NAME_OF[target[(r_top, x1 + 3)]])
-        v_ret(NAME_OF[target[(r_bot, x1 + 2)]], NAME_OF[target[(r_bot, x1 + 3)]])
+            g_name = xs_from_tape[idx]
+            d_name = xs_from_tape[idx + 1]
+            idx += 2
+            coords.extend([(r_top, col), (r_bot, col)])
+            h_ret(g_name, d_name)
+        v_ret(xs_from_tape[idx], xs_from_tape[idx + 1])
+        coords.extend([(r_top, x1 + 2), (r_top, x1 + 3)])
+        idx += 2
+        v_ret(xs_from_tape[idx], xs_from_tape[idx + 1])
+        coords.extend([(r_bot, x1 + 2), (r_bot, x1 + 3)])
+        idx += 2
 
-    built_ok = all(ag.get(*k) == v for k, v in target.items())
-    built_xs = [NAME_OF[ag.get(*k)] for k in sorted(target.keys())]
+    built_xs = [NAME_OF[ag.get(*k)] for k in coords]
+    built_ok = (built_xs == list(xs_from_tape))
 
     # Step 3: inject starting stimulus (Fig. 49)
     drive_arm(ag, O_PORT, OR + 1, OR, "110001")
@@ -259,7 +271,7 @@ def run_arm_construction(x1, y1, alpha, beta, target):
         h_ret("U", "U")
 
     origin_ok = all(ag.get(*k) == v for k, v in origin_tip.items())
-    allowed = set(target.keys()) | set(origin_tip.keys())
+    allowed = set(coords) | set(origin_tip.keys())
     debris = [k for k, v in ag.cells.items() if v != U and k not in allowed]
     return built_ok, origin_ok, len(debris), built_xs
 
@@ -280,9 +292,15 @@ def main():
     stream, steps, chars_read = controller.Controller(read_chars).run()
     ctrl_ok = (chars_read == len(parent_tape) and stream == want_stream)
 
-    # 3. 29-state arm builds the 2x2 secondary automaton, injects, and withdraws
-    target = {(-2, 2): OD, (-2, 3): OL, (-1, 2): OR, (-1, 3): OU}
-    built_ok, origin_ok, debris, built_xs = run_arm_construction(0, 0, 2, 2, target)
+    # 3. 29-state arm builds the 2x2 secondary automaton directly from decoded tape xs
+    _, _, _, _, xs_from_tape = cu0_tape.decode(read_chars)
+    built_ok, origin_ok, debris, built_xs = run_arm_construction(0, 0, 2, 2, xs_from_tape)
+
+    # 3b. Sensitivity check: changing X[3] from T010 to T120 changes the built cell on the grid
+    alt_tape = cu0_tape.encode(0, 0, 2, 2, ["T030", "T020", "T000", "T120"])
+    _, _, _, _, alt_xs = cu0_tape.decode(read_physical_tape(alt_tape))
+    _, _, _, alt_built_xs = run_arm_construction(0, 0, 2, 2, alt_xs)
+    xs_wired_ok = (alt_built_xs != built_xs and alt_built_xs == alt_xs)
 
     # 4. Derive offspring tape from the actual built grid cells, write a fresh
     #    physical 29-state tape L_offspring, and read it back through the scanner
@@ -301,7 +319,8 @@ def main():
     checks = [
         ("physical 29-state tape L read (chars)", len(parent_tape), len(read_chars), tape_ok),
         ("CU-3 controller stream from physical L", len(want_stream), len(stream), ctrl_ok),
-        ("2x2 secondary cells built (4/4)", True, built_ok, built_ok),
+        ("2x2 secondary cells built from tape xs", True, built_ok, built_ok),
+        ("X-char change (T010->T120) changes grid", True, xs_wired_ok, xs_wired_ok),
         ("arm withdrawn to origin, 0 debris", 0, debris + (0 if origin_ok else 1), origin_ok and debris == 0),
         ("offspring physical tape read-back == parent", True, offspring_ok, offspring_ok),
         ("1-cell mutation differs at 1 of 18 chars", 1, diff_count, mut_detected),

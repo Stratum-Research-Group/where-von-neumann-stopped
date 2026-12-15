@@ -1,7 +1,7 @@
 {
  "gate": "CU-4",
  "verdict": "PASS",
- "at": "2026-12-15T22:38:00",
+ "at": "2026-12-15T22:45:05",
  "checks": [
   {
    "check": "physical 29-state tape L read (chars)",
@@ -16,7 +16,13 @@
    "ok": true
   },
   {
-   "check": "2x2 secondary cells built (4/4)",
+   "check": "2x2 secondary cells built from tape xs",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  },
+  {
+   "check": "X-char change (T010->T120) changes grid",
    "expected": "True",
    "measured": "True",
    "ok": true
