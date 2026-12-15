@@ -1350,7 +1350,7 @@ The lattice is 513 drawn cells: 304 gate body, 199 corridor, 10 register, in a b
 register it reads, so each position stacks under the last. The paper's own Figure 9 runs its rows
 sideways, but it carries each output down through Cross gates and vertical paths, and no Cross
 gate had been extracted when this was built (chapter 11 extracts it and shows the sideways route
-still does not exist).
+still does not exist in this library).
 
 ## The read is destructive, and not cleanly
 
@@ -3694,17 +3694,13 @@ thousand steps, losing only on the smallest. [measured]
 
 ## Time doubling
 
-Attempted, not finished, and the reason is worth recording because it is a design obstruction rather than a missing afternoon. Two formulations were worked through and both blow up. [measured]
-
-A sliding-window recursion needs a window that grows with the number of doublings, so the sub-problem count is exponential. An aligned-tree recursion needs the node's parent for context, which means restructuring the engine around a tree with parents, and a half-finished version would be a fast simulator whose results could not be trusted.
-
-So the position is: time doubling is bounded engineering with the dense stepper as an oracle, and it should be finished before any large run. It gates the 4.1-year figure, not the design.
+First attempted in two formulations that both blew up, and the reason was a design obstruction rather than a missing afternoon (`### The law behind it`, below). Time doubling was bounded engineering with the dense stepper as an oracle, to be finished before any large run: it gates the 4.1-year figure, not the design. [measured]
 
 Finishing it is four conditions (`tests/vn29-constructor/13-timedoubling-and-cu/`, `lib/hashdouble.py`). A claim that time doubling is finished names which of them it rests on.
 
 1. Correctness against the oracle. The stepper agrees with the dense stepper cell for cell, at the largest step count the dense stepper can reach, on a corpus fixed before the run. The corpus is four patterns: one steady, one growing, one sparse where empty space dominates, and one with recurrence so the memo is exercised. Equality of the whole grid, not a statistic. On our run (`TD-1` and `TD-6`, with multi-level `res_step` padding the root window by the full `2^m` light-cone margin on all four sides) the comparison is 42 cell-for-cell runs from 2^2 to 2^12 steps over four patterns, none differing, and 16 more to 2^16 by composition, where the oracle cannot reach. The sparse case is the gap sweep in condition 2. [measured]
 
-2. Cost that does not grow with the number of doublings. This is the condition both failed formulations violate: the sliding window's sub-problem count is exponential in the doubling count, and the aligned tree needs its parent for context. It is checkable without a run. No window grows with the doubling count. The node's transition takes no parent (`TD-4`: `res(nid)` takes one argument, agreeing on 5 of 5 plane offsets and 6 of 6 re-rooted depths). The branching factor has a fixed bound (`TD-3`: at most 1.80 against the structural ceiling of 13, with 24 `res` evaluations per rung from 2^10 to 2^16, ratio 1.00). The node count does not track empty space. The measured form of the last is a gap sweep (`TD-2`), the same live content separated by a growing gap, where the work counter stays flat and an area-paying stepper's does not: 1.10 (`409` to `449` distinct nodes) against 12.0 in dense wall time across a 64-fold gap (`1,118x` faster at gap 512). [measured]
+2. Cost that does not grow with the number of doublings. It is checkable without a run. No window grows with the doubling count. The node's transition takes no parent (`TD-4`: `res(nid)` takes one argument, agreeing on 5 of 5 plane offsets and 6 of 6 re-rooted depths). The branching factor has a fixed bound (`TD-3`: at most 1.80 against the structural ceiling of 13, with 24 `res` evaluations per rung from 2^10 to 2^16, ratio 1.00). The node count does not track empty space. The measured form of the last is a gap sweep (`TD-2`), the same live content separated by a growing gap, where the work counter stays flat and an area-paying stepper's does not: 1.10 (`409` to `449` distinct nodes) against 12.0 in dense wall time across a 64-fold gap (`1,118x` faster at gap 512). [measured]
 
 3. The rate is a floor, not a result. The 5.7e5 to 3.1e6 cell-steps per second above is a memoising block stepper whose own recursion is not implemented, so it is a lower bound on the engine and the 4.1 years is an upper bound on this implementation. The finished engine's own measured rate (`TD-5`) is the only one that may be quoted: 1.09e9 cell-steps per second at the slowest rung and 2.33e12 at the fastest (`8.56e8` and `1.84e12` on the slower reference container). [measured]
 
