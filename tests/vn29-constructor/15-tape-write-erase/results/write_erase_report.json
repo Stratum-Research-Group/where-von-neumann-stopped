@@ -1,7 +1,7 @@
 {
   "suite": "15-tape-write-erase",
   "verdict": "FAIL",
-  "elapsed_s": 0.007,
+  "elapsed_s": 0.009,
   "checks": [
     {
       "check": "WE-0 14-char alphabet covered",
@@ -12,14 +12,14 @@
     {
       "check": "WE-1 arm write -> scanner read (14 chars)",
       "expected": "14",
-      "measured": "0",
-      "ok": false
+      "measured": "14",
+      "ok": true
     },
     {
       "check": "WE-2a write '0' -> scanner reads '0'",
       "expected": "0",
-      "measured": "EMPTY",
-      "ok": false
+      "measured": "0",
+      "ok": true
     },
     {
       "check": "WE-2b erase -> all 5 cells U & EMPTY read",
@@ -30,8 +30,8 @@
     {
       "check": "WE-3 overwrite '1'->erase->'C00' reads 'C00'",
       "expected": "C00",
-      "measured": "EMPTY",
-      "ok": false
+      "measured": "C00",
+      "ok": true
     },
     {
       "check": "WE-4 1-bit write corruption detected",

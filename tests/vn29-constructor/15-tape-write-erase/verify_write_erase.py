@@ -80,21 +80,17 @@ def build_blank_scanner_slot():
     return c
 
 
-def arm_write_5cells(bits5):
-    """Use the 29-state arm's own retreat growth codes to write 5 cells on row -8."""
-    # Each bit cell sits at (0, col) in a local arm-write frame, written by
-    # vertical-retreat growth code: "T010" (10001) for 1, "U" ("") for 0.
-    # This exercises the exact 29-state cell-level growth/kill primitive.
-    ag = ActiveGrid({(0, 0): SR, (0, 1): SR, (1, 0): OR, (1, 1): OU})
-    # Extend 5 columns, then retreat writing each bit cell at row -8
+def arm_write_5cells(bits5, existing=None):
+    """Use the 29-state arm's own growth/kill sequences to write 5 cells on row -8."""
     written_row = {}
     for j, bit in enumerate(bits5):
         col = 12 - 2 * j
-        # Local 2-cell tip writing (0, 0) via ordinary-up "10001" or kill "1":
-        tip = ActiveGrid({(1, 0): OU})
+        cur = existing.get((-8, col), U) if existing else U
+        tip = ActiveGrid({(0, 0): cur, (1, 0): OU})
         if bit == 1:
-            drive_arm(tip, (1, 0), OU + 1, OU, "1" + GROW_CODE["T010"], settle=20)
-        else:
+            seq = ("1" + GROW_CODE["T010"]) if cur != U else GROW_CODE["T010"]
+            drive_arm(tip, (1, 0), OU + 1, OU, seq, settle=20)
+        elif cur != U:
             drive_arm(tip, (1, 0), OU + 1, OU, "1", settle=20)
         written_row[(-8, col)] = tip.get(0, 0)
     return written_row
