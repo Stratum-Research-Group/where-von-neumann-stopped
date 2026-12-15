@@ -40,7 +40,7 @@ def run_cell_gate(pass_mode):
 
 def select_tap_in_cells(addr, n_bits=3, drop_bit=None, quiet=False):
     """Select among 2^n_bits taps using cell-level GATE-1 nodes."""
-    if quiet:
+    if quiet or addr < 0 or addr >= (1 << n_bits):
         return []
     active = [0]
     for b in range(n_bits):
@@ -95,9 +95,15 @@ def main():
     assert wrong != [3] and len(wrong) == 2, f"S-3 failed: {wrong}"
     print(f"S-3 drop bit 1 control:    selected {wrong} (2 taps, wrong)  ok")
 
+    # S-4: out-of-range addresses select no tap
+    assert select_tap_in_cells(-1, n_bits=3) == []
+    assert select_tap_in_cells(8, n_bits=3) == []
+    assert select_tap_in_cells(15, n_bits=3) == []
+    print("S-4 out-of-range refusal:  addr -1, 8, 15 -> []  ok")
+
     nodes_8 = 1 + 2 + 4
     print(f"SELECTOR SUMMARY: 8-tap organ = {nodes_8 * CELLS_PER_NODE} cells ({nodes_8} nodes), 9 selector steps + 49 read steps = 58 steps")
-    print("GATE SELECTOR: PASS (4 of 4)")
+    print("GATE SELECTOR: PASS (5 of 5)")
 
 
 if __name__ == "__main__":
