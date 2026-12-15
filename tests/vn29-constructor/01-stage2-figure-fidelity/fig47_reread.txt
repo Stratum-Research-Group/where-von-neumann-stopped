@@ -1,0 +1,70 @@
+# Fig. 47 read again at 1200 dpi: it reproduces. The error was mine.
+
+The question was whether the reading or the port position was wrong. The answer is the
+reading, and specifically the geometry of the head: the row-2 block is offset one column to
+the right of row 1, so its two cells sit under B1 and C1, not under A1 and B1.
+
+## What the page shows, at 1200 dpi
+
+  (a) "Starting with"       row 1  A1 =>   B1 =>   C1 =>     port s    at the left of row 1
+                            row 2  A2 ->   B2 up             port s'/o  at the left of row 2
+                                                             port o'    below B2
+  (b) "U down-special into o or o' produces"
+                            row 1  A1 =>   B1 =>   C1 down-special
+                            row 2  A2 ->   B2 up
+
+The offsets are visible in the page image: the s'/o label sits at the left of a block whose
+first cell is under B1, and o' sits below the second cell of row 2, which is under C1.
+
+## Why that changes everything
+
+My earlier transcription put row 2 under columns A and B. With that geometry, C1 has no cell
+below it, the only cell pointing at C1 is B1, and B1 is special, so no ordinary stimulus can
+ever reach C1's rear and the printed change of C1 to special-down is unreachable. That is the
+result I reported, and it was a consequence of my own error, not the book's.
+
+With the offset corrected, B2 is an ordinary-up cell sitting below C1. An ordinary stimulus
+kills a special cell, and B2 firing upward is exactly that stimulus. So C1 can be killed and
+then rebuilt pointing down, which is precisely what the string says: U then down-special.
+
+## The run
+
+String (b) decodes as "U down-special" = 1 + 1110 = **11110**, driven into o' below B2.
+
+  frame (a): T100  T100  T100   |  U     T000  T010
+  after    : T100  T100  T130   |  U     T000  T010
+  frame (b): T100  T100  T130   |  U     T000  T010
+  score    : 5 of 5, nothing missed
+
+Also checked: the same sequence into the other two ports does not do it (4 of 5 at s and at
+s'/o, with C1 unchanged), so the port matters and o' is the right one. And the untouched frame
+(a) sits still for 40 steps, so the change is caused by the drive and not by drift.
+
+## Two independent confirmations this gives
+
+- **U = 1** is now confirmed against a printed frame, not only against the printed table on
+  p. 275.
+- **special-down = 1110** is confirmed the same way.
+
+That matters because the vertical advance and both retreats all contain U, and the ledger
+recorded that decoding them before U was settled would confuse a wrong decode with a wrong
+organ.
+
+## What this corrects in the record
+
+Figure 47 does **not** belong on the list of figures that fail to do what they are drawn to do.
+The list goes back to three: 45(b), 46, and 42(a). Fig. 47 was a transcription error of mine,
+of the specific kind that matters most here - a one-cell offset in a block that the figure
+draws as two staggered rows, which at 600 dpi reads as two aligned rows.
+
+The general lesson, and it is worth stating because it will recur: **in these figures the row
+offsets carry the information.** Two rows that look aligned at 600 dpi are staggered, and the
+staggering is what puts a cell where the rule needs one. Every transcription in this ledger
+that has failed and then been re-read has failed on an offset, not on a state letter.
+
+## Not yet done
+
+Frames (c), (d) and (e) have not been re-read against this corrected geometry. The (c) string
+decodes as "U left-special U up" = 1101110001, and driving it from (b) into s gives a row 2 of
+-> and =>, which does not match the frame I think is (c). That frame's position in the column
+needs settling before (c) can be scored, and the same offset question applies to it.

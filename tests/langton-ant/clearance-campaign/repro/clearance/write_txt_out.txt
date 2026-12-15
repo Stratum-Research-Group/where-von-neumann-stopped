@@ -1,0 +1,41 @@
+LANGTON'S ANT: THE CLEARANCE BOUND, AND THE LIMIT OF THE THRESHOLD
+Follow-up to paper v2. 2026-12-13. Prepared for Nick Mynhardt.
+
+THE POINT, FIRST
+
+Paper v2's lead result is that a highway needs about 19 cells of clear plane, and v2 leaves
+three things open about it: why 19, and where the number settles as the material grows.
+
+The 19 is not a property of the road. It is about 10.5 cells of road plus about 9 cells of
+room that the detector's own requirement needs. Three results:
+
+  1. Proved: a highway cannot run in a corridor narrower than 10.0 cells. The road depends on
+     exactly 40 cells per period, all 40 load-bearing, and their swept set is a diagonal band
+     7.071 cells wide, which needs 10.000 cells of an axis-aligned strip. This is a real
+     bound, computed exactly, not a fit.
+  2. Measured: the threshold at the weakest possible detection (two consecutive period pairs,
+     i.e. three periods of consistent drift) is 10.6 cells at k=512 and 12.8 at k=8. So the
+     proved bound is attained to within about half a cell at large material size.
+  3. Measured: every extra period of consistency the detector demands costs 1.88 cells of
+     clearance (mean slope over seven sizes, sd 0.07). The highway drifts 2 cells per axis
+     per period, so this is the room the road needs to travel while the detector watches.
+     v2's 19.3 is that term plus the road: 10.5 + 1.88 x (7 - 2) = 19.9 at k=32, measured 19.4.
+
+The consequence for the paper: section 6's 19.3 is detector-dependent and should be reported
+as a function of the detection requirement, not as one number. What survives as a property of
+the road is the 10-cell bound, and it is now proved rather than inferred from a sweep.
+
+
+1. THE ORBIT, EXACTLY
+
+Everything in this section is an exact finite computation on an independent implementation (a
+dict-grid simulator written for this note, not the paper's C code; it reproduces the paper's
+onset 9,977 and its drift).
+
+- Period 104 steps, drift (-2,-2) per period: 2 cells per axis, diagonal.
+- Read set: the ant reads exactly 40 distinct cells per period, and the same 40 offsets in
+  every period. Relative to the ant's position at the start of a period: x in [-4, 1],
+  y in [-8, 0]. A 6 by 9 box.
+- Every one of the 40 is load-bearing. Flipping any single one of them at the start of a
+  period changes the trajectory within 60 periods: 40 of 40. Control: 60 cells with
+... total lines: 294

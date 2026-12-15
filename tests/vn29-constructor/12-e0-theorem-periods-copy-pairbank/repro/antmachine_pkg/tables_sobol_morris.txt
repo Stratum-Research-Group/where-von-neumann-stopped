@@ -1,0 +1,48 @@
+SOBOL, exact from the full factorial, outcome = rows (V = 163.8400)
+  halfwidth      S1 +1.0000   ST +1.0000
+  clamp          S1 +0.0000   ST +0.0000
+  reservations   S1 +0.0000   ST -0.0000
+  ymin           S1 +0.0000   ST -0.0000
+
+SOBOL, exact from the full factorial, outcome = steps (V = 1433144.9600)
+  halfwidth      S1 +0.9742   ST +0.9794
+  clamp          S1 +0.0206   ST +0.0258
+  reservations   S1 +0.0000   ST -0.0000
+  ymin           S1 +0.0000   ST -0.0000
+
+SOBOL, exact from the full factorial, outcome = corr (V = 186105.0489)
+  halfwidth      S1 +0.9521   ST +0.9617
+  clamp          S1 +0.0383   ST +0.0479
+  reservations   S1 +0.0000   ST -0.0000
+  ymin           S1 +0.0000   ST -0.0000
+
+SOBOL, exact from the full factorial, outcome = lattice (V = 469327.6622)
+  halfwidth      S1 +0.9810   ST +0.9848
+  clamp          S1 +0.0152   ST +0.0190
+  reservations   S1 +0.0000   ST -0.0000
+  ymin           S1 +0.0000   ST -0.0000
+
+MORRIS, elementary effects along the factorial grid, outcome = rows
+  halfwidth      mu     +8.000  mu*      8.000  sigma     13.856  n 48
+  clamp          mu     +0.000  mu*      0.000  sigma      0.000  n 40
+  reservations   mu     +0.000  mu*      0.000  sigma      0.000  n 30
+  ymin           mu     +0.000  mu*      0.000  sigma      0.000  n 30
+
+MORRIS, elementary effects along the factorial grid, outcome = steps
+  halfwidth      mu   +738.500  mu*    738.500  sigma   1283.627  n 48
+  clamp          mu   -182.400  mu*    182.400  sigma    223.393  n 40
+  reservations   mu     +0.000  mu*      0.000  sigma      0.000  n 30
+  ymin           mu     +0.000  mu*      0.000  sigma      0.000  n 30
+
+MORRIS, elementary effects along the factorial grid, outcome = corr
+  halfwidth      mu   +263.083  mu*    263.083  sigma    458.722  n 48
+  clamp          mu    -89.600  mu*     89.600  sigma    109.737  n 40
+  reservations   mu     +0.000  mu*      0.000  sigma      0.000  n 30
+  ymin           mu     +0.000  mu*      0.000  sigma      0.000  n 30
+
+MORRIS, elementary effects along the factorial grid, outcome = lattice
+  halfwidth      mu   +424.083  mu*    424.083  sigma    736.429  n 48
+  clamp          mu    -89.600  mu*     89.600  sigma    109.737  n 40
+  reservations   mu     +0.000  mu*      0.000  sigma      0.000  n 30
+  ymin           mu     +0.000  mu*      0.000  sigma      0.000  n 30
+

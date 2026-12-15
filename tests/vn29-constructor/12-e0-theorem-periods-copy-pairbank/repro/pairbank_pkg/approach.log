@@ -1,0 +1,80 @@
+==============================================================================
+CAN AN APPROACH CELL SURVIVE A TRAVERSAL?
+==============================================================================
+
+------------------------------------------------------------------------------
+1. THE ADDENDUM'S TWO-CELL BODY, CHECKED AGAINST THE RULE
+------------------------------------------------------------------------------
+  The proposal was: enter at A, turn, step to B, turn back into A, leave by the
+  exit. Stepping from B back to A means travelling B->A, but the ant arrived at B
+  travelling A->B and the rule allows only a quarter turn. So A B A is not an
+  ant-legal path and a two-cell body cannot be the restoring body. The search below
+  does not assume it; it enumerates every legal walk.
+
+------------------------------------------------------------------------------
+2. DO THE DRAWN GATE BODIES RESTORE THEMSELVES?
+------------------------------------------------------------------------------
+  This is the only restoring structure the library is claimed to have, so it is the
+  thing to measure first. One traversal of the real gate, over its whole truth
+  table, then the body cells compared with the state before the run.
+
+  gate  inputs  steps  completed  body cells  body cells changed
+  AND   (0, 0)     124  True               123                   50
+  AND   (0, 1)     124  True               123                   50
+  AND   (1, 0)     132  True               123                   52
+  AND   (1, 1)     224  True               123                   74
+  NOT   (0,)        76  True                38                   30
+  NOT   (1,)        48  True                38                   18
+  COPY  (0,)       108  True                76                   46
+  COPY  (1,)       144  True                76                   51
+
+  A body that restores has zero changed cells on every row.
+
+------------------------------------------------------------------------------
+3. THE SEARCH FOR A SMALL RESTORING APPROACH BODY
+------------------------------------------------------------------------------
+  Exhaustive over legal walks from every entry in a 7x7 box, up to length 16, each
+  ending by turning at p into the register on the arrival heading, with every cell
+  visited an even number of times. Capped at 12 seconds per register and heading.
+
+  register  heading  p          walks tried  restoring bodies  capped
+  (8, 0)    N        (8, 1)          227898                 0  False
+  (8, 0)    E        (7, 0)          227898                 0  False
+  (8, 0)    S        (8, -1)         227898                 0  False
+  (8, 0)    W        (9, 0)          227898                 0  False
+  (16, 0)   N        (16, 1)         227898                 0  False
+  (16, 0)   E        (15, 0)         227898                 0  False
+  (16, 0)   S        (16, -1)        227898                 0  False
+  (16, 0)   W        (17, 0)         227898                 0  False
+  (9, 21)   N        (9, 22)         227898                 0  False
+  (9, 21)   E        (8, 21)         227898                 0  False
+  (9, 21)   S        (9, 20)         227898                 0  False
+  (9, 21)   W        (10, 21)        227898                 0  False
+  (9, 33)   N        (9, 34)         227898                 0  False
+  (9, 33)   E        (8, 33)         227898                 0  False
+  (9, 33)   S        (9, 32)         227898                 0  False
+  (9, 33)   W        (10, 33)        227898                 0  False
+  (17, 33)  N        (17, 34)        227898                 0  False
+  (17, 33)  E        (16, 33)        227898                 0  False
+  (17, 33)  S        (17, 32)        227898                 0  False
+  (17, 33)  W        (18, 33)        227898                 0  False
+  (10, 54)  N        (10, 55)        227898                 0  False
+  (10, 54)  E        (9, 54)         227898                 0  False
+  (10, 54)  S        (10, 53)        227898                 0  False
+  (10, 54)  W        (11, 54)        227898                 0  False
+  (10, 66)  N        (10, 67)        227898                 0  False
+  (10, 66)  E        (9, 66)         227898                 0  False
+  (10, 66)  S        (10, 65)        227898                 0  False
+  (10, 66)  W        (11, 66)        227898                 0  False
+
+  restoring approach bodies below length 16 in a 7x7 box: 0
+
+------------------------------------------------------------------------------
+4. WHAT THAT MEANS FOR THE EXACTLY-ONE READ
+------------------------------------------------------------------------------
+  Two ways out were on the table. A small purpose-built body, and a drawn gate body
+  reused as the approach, since the gates are the library's restoring structures.
+  The search settles the first. The measurement in section 2 settles the second,
+  and it settles it in the same direction: a body that leaves cells changed after
+  one traversal cannot be walked twice, whatever its size, so the approach cell
+  cannot be made to survive and the exactly-one read stays unbuildable.

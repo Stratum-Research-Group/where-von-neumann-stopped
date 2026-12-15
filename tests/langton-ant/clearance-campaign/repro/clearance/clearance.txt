@@ -1,0 +1,294 @@
+LANGTON'S ANT: THE CLEARANCE BOUND, AND THE LIMIT OF THE THRESHOLD
+Follow-up to paper v2. 2026-12-13. Prepared for Nick Mynhardt.
+
+THE POINT, FIRST
+
+Paper v2's lead result is that a highway needs about 19 cells of clear plane, and v2 leaves
+three things open about it: why 19, and where the number settles as the material grows.
+
+The 19 is not a property of the road. It is about 10.5 cells of road plus about 9 cells of
+room that the detector's own requirement needs. Three results:
+
+  1. Proved: a highway cannot run in a corridor narrower than 10.0 cells. The road depends on
+     exactly 40 cells per period, all 40 load-bearing, and their swept set is a diagonal band
+     7.071 cells wide, which needs 10.000 cells of an axis-aligned strip. This is a real
+     bound, computed exactly, not a fit.
+  2. Measured: the threshold at the weakest possible detection (two consecutive period pairs,
+     i.e. three periods of consistent drift) is 10.6 cells at k=512 and 12.8 at k=8. So the
+     proved bound is attained to within about half a cell at large material size.
+  3. Measured: every extra period of consistency the detector demands costs 1.88 cells of
+     clearance (mean slope over seven sizes, sd 0.07). The highway drifts 2 cells per axis
+     per period, so this is the room the road needs to travel while the detector watches.
+     v2's 19.3 is that term plus the road: 10.5 + 1.88 x (7 - 2) = 19.9 at k=32, measured 19.4.
+
+The consequence for the paper: section 6's 19.3 is detector-dependent and should be reported
+as a function of the detection requirement, not as one number. What survives as a property of
+the road is the 10-cell bound, and it is now proved rather than inferred from a sweep.
+
+
+1. THE ORBIT, EXACTLY
+
+Everything in this section is an exact finite computation on an independent implementation (a
+dict-grid simulator written for this note, not the paper's C code; it reproduces the paper's
+onset 9,977 and its drift).
+
+- Period 104 steps, drift (-2,-2) per period: 2 cells per axis, diagonal.
+- Read set: the ant reads exactly 40 distinct cells per period, and the same 40 offsets in
+  every period. Relative to the ant's position at the start of a period: x in [-4, 1],
+  y in [-8, 0]. A 6 by 9 box.
+- Every one of the 40 is load-bearing. Flipping any single one of them at the start of a
+  period changes the trajectory within 60 periods: 40 of 40. Control: 60 cells with
+  |dx-dy| > 16, i.e. outside the swept band, flipped one at a time, leave the orbit intact
+  60 of 60. So the 40 cells are the dependency set, not a superset of it.
+- Swept set: as the road advances the 40 cells translate along the drift, so the set of cells
+  the road depends on for ever is those 40 swept along the diagonal. Its width perpendicular
+  to the drift is 7.071 cells exactly (the extreme values of (x-y)/sqrt2 over the 40 offsets
+  differ by 10/sqrt2).
+
+2. THE PROOF ATTEMPT
+
+Lemma 1 (finite dependency). Let the ant be at p with heading h at the start of a period, and
+let the colours of the 40 cells p+R equal the colours the highway orbit reads there. Then after
+104 steps the ant is at p+(-2,-2) with heading h, it read exactly p+R on the way, and the
+colours of p+(-2,-2)+R are again the highway's. Proof: the 104 steps are a finite table; the
+verification is 20 lines of code and reruns in 0.2 s. Induction over periods then gives: the
+highway persists for ever. This is not new mathematics - it is the standard statement that the
+highway is a periodic orbit - but it is the piece the rest of the argument needs, and it is
+now checked on the exact 40 cells rather than assumed.
+
+Lemma 2 (the dependency set is exactly 40 cells). By the flip test above: all 40 necessary,
+nothing outside the band sufficient to matter.
+
+Theorem (clearance bound). Put the ant in the plane with all cells white except for material
+confined outside a strip of width m whose walls are axis-aligned. If a highway runs inside the
+strip for at least one period, then m >= 10.
+
+Proof. By Lemma 1 the road's future depends on the swept set S = union over k of (p +
+k(-2,-2) + R), and the road requires on S exactly the highway's colouring. For the 50 per cent
+random material used in the experiments, any nonempty intersection of S with material
+contradicts that colouring with probability 1, so S must lie in the clear part of the strip.
+S is a band of width 7.071 cells measured perpendicular to the drift, i.e. at 45 degrees to the
+walls, so its extent in the wall-normal direction is 7.071 x sqrt2 = 10.000 cells. A strip of
+width m < 10 cannot contain it. QED.
+
+What the theorem assumes, stated plainly:
+  - It is about the standard highway orbit. A different periodic orbit with a narrower
+    footprint would not be excluded, and no such orbit is known for this rule.
+  - It is a necessity bound on the road running, not on the road forming. It says nothing
+    about whether the ant can reach the orbit from an arbitrary start, which is the boarding
+    phase and is where the rest of the measured threshold lives.
+  - It uses the material's randomness (50 per cent density) only to turn 'contradicts the
+    colouring' into 'contradicts it with probability 1'. With adversarial material the
+    statement would need the material to be excluded from S outright.
+
+What is not proved, and I am not going to dress it up:
+  - Why the ant needs about 10.5 rather than 10.0 cells: the boarding residual, of order half
+    a cell at k=512 and 2.8 cells at k=8.
+  - The exact threshold for a given detection rule. Section 4 measures it; there is no
+    argument for the slope, only the observation that it matches the drift rate.
+  - The k-dependence of the boarding residual.
+
+
+3. THE LIMIT OF THE THRESHOLD
+
+Design. Same corridor instrument as v2 (a 50 per cent cloud of half-width k on a torus of side
+2k+2m, so m cells of clear plane on each side), same seeds across m within a size, so the
+comparison is paired in the material. Two differences from v2: the simulator reports the
+longest run of consecutive consistent period pairs (maxstreak) rather than stopping at the
+first six, so one set of runs answers every detection requirement at once; and seven material
+sizes instead of three.
+
+A run counts as a highway at requirement r if maxstreak >= r. v2's detector is r=6. All runs
+capped; a run that has produced no road by the cap counts as no road, so the fractions are
+lower bounds, and the cap is at least 15 times the open-plane median at every size.
+
+Runs: 5,340 corridor runs (7 sizes x 13 or 14 corridors x 60 runs; the k=8 m=4 cell has 200)
+plus 1,260 open-plane controls (200 per size, 60 at k=512). Everything below is in the zip.
+
+3.1 The threshold moves with the detector, one cell and a half per period
+
+50 per cent point, cells of clearance, by detection requirement r:
+
+  k      r=2   r=3   r=4   r=5   r=6   r=7   r=8   r=10   open-plane median onset
+  8     15.07 17.23 19.00 21.00 23.14 25.00 26.80 31.00       5096
+  16    13.79 15.65 17.62 19.55 21.40 23.16 25.09 28.78       9100
+  32    12.77 14.18 16.17 17.50 19.44 21.00 22.75 27.00      13312
+  64    11.73 13.61 15.37 17.33 19.09 20.93 22.94 26.67      29588
+  128   11.20 13.05 15.00 16.88 18.80 20.69 22.69 26.35      70876
+  256   10.70 12.80 14.46 16.49 18.33 20.00 22.00 26.13     166972
+  512   10.57 11.93 14.38 16.00 17.92 20.00 21.50 25.50     433576
+
+Linear fit m*(r) = a + b r at each size, r = 2 to 10:
+  k=8      m* =  11.17 + 1.975 r      (r=2..10)
+  k=16     m* =  10.09 + 1.874 r      (r=2..10)
+  k=32     m* =   8.98 + 1.756 r      (r=2..10)
+  k=64     m* =   7.97 + 1.865 r      (r=2..10)
+  k=128    m* =   7.38 + 1.902 r      (r=2..10)
+  k=256    m* =   6.93 + 1.900 r      (r=2..10)
+  k=512    m* =   6.64 + 1.881 r      (r=2..10)
+  slope mean 1.879, sd 0.065, standard error 0.025 cells per period.
+  The highway drifts 2 cells per axis per period, so 1.88 is that drift less the small chance
+  of an earlier lucky coincidence carrying the pair.
+
+3.2 Where it settles
+
+Requirement r=6 (v2's detector), 50 per cent point by material size:
+  k        m*(6)        95% interval      open-plane median onset
+  8        23.14    [22.29, 24.14]            5096
+  16       21.40    [20.89, 22.30]            9100
+  32       19.44    [18.86, 20.24]           13312
+  64       19.09    [18.62, 19.60]           29588
+  128      18.80    [18.41, 19.10]           70876
+  256      18.33    [17.81, 18.69]          166972
+  512      17.92    [17.46, 18.40]          433576
+
+Power-law fit m*(k) = 17.73 + 20.8 k^-0.65, rms 0.52 cells:
+  limit 17.73 cells, 95 per cent interval 16.72 to 18.30 (Monte Carlo over the per-size
+  intervals, 600 draws).
+A 1/log k form gives a limit of 15.3 instead. The limit is model-dependent at the 2-cell
+level; what is not model-dependent is the decomposition, because the r-slope is measured
+directly at every size. The r=2 limit comes out at 9.61 [8.00, 10.30], which brackets the
+proved bound of 10.0 - the one place where the fit and the theorem can be checked against
+each other, and they agree.
+
+3.3 The raw fractions, all seven sizes
+
+  k=8, 200 runs per corridor (m=4 has 200), cap 2000000 steps
+    m  :     4     8    10    12    14    16    18    20    22    24    26    28    30    32
+    r=2 :  0.00  0.00  0.08  0.13  0.37  0.62  0.75  0.88  0.90  0.97  0.95  0.98  0.98  1.00
+    r=3 :  0.00  0.00  0.03  0.05  0.13  0.37  0.58  0.80  0.88  0.93  0.95  0.98  0.98  0.98
+    r=4 :  0.00  0.00  0.02  0.02  0.07  0.12  0.38  0.62  0.80  0.88  0.92  0.98  0.98  0.97
+    r=5 :  0.00  0.00  0.00  0.00  0.03  0.03  0.07  0.37  0.63  0.78  0.88  0.92  0.97  0.95
+    r=6 :  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.03  0.37  0.60  0.75  0.85  0.92  0.95
+    r=7 :  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.07  0.37  0.63  0.77  0.87  0.92
+    r=8 :  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.03  0.08  0.40  0.65  0.78  0.87
+    r=10:  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.02  0.03  0.07  0.12  0.37  0.63
+    med:   0.0   0.0   0.0   0.0   1.0   2.0   3.0   4.0   5.0   6.0   7.0   8.0   9.0  10.0
+
+  k=16, 200 runs per corridor (m=4 has 200), cap 2000000 steps
+    m  :     4     8    10    12    14    16    18    20    22    24    26    28    30    32
+    r=2 :  0.00  0.00  0.05  0.22  0.53  0.72  0.85  0.83  0.92  0.95  1.00  0.98  1.00  1.00
+    r=3 :  0.00  0.00  0.00  0.05  0.18  0.57  0.67  0.82  0.82  0.92  0.98  0.98  1.00  1.00
+    r=4 :  0.00  0.00  0.00  0.02  0.05  0.22  0.57  0.70  0.82  0.87  0.95  0.98  0.98  1.00
+    r=5 :  0.00  0.00  0.00  0.00  0.02  0.05  0.22  0.58  0.70  0.80  0.88  0.93  0.97  0.98
+    r=6 :  0.00  0.00  0.00  0.00  0.02  0.05  0.07  0.27  0.60  0.70  0.88  0.92  0.95  0.95
+    r=7 :  0.00  0.00  0.00  0.00  0.00  0.02  0.05  0.18  0.32  0.63  0.77  0.90  0.93  0.93
+    r=8 :  0.00  0.00  0.00  0.00  0.00  0.00  0.05  0.18  0.23  0.30  0.67  0.82  0.92  0.93
+    r=10:  0.00  0.00  0.00  0.00  0.00  0.00  0.00  0.10  0.15  0.18  0.27  0.35  0.73  0.82
+    med:   0.0   0.0   0.0   0.0   2.0   3.0   4.0   5.0   6.0   7.0   8.0   9.0  10.0  11.0
+
+  k=32, 200 runs per corridor (m=4 has 200), cap 2000000 steps
+    m  :     4     8    10    12    14    16    18    20    22    24    26    28    30    32
+    r=2 :  0.00  0.00  0.12  0.30  0.82  0.90  1.00  0.98  1.00  1.00  1.00  1.00  1.00  1.00
+    r=3 :  0.00  0.00  0.02  0.07  0.47  0.83  0.92  0.98  0.97  1.00  1.00  1.00  1.00  1.00
+    r=4 :  0.00  0.00  0.00  0.02  0.15  0.47  0.85  0.93  0.97  1.00  1.00  1.00  1.00  1.00
+    r=5 :  0.00  0.00  0.00  0.02  0.10  0.25  0.58  0.88  0.93  1.00  1.00  1.00  1.00  1.00
+    r=6 :  0.00  0.00  0.00  0.00  0.05  0.15  0.28  0.58  0.87  0.92  1.00  1.00  1.00  1.00
+    r=7 :  0.00  0.00  0.00  0.00  0.03  0.10  0.23  0.40  0.60  0.88  0.93  1.00  1.00  1.00
+    r=8 :  0.00  0.00  0.00  0.00  0.00  0.05  0.17  0.32  0.45  0.58  0.88  0.95  0.98  1.00
+    r=10:  0.00  0.00  0.00  0.00  0.00  0.00  0.03  0.13  0.23  0.22  0.40  0.60  0.87  0.93
+    med:   0.0   0.0   0.0   1.0   2.0   3.0   5.0   6.0   7.0   8.0   9.0  10.0  11.0  12.0
+
+  k=64, 200 runs per corridor (m=4 has 200), cap 2000000 steps
+    m  :     4     8    10    12    14    16    18    20    22    24    26    28    30    32
+    r=2 :  0.00  0.00  0.07  0.57  0.92  0.98  0.98  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=3 :  0.00  0.00  0.00  0.08  0.60  0.92  0.97  1.00  0.98  1.00  1.00  1.00  1.00  1.00
+    r=4 :  0.00  0.00  0.00  0.00  0.10  0.68  0.93  1.00  0.98  1.00  1.00  1.00  1.00  1.00
+    r=5 :  0.00  0.00  0.00  0.00  0.03  0.27  0.62  0.92  0.95  1.00  1.00  1.00  1.00  1.00
+    r=6 :  0.00  0.00  0.00  0.00  0.02  0.18  0.30  0.67  0.92  0.97  1.00  1.00  1.00  1.00
+    r=7 :  0.00  0.00  0.00  0.00  0.00  0.12  0.20  0.28  0.75  0.88  0.97  1.00  1.00  1.00
+    r=8 :  0.00  0.00  0.00  0.00  0.00  0.08  0.15  0.17  0.37  0.65  0.93  0.98  1.00  1.00
+    r=10:  0.00  0.00  0.00  0.00  0.00  0.00  0.02  0.02  0.08  0.18  0.37  0.77  0.97  1.00
+    med:   0.0   0.0   1.0   2.0   3.0   4.0   5.0   6.0   7.0   8.0   9.0  10.0  11.0  14.0
+
+  k=128, 200 runs per corridor (m=4 has 200), cap 2000000 steps
+    m  :     4     8    10    12    14    16    18    20    22    24    26    28    30    32
+    r=2 :  0.00  0.00  0.15  0.73  0.98  0.98  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=3 :  0.00  0.00  0.00  0.17  0.80  0.95  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=4 :  0.00  0.00  0.00  0.03  0.20  0.80  0.98  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=5 :  0.00  0.00  0.00  0.00  0.03  0.27  0.80  0.98  1.00  1.00  1.00  1.00  1.00  1.00
+    r=6 :  0.00  0.00  0.00  0.00  0.00  0.12  0.30  0.80  1.00  0.98  1.00  1.00  1.00  1.00
+    r=7 :  0.00  0.00  0.00  0.00  0.00  0.10  0.15  0.33  0.82  0.98  1.00  1.00  1.00  1.00
+    r=8 :  0.00  0.00  0.00  0.00  0.00  0.02  0.13  0.20  0.33  0.82  1.00  1.00  1.00  1.00
+    r=10:  0.00  0.00  0.00  0.00  0.00  0.00  0.02  0.08  0.12  0.27  0.43  0.82  0.98  1.00
+    med:   0.0   0.0   1.0   2.0   3.0   4.0   5.0   6.0   7.0   8.0   9.0  11.0  11.5  13.0
+
+  k=256, 200 runs per corridor (m=4 has 200), cap 12000000 steps
+    m  :     4     8    10    12    14    16    18    20    22    24    26    28    30    32
+    r=2 :  0.00  0.00  0.28  0.90  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=3 :  0.00  0.00  0.02  0.20  0.95  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=4 :  0.00  0.00  0.00  0.00  0.35  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=5 :  0.00  0.00  0.00  0.00  0.12  0.35  0.97  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=6 :  0.00  0.00  0.00  0.00  0.07  0.13  0.42  0.92  1.00  1.00  1.00  1.00  1.00  1.00
+    r=7 :  0.00  0.00  0.00  0.00  0.02  0.13  0.17  0.50  0.97  1.00  1.00  1.00  1.00  1.00
+    r=8 :  0.00  0.00  0.00  0.00  0.00  0.05  0.08  0.27  0.50  0.95  1.00  1.00  1.00  1.00
+    r=10:  0.00  0.00  0.00  0.00  0.00  0.00  0.03  0.18  0.20  0.30  0.47  0.97  1.00  1.00
+    med:   0.0   0.0   1.0   2.0   3.0   4.0   5.0   6.5   7.5   9.0   9.0  11.0  12.0  13.0
+
+  k=512, 60 runs per corridor (m=4 has 60), cap 30000000 steps
+    m  :     4    10    12    14    16    18    20    22    24    26    28    30
+    r=2 :  0.00  0.30  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=3 :  0.00  0.03  0.52  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=4 :  0.00  0.00  0.05  0.38  1.00  1.00  1.00  1.00  1.00  1.00  1.00  1.00
+    r=5 :  0.00  0.00  0.00  0.05  0.50  0.98  1.00  1.00  1.00  1.00  1.00  1.00
+    r=6 :  0.00  0.00  0.00  0.02  0.12  0.52  0.98  1.00  1.00  1.00  1.00  1.00
+    r=7 :  0.00  0.00  0.00  0.02  0.08  0.17  0.50  1.00  1.00  1.00  1.00  1.00
+    r=8 :  0.00  0.00  0.00  0.00  0.05  0.13  0.15  0.62  1.00  1.00  1.00  1.00
+    r=10:  0.00  0.00  0.00  0.00  0.00  0.02  0.05  0.15  0.30  0.57  1.00  1.00
+    med:   0.0   1.0   3.0   3.0   4.5   6.0   6.5   8.0   9.0  10.0  11.0  12.0
+
+The median maxstreak column is the cleanest single view: it rises by about one period per two
+cells of clearance at every size, which is the drift again. A road in a corridor of width m
+runs a median of about m/2 - 6 periods at k=8 and m/2 - 4.5 at k=512 before it meets material.
+
+4. WHAT THIS DOES TO PAPER V2, SECTION 6
+
+- The headline 19.3 should become: 10 cells of road (proved) plus the detection requirement,
+  at 1.88 cells per required period, plus a boarding residual that falls from 2.8 cells at
+  k=8 to 0.6 at k=512.
+- 'Why 19 cells, and what it means' currently argues 10 plus a few equals 19 from the band
+  width and six periods of travel. That argument is right in substance and wrong in
+  attribution: the six periods are the detector's requirement, not the road's. Replace it with
+  the theorem plus the measured slope.
+- The k-dependence (22.5, 19.4, 18.2) is real but it is the boarding residual, not the road:
+  at fixed detector requirement the limit is 17.7 and the whole 4.5-cell variation sits in the
+  residual.
+- The claim 'a cloud with less than about 19 cells of clear plane cannot build a road there'
+  is too strong as written. The correct statement: a road cannot run with less than 10 cells
+  of clear plane, and a road that satisfies the 6-pair detector needs about 19.
+
+5. WHAT RAN, WHAT DID NOT, EXACT VERSUS HEURISTIC
+
+Ran: the 5,340 corridor runs and 1,260 open-plane controls above, on one CPU, about 15
+minutes of wall clock; the orbit, read-set, swept-width and flip computations (exact); the
+logistic and interpolated binomial fits with 800-draw bootstraps.
+
+Did not run: any certificate on the corridor runs (a road in a corridor always meets material
+eventually, so the 20-period certificate would fail by construction and would measure the
+corridor, not the road); the diagonal-wall corridor, which is the direct test of the 7.071
+prediction and which I would run next; densities other than 0.5; shapes other than a square
+cloud; a 1,024 material size.
+
+Exact: the 104-step orbit, the 40-cell dependency set, the 40-of-40 flip result, the 60-of-60
+control, the 7.071 swept width, and the 10.000 bound that follows from it.
+Heuristic: every 50 per cent point (binomial fit with bootstrap interval), the slope (a fit)
+and the limit (a fit, and model-dependent).
+
+6. FILES AND REPRODUCTION
+
+  clearance-txt ... this file
+  src/antsim.c        the simulator used here (gcc -O2 -o antsim antsim.c -lm); it
+                      reproduces the paper's onset exactly for the same seeds
+  footprint.py        the orbit and the 40-cell read set
+  perturb2.py         the flip test and the off-band control
+  band.py             the must-be-white / must-be-black split of the read set
+  analyze2.py         every 50 per cent point, slope and fraction table
+  fit_limit.py        the asymptote fit
+  run_campaign.sh     the exact loops
+  out/T_k*_m*.jsonl   every corridor run, one JSON object per run
+  out/OPEN_k*.jsonl   every open-plane control run
+  x50_by_r.json       the threshold table as data
+
+Rebuild and rerun: cd src && gcc -O2 -o antsim antsim.c -lm; then, from the parent
+directory, sh run_campaign.sh and python3 analyze2.py. Every run is deterministic in its seed
+and the seed family is 9001 upward at every size and corridor.

@@ -1,0 +1,637 @@
+# Stage two: figure fidelity, one organ transcribed, and the stopping point
+
+## The question asked first, and the plain answer
+
+Can the book's figures be transcribed cell for cell from the printed page?
+
+**The organs: yes.** Demonstrated, not asserted. Figure 12 on p. 315 prints a 2x4 block
+of cells at eight consecutive time steps, every cell labelled. Transcribed by hand from
+the page, run on the simulator, and all eight frames match cell for cell, including the
+sensitized states `S_eps`, `S_0`, `S_00`, `S_000` and the confluent states `C_10`, `C_00`,
+`C_01`. Run on past the figure, the configuration grows a channel to the right at exactly
+the rate the book describes, one new cell every five steps: 5 live cells at t=0, 12 at
+t=40. So the drawings are legible, complete and reproducible, and a transcription taken
+from them can be trusted.
+
+**The constructor: no.** There is no cell-for-cell drawing of the universal constructor
+anywhere in the book. Figures 50, 54, 55 and 56 are block diagrams: labelled boxes reading
+"Universal Constructor M_c*", a hatched strip labelled "Constructing arm", and a tape
+carrying D(M) and T(M). Not one cell is drawn. Figure 54 is the whole of what the book
+offers as a picture of the machine.
+
+Burks is explicit about this on p. 271, of Figure 50: "This figure is not drawn to scale,
+the universal constructor being very much larger than shown here (cf. Fig. 37). Also, the
+loop for reading L is not shown, nor the arrangement for lengthening and shortening the
+loop."
+
+And on the same page, the sentence that settles it: "Thus the essential step remaining in
+von Neumann's program to achieve construction, construction universality, and
+self-reproduction in his cellular structure is to design the construction unit CU."
+
+So the organs are specified at cell level and the assembly is not. Section 5.2 goes on to
+describe the construction unit in prose: a coordinate system with an origin, a secondary
+automaton occupying a rectangle of width a and height b at (x1, y1), the arm's operations
+described as sequences of stimuli. That is a specification of behaviour, not a layout.
+
+## What that means for the run
+
+The pass condition fixed in stage one was: offspring tape cell-for-cell equal to the
+parent description tape, no tolerance, recorded step, one-command reproduction. It cannot
+be attempted from the book alone, and the reason is not compute. There is no configuration
+to run. Building one means assembling the organs into a constructor that von Neumann never
+laid out cell for cell, which is original design work, not transcription.
+
+That is the stopping point, named: **the cell-level layout of the construction unit CU
+does not exist in the book.** Everything below CU does. Nothing above it does.
+
+This is also the honest resolution of the literature check from the first day. The field
+says the 29-state design constructs but cannot copy its own tape or trigger its offspring.
+The book shows why the claim cannot be settled by running the printed design: the printed
+design is not printed.
+
+## What was done instead, and it is real
+
+1. **Figure fidelity established** on Figure 12, eight frames for eight, plus the
+   documented growth behaviour. This was the risk named before any transcription work
+   began, and it is now closed for the organ drawings.
+2. **The compute measured** rather than guessed, with a capped run.
+3. **A stopping point named**, with the page reference.
+
+## The compute, measured
+
+`measure.log`. Figure 12's channel, run on this box, both engines:
+
+- dense stepper: 1.0e5 to 3.9e5 cell-steps per second
+- memoising block stepper: 5.7e5 to 3.1e6 cell-steps per second, best case 3.13e6
+
+At the best measured rate, a machine the size of the nearest working constructor
+(Nobili and Pesavento, 6,329 cells, period 6.34e10) is 4.0e14 cell-steps, which is
+**4.1 years of wall clock**. That is the number, not an opinion.
+
+Read it as an upper bound on what this implementation needs. It is not a proof that the
+run is out of reach, and it is not offered as one. A hashlife-family algorithm with time
+doubling collapses the empty regions the offspring grows into, and that is where most of
+that work goes.
+
+**Time doubling: attempted, not finished.** Two formulations were worked through and both
+blow up. A sliding-window recursion (advance an n-by-n grid of level-k nodes, lose two
+nodes of width per doubling) needs a window that grows with the number of doublings, so
+the sub-problem count is exponential. An aligned-tree recursion needs the node's parent
+for context, which means restructuring the whole engine around a tree with parents, and a
+half-finished version of that would be worse than none: it would be a fast simulator whose
+results I could not trust. The block stepper is exact and validated against the dense
+stepper, so it is what the numbers above come from. Getting time doubling right is a
+bounded piece of engineering with the dense stepper as an oracle, and it should be done
+before any large run is attempted.
+
+## The toolkit
+
+`pca_output.txt`. The stage-two dataset is eighteen runs of an implementation benchmark
+(channels replicated x steps x block size, outcome log10 cell-steps per second), and the
+output file says plainly that this is a small descriptive set: the evidence for stage two
+is the eight-for-eight match and the measured rate, not a component analysis.
+
+What it does show, and it is useful for the next run:
+
+- scree is 0.333 / 0.333 / 0.333, i.e. the three factors are orthogonal by design, so PCA
+  has nothing to compress. Loadings are therefore not reported as findings.
+- steps carries most of the variance in throughput (Sobol S1 0.523, total 0.554), copies
+  second (0.195 / 0.435), block size last but with a real interaction term (0.038 / 0.256).
+- the one implementation finding worth keeping: block size 16 beats 8 on the larger
+  structures, 1.82e6 against 1.02e6 cell-steps per second at fifty channels and a thousand
+  steps, and loses on the smallest. The next run should use 16.
+
+## What the next piece of work is
+
+In order, each with its own check:
+
+1. Transcribe the remaining organ figures, one at a time, each against the book's own
+   printed frames as the oracle, the way Figure 12 was done here. The candidates in
+   dependency order: the coded channel (Figs 27-30), the pulser and periodic pulser
+   (Figs 15-20), the decoder (Figs 21-22), the counter and recognizer (Figs 23-26), the
+   crossing organ (Fig. 42), the state organ (Fig. 43), the constructing arm (Figs 44-50).
+   Figures 39 and 41 are each one drawing split across two and six page-fragments and have
+   to be stitched cell for cell; that stitching is the first thing likely to go wrong.
+2. Only then attempt the assembly of CU from the prose of Section 5.2, and label it for
+   what it is: an assembly, not a transcription. The pass condition from stage one applies
+   to that assembled machine.
+3. Finish time doubling before that assembly is run, since the assembled machine is the
+   first thing large enough for it to matter.
+
+## Files
+
+    fig12.py         the Figure 12 transcription and the eight-frame comparison
+    measure.py       the capped timing runs
+    measure.log      their output
+    toolkit.py       the PCA / MI / Sobol over the benchmark design
+    pca_output.txt   its output
+    fig44.png        Figure 44 cropped at 600 dpi, evidence for the organ-level legibility
+    fig45.png        Figure 45 cropped at 600 dpi
+
+Commands, seed 20261214:
+
+    cd /downloads/vn/stage2
+    python3 fig12.py
+    python3 measure.py
+    python3 toolkit.py
+
+## Addendum: what kind of drawing each organ is
+
+Checked after the first delivery, because the stitching risk was named as the thing to
+settle early. It does not exist in the form I expected, and something worse replaces it.
+
+**Figures 39 and 41 are not cell drawings at all, so there is nothing to stitch.** Figure
+39(a), the upper part of the read-write-erase unit, is an organ-level schematic: sub-blocks
+labelled PP(110110), Phi_1 and Psi, hatched regions marking unexcitable cells, and decimal
+delay annotations along the paths (0.6, 0.10, 0.14, 0.24, 0.0, 0.8, 0.12, 0.26, 0.27,
+0.31). Figure 41(a), the read-write-erase control, is the same kind of thing: boxes labelled
+CO_1 to CO_4, port labels on both edges, and a dashed boundary captioned "Inputs to and
+Outputs from CU". Neither contains a single cell.
+
+So the two largest organs are specified as schematics of smaller organs plus delay numbers.
+Building them at cell level is design, not transcription, and it is the same class of work
+as CU itself. The consequence is that the fidelity boundary is not where I put it in the
+first delivery: it is not that the constructor lacks a cell layout and the organs have one.
+It is that **the small organs are drawn cell for cell and the large ones are not**, at every
+level.
+
+**Figure 16, "Design of a pulser", is cell level** and settles the other half. It is a grid
+of cells labelled Q, c and up-arrow-0, with rows numbered 1 to u and columns 1 to k, and
+ellipses where the pattern repeats. So it is transcribable, but only after choosing k and u:
+it is a schema over parameters, not a configuration.
+
+The figures therefore fall into three classes, which is the useful map for the work ahead:
+
+| class | examples | what transcription means |
+|---|---|---|
+| cell-level, fixed | Fig. 12, 44, 45, 46, 13, 14 | type it in, run it, compare with the printed frames. Figure 12 is done, 8 frames for 8. |
+| cell-level, parametric with ellipses | Fig. 16, 17, 18-20, 21-22, 23-26, 27-30 | instantiate at stated k and u, then run. The parameters are a design choice that must be recorded. |
+| organ-level schematic | Fig. 37-41, 50, 54, 55, 56 | no cells. Building it is design. |
+
+Revised order for the next pass, replacing the one above:
+
+1. Finish the cell-level fixed set: the constructing arm (Figs 44-50), then the crossing
+   organ and state organ (Figs 42-43). Each is checkable against printed frames.
+2. Instantiate the parametric organs at recorded parameters, starting with the pulser
+   (Fig. 16) since every other organ uses one.
+3. Treat Figs 37-41 as design work and say so.
+4. Time doubling before any of the assembled machine is run.
+
+## The inventory: how much of the machine exists on paper
+
+Counted per organ, not per figure, and split by what transcription actually means. The
+"seen" column says whether I have looked at the page image or am going by the caption in
+the list of figures; nothing in the second group should be quoted as verified yet.
+
+| organ | figures | class | seen |
+|---|---|---|---|
+| constructing arm | 44-50 | cell-level, fixed | yes |
+| crossing organ | 42 | cell-level, fixed | no, caption |
+| state organ SO | 43 | cell-level, fixed | no, caption |
+| direct-process configuration | 12 | cell-level, fixed | yes, transcribed |
+| pulser | 15, 16 | cell-level, parametric (k, u) | yes |
+| periodic pulsers | 17-20 | cell-level, parametric | no, caption |
+| decoder D | 21, 22 | cell-level, parametric | no, caption |
+| triple-return counter | 23, 24 | cell-level, parametric | no, caption |
+| 1 vs 10101 discriminator | 25 | cell-level, parametric | no, caption |
+| recognizer R | 26 | cell-level, parametric | no, caption |
+| coded channel | 27-30 | cell-level, parametric | no, caption |
+| static-dynamic converter | 53 | not yet classified | no |
+| tape unit MC + L | 31-37 | organ-level schematic | no, caption |
+| RWE | 39 | organ-level schematic | yes |
+| control organ CO | 40 | organ-level schematic | no, caption |
+| RWEC | 41 | organ-level schematic | yes |
+| universal constructor M_c* | 50, 54, 55, 56 | block diagram, no cells | yes |
+
+Counts, with the caveat that the last group of captions has not been opened: four organs
+are drawn cell for cell and can be transcribed as printed; seven are drawn cell for cell
+but as schemas over parameters, so transcribing them requires a recorded choice of k and
+u; five are organ-level schematics with no cells at all, and building those is design. The
+constructor itself is a block diagram.
+
+That ratio is the result: **most of von Neumann's machine is not on paper at cell level.**
+The parts bin can be filled for the small organs. The large organs and the whole are
+design work, and any claim that the 29-state design was specified in full has to survive
+that count.
+
+## First organ in the parts bin
+
+The constructing arm head is transcribed from Figure 44, two of its three forms:
+
+- **44(b) head fed from left**, ten cells: row 1 all special-right, row 2 four
+  ordinary-right with E2 turning ordinary-up, ports s and o on the left edge.
+- **44(c) head fed from below**, ten cells: row 1 both special-right, rows 2 to 5
+  special-up in column D and ordinary-up in column E, ports s' and o' on the bottom edge.
+
+Both are stable: every cell is in one of the ten quiescent states, and forty steps produce
+no drift. That is the check Burks' definition of an initially quiescent automaton demands
+(p. 267) and the first thing that would go wrong if a transcription were wrong.
+
+**44(a) is recorded as unread rather than transcribed.** The `s'/o` label and the stroke
+marking the special element overlap the cell in the scan, so the cell cannot be read with
+confidence. It is the same head as (c) cut short and it would be easy to fill in from (c);
+it is not filled in. A guessed cell in the parts bin is worse than a visible gap.
+
+The advance and retreat transitions of Figures 45 to 50 are not yet checked. They need
+full-width crops and a stimulus injected at the s, o, s' and o' ports, and that is the next
+step rather than a result.
+
+`ledger.md` now carries every organ with its figure, class, whether the page has been seen,
+the parameter choice where there is one, and whether the part is HIS or OURS.
+
+## Count settled, and it went down
+
+Three caption-only rows were opened. Two changed class, both downwards.
+
+- **Figure 42, crossing organ: confirmed.** An 8x8 grid, 64 cells, every cell labelled,
+  hatched cells for U, ports a1, b2, a2 and b_j. Transcribable as printed.
+- **Figure 43, state organ: was filed as fixed, is not.** Its periphery is cells but its
+  interior is two blocks labelled Alternate PP(1), so it cannot be transcribed without
+  first instantiating a periodic pulser.
+- **Figure 53, static-dynamic converter: was unclassified, is a schematic.** Four channels,
+  each built from Stop, Start, a decoder D, a PP block and a Delay block.
+
+Settled count, per organ:
+
+| class | organs | verified by page image |
+|---|---|---|
+| cell-level, fixed, transcribable as printed | 3 | 3 |
+| cell-level, parametric with ellipses | 7 | 1 |
+| hybrid: cell periphery, sub-blocks inside | 2 | 2 |
+| organ-level schematic, no cells | 4 | 2 |
+| block diagram of the whole machine | 1 | 1 |
+
+Of eighteen organs, three transcribe as printed: the constructing arm, the crossing organ,
+and the direct-process configuration already done eight frames for eight. That is the
+number the paper should use, and it is smaller than the one I gave before the rows were
+opened.
+
+## The arm's advance: frames transcribe, the sequence does not
+
+Figure 45 prints two frames of the same 3x2 block, and both transcribe cleanly:
+
+- (a) starting with: A1 and B1 special-right, C1 unexcitable; A2 ordinary-right,
+  B2 ordinary-up, C2 unexcitable; ports s (left of A1), s'/o (left of A2), o' (below B2).
+- (b) into s or s' produces: A1 and B1 special-right, C1 special-down; A2 ordinary-right,
+  B2 ordinary-left.
+
+One stimulus into the s port does not produce (b). An excited special cell placed
+immediately left of A1, which is what the port is drawn as, sends its pulse through A1 and
+B1 and then grows a *passive* ordinary-right cell at C1 by the ordinary direct process:
+`U, S_eps, S_0, S_00, S_000, T000` over six steps, and then it sits still. The block with
+no stimulus is unchanged over thirteen steps, so the control is clean.
+
+So the figure gives the state before and the state after and no sequence between them. The
+advance is a *programmed* sequence of stimuli into s, s', o and o', and that program is in
+the text of Section 5.2 and in Figures 49 and 50, not in Figure 45.
+
+That is the first transcription obstacle of the organ work, and it is a different kind from
+the ones before it. It is not a legibility problem and not a missing drawing: it is a
+figure that specifies a transition without its schedule. Transcribing the arm therefore
+means transcribing the stimulus sequence from the prose as well as the cells from the
+figures, and the ledger now says so on the arm's rows.
+
+Nothing here contradicts the figures. It says what a figure does not contain.
+
+## The arm's advance: validated, and the prose corrects the drawing
+
+The sequence was in the book after all, on p. 274, in the paragraph that explains the
+notation of Figures 44 to 50:
+
+> "If the following pulse sequences are fed into s or s' from special transmission or
+> confluent states, they produce the effects indicated. 1110 changes cell C1 from U to
+> [special-down]. 1101 changes cell C2 from U to [special-left]. 1 changes cell B2 from
+> [special-up] to U. 10000 changes cell B2 from U to [ordinary-right]. Thus 11101101110000
+> into s or s' is indicated by [special-down][special-left] U [ordinary-right]."
+
+Driven into the s port, the simulator reproduces all four effects, in order, on the named
+cells:
+
+| step | what the block does | prose |
+|---|---|---|
+| 3 to 6 | C1: U, S_eps, S_1, S_11, T130 | 1110 changes C1 from U to special-down |
+| 8 to 11 | C2: U, S_eps, S_1, S_10, T120 | 1101 changes C2 from U to special-left |
+| 13 | B2: special-up to U | 1 changes B2 from special-up to U |
+| 14 to 18 | B2: U, S_eps, S_0, S_00, S_000, T000 | 10000 changes B2 from U to ordinary-right |
+
+Final block: A1 T100, B1 T100, C1 T130, A2 T000, B2 T000, C2 T120. That is exactly the
+prose's symbol string: special-down, special-left, ordinary-right.
+
+**And it shows my reading of the Figure 45(b) drawing was wrong.** I had transcribed (b) as
+C2 unexcitable and B2 ordinary-left. The prose says C2 becomes special-left and B2 becomes
+ordinary-right, and the simulator agrees with the prose. So the drawing at 600 dpi is the
+weaker source here, not the text: at that size a double arrow and a single arrow are easy to
+confuse, and an arrow's direction is easy to misread where the cell boundary cuts it.
+
+That is worth recording as a method note, not just a correction. Where a figure and the
+prose disagree, the prose has been the better source in every case so far, and the simulator
+can adjudicate. The ledger marks the arm advance as VALIDATED and records the correction.
+
+This is the first organ operation reproduced from the book: the constructing arm's
+horizontal advance, driven by von Neumann's own printed pulse sequence, cell for cell.
+
+## Two things found on the pages after Figure 45
+
+**The growth rule is confirmed twice.** Page 275 prints the complete table of pulse
+sequences and the quiescent state each produces in a cell in state U: 10000 ordinary-right,
+10001 ordinary-up, 1001 ordinary-left, 1010 ordinary-down, 1011 special-right, 1100
+special-up, 1101 special-left, 1110 special-down, 1111 confluent. That is the same rule
+Figure 10 draws as a tree, 38 pages apart, and it is the rule the simulator was built from.
+`growth_table.py` runs all nine sequences: **nine for nine**. The one part of stage one that
+rested on a single figure now rests on two independent statements in the book.
+
+**The construction algorithm is printed in full, and it changes what CU is.** Pages 275-276
+give von Neumann's five constructing-arm operations and then an algorithm composed from them
+that constructs any initially quiescent automaton in the first quadrant:
+
+1. Extend the arm from the primary automaton to the upper left-hand corner of the secondary
+   area: x1 + 2 horizontal advances, then y1 + beta vertical advances.
+2. Repeat alpha times: (a) alpha - 2 horizontal advances; (b) alpha - 2 horizontal retreats
+   with gamma-delta; (c) two vertical retreats.
+3. Inject the starting stimulus from below into the cell at (x1 + 1/2, y1 + 1/2).
+4. Withdraw the arm: y1 vertical retreats with gamma-delta, then x1 + 2 horizontal retreats,
+   gamma and delta always U.
+
+The retreat sequences are given the same way. For example, to leave a cell holding C, the
+sequence into s or s' is 1101111111, printed as "U [special-right] U C into s or s'".
+
+So the earlier framing needs correcting, and it is a correction in von Neumann's favour. It
+is not that the construction unit is unspecified. **The algorithm CU must execute is printed
+in full, in terms of the five arm operations, with the parameters x1, y1, alpha and beta
+coming off the tape.** What is missing is the cell-level machine that reads the tape and
+emits those pulse sequences. That is a smaller and much more precise gap than "the
+construction unit was not designed", and the paper should state it that way:
+
+| layer | status |
+|---|---|
+| the rule | printed, and reproduced here twice over |
+| the organs, small | printed at cell level, being transcribed |
+| the organs, large | printed as schematics, so cell level is design |
+| the five arm operations | printed at cell level and now reproduced |
+| the construction algorithm | printed in full |
+| the machine that runs the algorithm | not printed; design |
+| the whole constructor laid out | not printed; a block diagram |
+
+That is the honest map of what exists on paper, and it is more favourable to the book than
+the earlier count suggested while still saying plainly that the last two rows are ours.
+
+## Where the arm stands, and why the vertical advance is not driven yet
+
+Figure 46's three frames are transcribed and in the ledger, with their symbol strings:
+(b) U, up, left, down, up into o or o'; (c) U, special-right, U, special-right into s or s'.
+
+They are not driven yet, deliberately. The symbol strings decode by substituting the
+sequence for each state from the table on p. 275, and that substitution is confirmed for the
+five symbols that appear in Figure 45, because the decoded string 11101101110000 is the one
+the prose prints. It is **not** confirmed for U: the prose says "1 changes cell B2 from
+special-up to U", which gives U = 1, but no printed sequence containing a U has been checked
+against it.
+
+Figure 46 contains U. Driving it now would risk reporting a negative that comes from my
+decode rather than from the organ, and those two failures look identical in the output. The
+right next step is to find a printed sequence containing a U whose effect the book states,
+confirm the decode on that, and then drive Figure 46. The retreat figure gives one such
+example already: 1101111111 leaves a cell holding C, which is six 1s after the first four.
+
+This is a smaller thing than the work it blocks, and it is the difference between a negative
+result and a wrong one.
+
+## Vertical advance: driven, not reproduced, and the drawing is the suspect
+
+The decode was settled first. Page 275 prints 1101111111 for "U [special-right] U C", and
+1 + 1011 + 1 + 1111 = 1101111111 exactly, so U = 1 is confirmed and every symbol in the
+notation has a checked sequence behind it.
+
+Figure 46 was then driven, the o port for (b) and the s port for (c), each with the decoded
+string and the port held by the harness.
+
+- **(b)**, `1100011001101010001` into the o port: final block A1 ordinary-left,
+  B1 unexcitable, A2 ordinary-up, B2 special-right, B3 ordinary-up. The figure says
+  A1 ordinary-down, B1 ordinary-left, A2 ordinary-up, B2 ordinary-up, B3 ordinary-up.
+  **Two of five cells match.**
+- **(c)**, `1101111011` into the s port: final block A1 unexcitable, B1 unexcitable,
+  A2 special-right, B2 special-right, B3 ordinary-up. The figure says A1 and B1
+  special-right, A2 and B2 ordinary-up, B3 ordinary-up. **Two of five match.**
+- Control: frame (a) with no stimulus is unchanged over 30 steps.
+
+Not reproduced. Three readings could be wrong: the port geometry (which cell is s and which
+is s'/o, and what class drives them), the drive timing, or the frame transcription.
+
+The last one is the strongest suspect, for a reason the work has already produced once. In
+Figure 45 the drawing and the prose disagreed about two cells, and the prose and the
+simulator were right; my reading of the drawing was wrong. Here the symbol string and my
+reading of the drawing also disagree about which cell ends in which state, and the symbol
+string is the more structured source: "U up left down up" names five states in an order,
+and the drawing places them where the arrows are smallest and the cell boundaries cut them.
+
+So the honest status is: the vertical advance is driven and does not reproduce, with two of
+five cells agreeing, and the next step is to reconcile the symbol string against the drawing
+rather than to re-drive with another guess. Recording it as an organ failure at this point
+would be wrong, and recording it as validated would be worse.
+
+## The hypothesis to test next, and why it is a hypothesis
+
+Page 274 says what the symbol strings are: "A pulse sequence which destroys and constructs
+is represented by a sequence of symbols indicating the quiescent states produced by this
+pulse sequence." That reads as a **temporal** sequence, one state produced per sub-sequence
+at the head, not a static assignment of one state to one cell.
+
+Under that reading Figure 45 works: the string is four symbols for four sub-sequences, and
+the drawn frame is the cumulative result of all four, which is why two cells end changed at
+once. Figure 46(b)'s string has five symbols and the drawing shows five cells; the counts do
+not line up (three ordinary-up arrows drawn, two up symbols in the string), which is the same
+kind of discrepancy that turned out to be my misreading in Figure 45.
+
+The test is cheap and it is the next thing to run: drive the sub-sequences one at a time and
+record which cell changes at each stage. If the cells change in the order the string lists
+them, the string is temporal and the drawing is cumulative, and the frames should be compared
+against the *last* stage only. If they do not, the string is a static assignment and my
+reading of the drawing is what is wrong.
+
+It is written down as a hypothesis because it has not been run. The vertical advance stays
+at "driven, not reproduced" until it is.
+
+## The hypothesis tested, and half of it holds
+
+Driving Figure 46(b)'s five sub-sequences one at a time, in order, from frame (a):
+
+| sub-sequence | symbol | what changed |
+|---|---|---|
+| 1 | U | A2 to U |
+| 10001 | up | A2 to ordinary-up |
+| 1001 | left | A1 to ordinary-right |
+| 1010 | down | B1 to ordinary-right |
+| 10001 | up | nothing |
+
+**The temporal reading is confirmed.** Each sub-sequence changes exactly one cell, in the
+order the string lists them, which is what "the quiescent states produced by this pulse
+sequence" predicts. That part of the hypothesis holds.
+
+**The states produced do not match the symbols.** "left" left an ordinary-right cell and
+"down" left an ordinary-right cell, and the fifth sub-sequence did nothing. So the drive is
+not yet right: the most likely causes are that the sub-sequences need gaps between them
+rather than being run back to back, or that a cell which is still a transmission state
+rather than U does not accept a growth sequence at all, so the destruction sub-sequence has
+to complete before the construction one starts.
+
+That is where the vertical advance stands: the mechanism is demonstrated, the schedule is
+not yet right, and the figure's own frames are still not reached. It is a better position
+than an unexplained negative and it is not a validation.
+
+## The two drive-timing tests: answered
+
+**Test A, do the sub-sequences need gaps?** Neither answer reproduces Figure 46(b). Driven
+with gaps of 0, 1, 2, 4 and 8 steps, the block matches 2, 3, 2, 2 and 2 of the figure's five
+cells. A single step of gap is the best of a bad set and still wrong. So spacing is not the
+missing ingredient; the schedule is not a matter of how far apart the sub-sequences sit.
+
+The two cells that never come out are B1 and B2. B1 ends unexcitable or special-right where
+the figure wants ordinary-left, and B2 stays special-right where the figure wants ordinary-up.
+Everything to do with A2 comes out right at every spacing, which says the port and the first
+two sub-sequences are correct and the failure starts at the third.
+
+**Test B, does a growth sequence need the cell to be in U?** Yes, unambiguously. Sequence
+1001 into a cell in U gives ordinary-left, exactly as p. 275 says. The same sequence into an
+ordinary-right, ordinary-up or confluent cell leaves it unchanged. Into a special-right cell
+it gives ordinary-right, not ordinary-left, because the ordinary stimulus pointing at a
+special cell kills it part-way through the sequence and the leading bits are consumed by the
+kill.
+
+That is the mechanism the arm's design exists to handle: the head carries both an ordinary
+and a special path precisely so it can destroy and then construct without changing the class
+of the whole path. And it means the destruction sub-sequence has to *complete* before the
+construction sub-sequence begins, not merely precede it by a step or two.
+
+So of the two questions asked, one has a clear answer and one is answered in the negative.
+Neither closes the vertical advance; both narrow it, and Test B explains why the third
+sub-sequence onwards behaves the way it does.
+
+## The retreat, Figure 47: transcribed, driven, and it stops at the head
+
+Figure 47 gives the horizontal retreat with construction of gamma and delta in five frames,
+and the structure is much clearer than Figure 46's:
+
+- (a) head: A1, B1, C1 all special-right; A2 ordinary-right, B2 ordinary-up. Ports s (left of
+  A1), s'/o (left of A2), o' (below B2).
+- (b) U [special-down] into o or o'
+- (c) U [special-left] U [up] into s or s'
+- (d) U [right] U [down] U delta into o or o'
+- (e) U [special-right] U gamma into s or s'
+
+Every stage is a kill followed by a construction, and the ports alternate o, s, o, s. That is
+the mechanism Test B established, printed as the arm's own design.
+
+**Stage 1 does not reproduce, and the failure looks structural.** Driven with the decoded
+string 11110 into each of the four candidate ports, C1 never becomes special-down. It stays
+special-right in every case. The reason is visible in the transcription: the only cells
+pointing at C1 are special (B1), and a special stimulus cannot kill a special cell, so as
+transcribed this head has no way to destroy C1 and therefore no way to rebuild it.
+
+That points at the transcription of frame (a), not at the organ: either B1 is ordinary in (a)
+and I have read a double arrow where there is a single one, or the o port is not where I have
+put it. It is the same failure mode as Figure 45(b), and the same resolution is needed, which
+is to read the frame at higher resolution before driving it again.
+
+**A scoring flaw worth recording.** My first pass scored a drive by counting how many of the
+five cells matched the target frame, and a drive that changed *nothing* scored four of five
+because four cells were already correct. Any future organ test must score on whether the cell
+that is supposed to change did change, not on how many cells agree. The numbers in the table
+above are reported with that in mind; the meaningful column is C1, and C1 never moves.
+
+## The crossing organ's clock: reproduced, and it is the second organ behaviour to close
+
+Figure 42(b), "Initial state of clock", is four cells:
+
+    C10  T030
+    T011 C01
+
+with ports i and j on the C10 cell and e and f on the C01 cell. The book states the
+behaviour outright: "Output from i and j: 101010. Output from e and f: 010101."
+
+Run from the printed initial state, it oscillates on its own, with no stimulus needed:
+
+    C10   101010101010101010101010
+    T030  010101010101010101010101
+    T011  101010101010101010101010
+    C01   010101010101010101010101
+
+Every cell has period 2, the two confluent cells run in antiphase, and the trains are the
+two the book names. Twenty-four steps, no drift, no kick required.
+
+This is the second organ behaviour reproduced from the book, after the arm's horizontal
+advance, and it is a better one in a sense: it needed no harness driving at all. The printed
+initial state is sufficient, and the documented output appears exactly as documented.
+
+The crossing organ itself, the 8x8 grid in Figure 42(a), is transcribed in the ledger but not
+yet run: its behaviour is a crossing, which needs two signals injected in antiphase and a
+check that each arrives on the far side unchanged, and that is the next organ test rather
+than this one.
+
+## The crossing organ: transcribed, run, and the figure turns out to be mid-operation
+
+Figure 42(a) transcribes cleanly at 600 dpi: 8x8, rows 1-8, columns A-H, 56 live cells, the
+rest unexcitable. It was built and run with a pulse injected at a1, then at b2, then at both.
+
+**It is not an initially quiescent configuration.** At t=0, before anything is injected, the
+organ already holds four excited ordinary-up cells (A2, A8, G2, G8, drawn with the dot) and
+two excited confluent cells (D4 = C10, E5 = C01). The trace shows activity everywhere from the
+first step, in a periodic background. Figure 42(a) is a snapshot of the organ in operation,
+not a resting state.
+
+What that does to the test: inject a signal and watch it emerge is not a clean experiment
+here, because a signal is already in transit and the background oscillates. For what it is
+worth, a1 alone put a pulse at the b1 port at step 15 and b2 alone put nothing at the a2 port
+within 34 steps, but with a live background neither observation can be attributed to the
+injection.
+
+So the crossing organ is transcribed and run but **not validated**, and the reason is the
+figure: it prints the organ mid-operation and never prints the quiescent state from which a
+crossing would be testable. That is a third kind of obstacle, after a figure that omits a
+schedule (45) and a figure whose marks are too small to read (46, 47).
+
+It is also a caution for the whole organ programme: a figure drawn in operation can be
+transcribed cell for cell and still not be runnable as a test, because a test needs a state
+the book does not print.
+
+The clock in Figure 42(b) is different, and that is why it worked: it is printed as an
+initial state, a resting state with one cell already excited, and it needs nothing else.
+
+## The retreat head at 900 dpi: the transcription was right, and the frames do not connect
+
+Re-read at 900 dpi and enlarged, Figure 47 frame (a) is unambiguous:
+
+    row 1:  A1 special-right, B1 special-right, C1 special-right
+    row 2:  A2 ordinary-right, B2 ordinary-up
+    ports:  s left of A1, s'/o left of A2, o' below B2
+
+My transcription was right. The hypothesis that the reading was wrong, which the earlier
+negative pointed at, is refuted.
+
+What follows is a stronger result, and it is about the book rather than about my work.
+
+Frame (b) has C1 going from special-right to special-down. A transmission state's direction
+is fixed by its state, so C1 can only change direction by being destroyed and rebuilt: killed
+to U by an excited ordinary transmission state directed at it, then grown with 1110. The only
+cell adjacent to C1 that points at it is B1, and in frame (a) B1 is special. A special
+stimulus cannot kill a special cell.
+
+Checked exhaustively rather than argued: with C1 special-right and only a special neighbour
+to its west, the transition rule gives exactly two outcomes, T100 and T101, and T101 only when
+that neighbour is itself excited. An excited ordinary neighbour would kill it, but frame (a)
+does not have one. B1 becomes ordinary only in frame (d).
+
+So the printed frames, in the printed order, are not reachable under the transition rule
+printed in Figure 9. Frame (b) needs C1 to change while B1 is still special; B1 becomes
+ordinary two frames later.
+
+Two explanations, and I cannot separate them from the figures alone:
+
+1. the frames are not a chronological sequence but illustrations of separate operations, each
+   from its own starting configuration, and the strings label what each does rather than what
+   follows what; or
+2. the drawing is in error, most plausibly that B1 in frame (a) should be ordinary.
+
+The text around the figure would settle it, and that is the next thing to read rather than the
+next thing to run. What can be said now is that the retreat cannot be driven as a sequence of
+printed frames until this is resolved, and that this is the first place where the book's own
+two drawings, taken with its own rule, do not meet.

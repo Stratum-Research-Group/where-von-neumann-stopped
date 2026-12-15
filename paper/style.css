@@ -1,0 +1,377 @@
+/* Publication stylesheet for "Where Von Neumann Stopped: A Visit Flips the Cell" */
+
+@page {
+  size: A4;
+  margin: 20mm 18mm 21mm 18mm;
+  @top-left {
+    content: "Where Von Neumann Stopped: A Visit Flips the Cell";
+    font-family: "Noto Sans", "Liberation Sans", sans-serif;
+    font-size: 7.5pt;
+    color: #777777;
+    letter-spacing: 0.02em;
+  }
+  @top-right {
+    content: "Stratum Research Group";
+    font-family: "Noto Sans", "Liberation Sans", sans-serif;
+    font-size: 7.5pt;
+    color: #777777;
+    letter-spacing: 0.03em;
+  }
+  @bottom-center {
+    content: counter(page) " / " counter(pages);
+    font-family: "Noto Sans", "Liberation Sans", sans-serif;
+    font-size: 8pt;
+    color: #555555;
+  }
+}
+
+@page :first {
+  @top-left { content: none; }
+  @top-right { content: none; }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+body {
+  font-family: "Noto Serif", "Liberation Serif", Georgia, serif;
+  font-size: 9.75pt;
+  line-height: 1.48;
+  color: #16181d;
+  margin: 0;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+}
+
+/* Title banner block */
+header#title-block-header {
+  margin-bottom: 1.6em;
+  padding-bottom: 1.15em;
+  border-bottom: 1.2pt solid #1c2433;
+}
+
+header#title-block-header .org-kicker {
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 8pt;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #4a5568;
+  margin: 0 0 0.45em 0;
+}
+
+header#title-block-header h1.title {
+  font-family: "Noto Serif Display", "Noto Serif", Georgia, serif;
+  font-size: 20.5pt;
+  font-weight: 700;
+  line-height: 1.18;
+  letter-spacing: -0.01em;
+  color: #0f172a;
+  border-top: none;
+  margin: 0 0 0.35em 0;
+  padding: 0;
+}
+
+header#title-block-header .subtitle-meta {
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 8.5pt;
+  color: #475569;
+  margin: 0;
+}
+
+/* Prose */
+p {
+  margin: 0 0 0.68em 0;
+  text-align: justify;
+  hyphens: auto;
+  orphans: 3;
+  widows: 3;
+}
+
+ul, ol {
+  margin: 0.35em 0 0.8em 0;
+  padding-left: 1.45em;
+}
+
+li {
+  margin-bottom: 0.22em;
+  line-height: 1.42;
+}
+
+/* Two-column compact layout for front-matter Contents & Figures lists */
+ul.toc-grid {
+  column-count: 2;
+  column-gap: 18pt;
+  list-style: none;
+  padding-left: 0;
+  margin: 0.4em 0 1.1em 0;
+  font-size: 8.7pt;
+  line-height: 1.38;
+}
+
+ul.toc-grid li {
+  break-inside: avoid;
+  padding: 1.5pt 0;
+  border-bottom: 0.3pt dotted #d8dee9;
+}
+
+ol.fig-grid {
+  column-count: 2;
+  column-gap: 18pt;
+  list-style-position: inside;
+  padding-left: 0;
+  margin: 0.4em 0 1.2em 0;
+  font-size: 8.6pt;
+  line-height: 1.38;
+  color: #27303f;
+}
+
+ol.fig-grid li {
+  break-inside: avoid;
+  margin-bottom: 0.2em;
+}
+
+/* Part divider banners injected above Part I..V & Back Matter */
+div.part-banner {
+  margin-top: 2.1em;
+  margin-bottom: 0.4em;
+  padding: 5pt 8pt;
+  background-color: #f3f5f8;
+  border-left: 2.5pt solid #1e293b;
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 8pt;
+  font-weight: 700;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #1e293b;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+/* Headings */
+h1 {
+  font-family: "Noto Serif", "Liberation Serif", Georgia, serif;
+  font-size: 14.5pt;
+  font-weight: 700;
+  line-height: 1.24;
+  color: #0f172a;
+  margin-top: 1.65em;
+  margin-bottom: 0.55em;
+  padding-top: 0.5em;
+  border-top: 0.75pt solid #cbd5e1;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+div.part-banner + h1 {
+  margin-top: 0.45em;
+  border-top: none;
+  padding-top: 0.15em;
+}
+
+h1 .ch-num {
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 11pt;
+  font-weight: 700;
+  color: #475569;
+  margin-right: 0.35em;
+}
+
+h2 {
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 10.5pt;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #1e293b;
+  margin-top: 1.15em;
+  margin-bottom: 0.4em;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+h3 {
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 9.5pt;
+  font-weight: 600;
+  color: #334155;
+  margin-top: 0.9em;
+  margin-bottom: 0.3em;
+  break-after: avoid;
+  page-break-after: avoid;
+}
+
+/* Epistemic claim tags: [measured], [proven], [bound], [open] */
+span.claim-badge {
+  display: inline-block;
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 7.2pt;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0.5pt 4pt;
+  border-radius: 2pt;
+  vertical-align: 0.5pt;
+  white-space: nowrap;
+}
+
+span.claim-measured {
+  background-color: #eef4ff;
+  color: #1e40af;
+  border: 0.4pt solid #bfdbfe;
+}
+
+span.claim-proven {
+  background-color: #ecfdf5;
+  color: #065f46;
+  border: 0.4pt solid #a7f3d0;
+}
+
+span.claim-bound {
+  background-color: #fffbeb;
+  color: #92400e;
+  border: 0.4pt solid #fde68a;
+}
+
+span.claim-open {
+  background-color: #fef2f2;
+  color: #991b1b;
+  border: 0.4pt solid #fecaca;
+}
+
+/* Booktabs-style academic tables */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.85em 0 1.0em 0;
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 8.1pt;
+  line-height: 1.28;
+  border-top: 1.1pt solid #1e293b;
+  border-bottom: 1.1pt solid #1e293b;
+  page-break-inside: auto;
+}
+
+thead {
+  display: table-header-group;
+}
+
+thead th {
+  font-weight: 700;
+  color: #0f172a;
+  background-color: #f8fafc;
+  border-bottom: 0.75pt solid #475569;
+  padding: 3.5pt 5pt;
+  text-align: left;
+  vertical-align: bottom;
+}
+
+tbody td {
+  padding: 3pt 5pt;
+  border-bottom: 0.35pt solid #e2e8f0;
+  text-align: left;
+  vertical-align: top;
+  color: #1e293b;
+}
+
+tbody tr:nth-child(even) td {
+  background-color: #fcfdfe;
+}
+
+tbody tr:last-child td {
+  border-bottom: none;
+}
+
+tr {
+  break-inside: avoid;
+  page-break-inside: avoid;
+}
+
+/* Code & preformatted traces */
+code {
+  font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+  font-size: 8.1pt;
+  background-color: #f4f6f9;
+  padding: 0.5pt 2.5pt;
+  border-radius: 2pt;
+  color: #0f172a;
+}
+
+pre {
+  font-family: "DejaVu Sans Mono", "Liberation Mono", monospace;
+  font-size: 7.8pt;
+  line-height: 1.34;
+  background-color: #f8fafc;
+  border: 0.5pt solid #e2e8f0;
+  border-left: 2pt solid #64748b;
+  border-radius: 2pt;
+  padding: 6pt 8pt;
+  margin: 0.7em 0 0.85em 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  break-inside: avoid;
+}
+
+pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+blockquote {
+  margin: 0.75em 0 0.85em 0;
+  padding: 4pt 10pt;
+  border-left: 2pt solid #94a3b8;
+  background-color: #f8fafc;
+  color: #334155;
+  font-style: italic;
+}
+
+blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+/* Figures & captions */
+figure {
+  margin: 1.15em 0 1.25em 0;
+  padding: 7pt 8pt 6pt 8pt;
+  background-color: #ffffff;
+  border: 0.5pt solid #e2e8f0;
+  border-radius: 3pt;
+  break-inside: avoid;
+  page-break-inside: avoid;
+  text-align: center;
+}
+
+figure img {
+  max-width: 100%;
+  max-height: 145mm;
+  width: auto;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+figcaption {
+  margin-top: 5.5pt;
+  padding-top: 4.5pt;
+  border-top: 0.35pt solid #edf2f7;
+  font-family: "Noto Sans", "Liberation Sans", sans-serif;
+  font-size: 8.0pt;
+  line-height: 1.35;
+  color: #334155;
+  text-align: left;
+}
+
+figcaption strong {
+  color: #0f172a;
+}
+
+figcaption .src {
+  display: block;
+  margin-top: 2pt;
+  color: #64748b;
+  font-size: 7.3pt;
+}

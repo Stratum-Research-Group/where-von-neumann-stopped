@@ -1,0 +1,125 @@
+RUN FIGURES
+
+One PNG per run, in the order of the results table (results/summary_all.txt) for the
+exhaustive configurations, then the sampled runs, then the board-size sweep.
+
+What a PNG shows: the number of configurations or draws at each onset, on a log count
+axis, read straight from the file named on its line. Nothing is smoothed, binned or
+recomputed, and no run is drawn from a model of itself.
+
+Only certified draws are in a figure. A run that hit its step cap, or left the grid,
+has no onset, so those rows are dropped before plotting and the number dropped is
+printed on the run's line below. A dropped row is not a zero: it is a run that did
+not settle inside the budget.
+
+What a PNG does not show: how the run was produced, whether the sampler is right, or
+anything about configurations that were not in the run. For an exhaustive run the
+right-hand end is a census maximum; for a sampled run it is the largest certified draw
+in that sample and it bounds nothing.
+
+run                          png                                source, and what it holds
+val_k1                       val_k1.png                         onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/val_k1_hist.csv (2 configurations, census maximum 9,978)
+val_k2                       val_k2.png                         onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/val_k2_hist.csv (16 configurations, census maximum 11,386)
+val_k3                       val_k3.png                         onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/val_k3_hist.csv (512 configurations, census maximum 43,264)
+val_k4                       val_k4.png                         onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/val_k4_hist.csv (65,536 configurations, census maximum 119,673)
+n2_k5                        n2_k5.png                          onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/onset_hist_n2_k5.csv (33,554,432 configurations, census maximum 233,232)
+n3_k1_LLL                    -                                  not plotted: out/n3_k1_LLL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k1_LLR                    n3_k1_LLR.png                      onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n3_k1_LLR__hist.csv (3 configurations, census maximum 40)
+n3_k1_LRL                    -                                  not plotted: out/n3_k1_LRL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k1_LRR                    -                                  not plotted: out/n3_k1_LRR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k1_RLL                    -                                  not plotted: out/n3_k1_RLL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k1_RLR                    -                                  not plotted: out/n3_k1_RLR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k1_RRL                    n3_k1_RRL.png                      onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n3_k1_RRL__hist.csv (3 configurations, census maximum 40)
+n3_k1_RRR                    -                                  not plotted: out/n3_k1_RRR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k2_LLL                    -                                  not plotted: out/n3_k2_LLL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k2_LLR                    n3_k2_LLR.png                      onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n3_k2_LLR__hist.csv (81 configurations, census maximum 1,253)
+n3_k2_LRL                    -                                  not plotted: out/n3_k2_LRL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k2_LRR                    -                                  not plotted: out/n3_k2_LRR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k2_RLL                    -                                  not plotted: out/n3_k2_RLL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k2_RLR                    -                                  not plotted: out/n3_k2_RLR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k2_RRL                    n3_k2_RRL.png                      onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n3_k2_RRL__hist.csv (81 configurations, census maximum 94)
+n3_k2_RRR                    -                                  not plotted: out/n3_k2_RRR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k3_LLL                    -                                  not plotted: out/n3_k3_LLL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k3_LLR                    n3_k3_LLR.png                      onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/n3_k3_LLR_hist.csv (19,683 configurations, census maximum 3,383)
+n3_k3_LRL                    -                                  not plotted: out/n3_k3_LRL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k3_LRR                    -                                  not plotted: out/n3_k3_LRR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k3_RLL                    -                                  not plotted: out/n3_k3_RLL__hist.csv holds no onset (nothing certified in this configuration)
+n3_k3_RLR                    -                                  not plotted: out/n3_k3_RLR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k3_RRL                    n3_k3_RRL.png                      onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/n3_k3_RRL_hist.csv (19,683 configurations, census maximum 3,383)
+n3_k3_RRR                    -                                  not plotted: out/n3_k3_RRR__hist.csv holds no onset (nothing certified in this configuration)
+n3_k4_LLR                    n3_k4_LLR.png                      onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/onset_hist_n3_k4_LLR.csv (43,046,721 configurations, census maximum 8,439)
+n3_k4_RRL                    n3_k4_RRL.png                      onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/onset_hist_n3_k4_RRL.csv (43,046,721 configurations, census maximum 9,032)
+n4_k1_LLLL                   -                                  not plotted: out/n4_k1_LLLL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_LLLR                   n4_k1_LLLR.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k1_LLLR__hist.csv (4 configurations, census maximum 80)
+n4_k1_LLRL                   -                                  not plotted: out/n4_k1_LLRL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_LLRR                   -                                  not plotted: out/n4_k1_LLRR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_LRLL                   -                                  not plotted: out/n4_k1_LRLL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_LRLR                   n4_k1_LRLR.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k1_LRLR__hist.csv (4 configurations, census maximum 9,978)
+n4_k1_LRRL                   -                                  not plotted: out/n4_k1_LRRL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_LRRR                   -                                  not plotted: out/n4_k1_LRRR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_RLLL                   -                                  not plotted: out/n4_k1_RLLL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_RLLR                   -                                  not plotted: out/n4_k1_RLLR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_RLRL                   n4_k1_RLRL.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k1_RLRL__hist.csv (4 configurations, census maximum 9,978)
+n4_k1_RLRR                   -                                  not plotted: out/n4_k1_RLRR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_RRLL                   -                                  not plotted: out/n4_k1_RRLL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_RRLR                   -                                  not plotted: out/n4_k1_RRLR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k1_RRRL                   n4_k1_RRRL.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k1_RRRL__hist.csv (4 configurations, census maximum 80)
+n4_k1_RRRR                   -                                  not plotted: out/n4_k1_RRRR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_LLLL                   -                                  not plotted: out/n4_k2_LLLL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_LLLR                   n4_k2_LLLR.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k2_LLLR__hist.csv (255 configurations, census maximum 691)
+n4_k2_LLRL                   n4_k2_LLRL.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k2_LLRL__hist.csv (56 configurations, census maximum 8,424)
+n4_k2_LLRR                   -                                  not plotted: out/n4_k2_LLRR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_LRLL                   -                                  not plotted: out/n4_k2_LRLL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_LRLR                   n4_k2_LRLR.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k2_LRLR__hist.csv (208 configurations, census maximum 11,670)
+n4_k2_LRRL                   -                                  not plotted: out/n4_k2_LRRL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_LRRR                   -                                  not plotted: out/n4_k2_LRRR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_RLLL                   -                                  not plotted: out/n4_k2_RLLL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_RLLR                   -                                  not plotted: out/n4_k2_RLLR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_RLRL                   n4_k2_RLRL.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k2_RLRL__hist.csv (256 configurations, census maximum 11,386)
+n4_k2_RLRR                   -                                  not plotted: out/n4_k2_RLRR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_RRLL                   -                                  not plotted: out/n4_k2_RRLL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k2_RRLR                   n4_k2_RRLR.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k2_RRLR__hist.csv (37 configurations, census maximum 11,697)
+n4_k2_RRRL                   n4_k2_RRRL.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. out/n4_k2_RRRL__hist.csv (254 configurations, census maximum 1,605)
+n4_k2_RRRR                   -                                  not plotted: out/n4_k2_RRRR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k3_LLLR                   n4_k3_LLLR.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/n4_k3_LLLR_hist.csv (260,142 configurations, census maximum 3,899)
+n4_k3_LLRL                   -                                  not plotted: out/n4_k3_LLRL__hist.csv holds no onset (nothing certified in this configuration)
+n4_k3_LRLR                   n4_k3_LRLR.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/n4_k3_LRLR_hist.csv (158,720 configurations, census maximum 2,804)
+n4_k3_RLRL                   n4_k3_RLRL.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/n4_k3_RLRL_hist.csv (158,720 configurations, census maximum 2,804)
+n4_k3_RRLR                   -                                  not plotted: out/n4_k3_RRLR__hist.csv holds no onset (nothing certified in this configuration)
+n4_k3_RRRL                   n4_k3_RRRL.png                     onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/n4_k3_RRRL_hist.csv (260,142 configurations, census maximum 3,899)
+n5_k3_LLLLR                  n5_k3_LLLLR.png                    onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/onset_hist_n5_k3_LLLLR.csv (1,953,125 configurations, census maximum 14,151)
+n5_k3_RRRRL                  n5_k3_RRRRL.png                    onset histogram, exhaustive; every configuration in the space is in it, so nothing was dropped. results/onset_hist_n5_k3_RRRRL.csv (1,953,125 configurations, census maximum 14,151)
+n3_k4_validation_100k        -                                  not plotted: out/cap_raise/val_n3_k4_100k.txt is not on disk
+n3_k5_sample_200k            -                                  not plotted: out/cap_raise/n3_k5_sample_200k.txt is not on disk
+n3_k5_sample_1m              -                                  not plotted: out/cap_raise/n3_k5_sample_1m.txt is not on disk
+n4_k3_RRLR_cap5M             -                                  not plotted: out/cap_raise/n4_k3_RRLR_cap5M.txt is not on disk
+n4_k3_LLRL_cap5M             -                                  not plotted: out/cap_raise/n4_k3_LLRL_cap5M.txt is not on disk
+n4_k3_RLRL_cap5M             -                                  not plotted: out/cap_raise/n4_k3_RLRL_cap5M.txt is not on disk
+n4_k3_LRLR_cap5M             -                                  not plotted: out/cap_raise/n4_k3_LRLR_cap5M.txt is not on disk
+n4_k3_RRRL_capped_cap5M      -                                  not plotted: out/cap_raise/n4_k3_RRRL_capped_cap5M.txt is not on disk
+n4_k3_LLLR_capped_cap5M      -                                  not plotted: out/cap_raise/n4_k3_LLLR_capped_cap5M.txt is not on disk
+k6_2col_6x6_sampled          k6_2col_6x6_sampled.png            onset histogram, two colours k = 6, sampled; 0 rows dropped as uncertified. out/k6/p50_6x6/*_onsets.txt (100,000,000 certified draws over 500 chunks, 0 dropped, largest seen 273,547, not a maximum)
+sweep_1x1_sampled            sweep_1x1_sampled.png              onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_2x2_sampled            sweep_2x2_sampled.png              onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_3x3_sampled            sweep_3x3_sampled.png              onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_4x4_sampled            sweep_4x4_sampled.png              onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_5x5_sampled            sweep_5x5_sampled.png              onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_6x6_sampled            sweep_6x6_sampled.png              onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_8x8_sampled            sweep_8x8_sampled.png              onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_16x16_sampled          sweep_16x16_sampled.png            onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_32x32_sampled          sweep_32x32_sampled.png            onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_64x64_sampled          sweep_64x64_sampled.png            onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (2,000 certified, censored 0.000)
+sweep_128x128_sampled        sweep_128x128_sampled.png          onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (995 certified, censored 0.005)
+sweep_256x256_sampled        sweep_256x256_sampled.png          onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (901 certified, censored 0.099)
+sweep_512x512_sampled        sweep_512x512_sampled.png          onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (288 certified, censored 0.424)
+sweep_1024x1024_sampled      sweep_1024x1024_sampled.png        onset quantiles, board-size sweep rung. results/sweep_table.txt (rebuilt from the table; the certified count is derived from the sampled count and the censored fraction, because the table does not record it) (95 certified, censored 0.810)
+sweep_2048x2048_sampled      sweep_2048x2048_sampled.png        nothing to plot: no configuration certified in this rung. results/sweep_table.txt (rebuilt from the table; this rung carries no quantiles, only a censored fraction) (0 certified, censored fraction 1.0)
+sweep_4096x4096_sampled      sweep_4096x4096_sampled.png        nothing to plot: no configuration certified in this rung. results/sweep_table.txt (rebuilt from the table; this rung carries no quantiles, only a censored fraction) (0 certified, censored fraction 1.0)
+sweep_8192x8192_sampled      sweep_8192x8192_sampled.png        nothing to plot: no configuration certified in this rung. results/sweep_table.txt (rebuilt from the table; this rung carries no quantiles, only a censored fraction) (0 certified, censored fraction 1.0)
+sweep_10000x10000_sampled    sweep_10000x10000_sampled.png      nothing to plot: no configuration certified in this rung. results/sweep_table.txt (rebuilt from the table; this rung carries no quantiles, only a censored fraction) (0 certified, censored fraction 1.0)
+sweep_10000x1000000_sampled  sweep_10000x1000000_sampled.png    nothing to plot: no configuration certified in this rung. results/sweep_table.txt (rebuilt from the table; this rung carries no quantiles, only a censored fraction) (0 certified, censored fraction 1.0)
+
+Figures written: 49 in figs/runs. The full set is 58 when the nine per-draw logs under
+out/cap_raise/ are present; a copy without them writes 49, because those nine figures
+need those logs and nothing else can stand in for them.
+0 uncertified rows dropped across the sampled figures.

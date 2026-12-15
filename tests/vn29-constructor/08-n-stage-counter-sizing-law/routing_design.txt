@@ -1,0 +1,1112 @@
+GATE 1 ROUTING: THE INTENDED PATH AND ITS CLASS LEDGER
+2026-12-15, written before any routing cell is placed
+Revision 5. Rewrites E2 to permit internal special cells under an
+external-terminal test (Nick's finding, from G2 -> G3 inside Figure 20), adds
+section L, the construction choice and the phase test, and recommends PP(1).
+
+Revision 4. Records the independent verification of this design on Nick's
+machine, lists what that settles and what stays open, and replaces our
+assertion of the conversion cost with his worked trace.
+
+Revision 3. Adds section G, the unterminated-lead hazard, from Nick's own
+verification, and the parasitic-injection condition on the gate chain.
+Corrects an error of ours that he found in section D3, restates the kill
+latency with its reference step named, and records his settlement of the d
+return wire. His corrections are marked as his, with the reasoning.
+
+Every claim below is from a run tonight, named in brackets.
+
+--------------------------------------------------------------------------
+A. GEOMETRY, SETTLED BEFORE WIRING
+--------------------------------------------------------------------------
+
+A NOTE ON SECTIONS A TO C. They describe the bare 34-cell loop, and section L
+supersedes that body with PP(1)'s 49-cell start-stop organ. The geometry in A is
+still true of the bare loop and of any loop with a confluent, and it is what
+established the output rule; the ledger in C is superseded by the PP(1) ledger in
+N1. A reader should take A as geometry, L as the choice of body, and N as the
+construction actually being built. No third body exists.
+
+A1. The confluent must sit at the corner the output leaves from.  (Nick's
+    504-run sweep, below in G1, is the authoritative statement of this: the
+    placement result to cite is his, not our five placements.)
+    Loop 15x4, entry one row below the top-left corner, output cell at (0,15)
+    pointing right.
+      confluent at the top-right corner: output pulses at 18, 53, 88, 123,
+        gaps 35, and 35 is the loop period.  [routing probe, this file]
+      confluent at the top-left corner: the same output cell never pulses,
+        0 pulses in 120 steps.  [b_out.py as it stands is this variant, and
+        its own report of pulses came from a different run]
+    Reason: a transmission state feeds only cells that point at it. The loop's
+    top edge points right, its right edge points down, its bottom edge points
+    left, so the cell to the right of the top-right corner points at nothing.
+    Only the confluent fires into cells that are not directed at it.
+
+A2. The entry does not move. It is one row below the top-left corner, pointing
+    right into the left edge, whichever corner carries the confluent.
+
+A3. The b- path runs right from the output. 15 ordinary cells from (0,15) to
+    (0,29): pulse at (0,15) at t18, at (0,22) at t25, at (0,29) at t32. One
+    step per cell, period 35 preserved to the far end. [routing probe]
+
+--------------------------------------------------------------------------
+B. THE PATH AS IT WILL BE BUILT
+--------------------------------------------------------------------------
+
+    (1,-1) entry, ordinary, points right
+        |
+        v
+    [ 15x4 loop, 33 ordinary cells + C00 at top-right, period 35 ]
+        |
+        +--> (0,15) b- output, ordinary, points right
+                 |
+                 v
+             (0,16) ... (0,k) b- line, ordinary, each points right
+                 |
+                 v
+             GATE CHAIN of the next block  <-- the only unknown class region
+                 |
+                 v
+             d return line, ordinary, leftward, upward and downward cells
+             closing back to (1,-1)   [settled: section I1]
+                 |
+                 v
+             (1,-1) back into the loop's left edge
+
+--------------------------------------------------------------------------
+C. CLASS LEDGER
+--------------------------------------------------------------------------
+
+Cells I am placing, by class:
+
+    33 loop transmission cells      ordinary, T_0 a 0
+    1  loop confluent               C00, at the top-right corner
+    1  entry cell                   ordinary, T_0 R 0
+    1  b- output cell               ordinary, T_0 R 0
+    k  b- line cells                ordinary, T_0 R 0
+    m  d return cells               ordinary, directions L, UP, DN as needed
+
+Zero special cells, and zero sensitized states, in everything above.
+
+Cells I am not placing yet: the gate chain. That is the one region whose class
+I do not control until I choose its construction.
+
+--------------------------------------------------------------------------
+D. WHERE A SPECIAL PULSE WOULD HAVE TO REACH A CONFLUENT
+--------------------------------------------------------------------------
+
+D1. In the path above: nowhere. Every confluent in it has only ordinary cells
+    pointing at it, and no special pulse is generated anywhere in it.
+
+D2. The gate chain is the only place a special state can enter, and only if the
+    construction chosen for it is one of the book's that takes or produces a
+    special pulse. So the routing needs no converter at all if the gate chain is
+    built from ordinary states.
+
+D3. The fatal case, and the reason this had to be settled first: if any organ
+    chosen for the gate chain PRODUCES a special pulse that has to come back
+    into ordinary circuitry, there is no way back. A confluent fed by a special
+    cell is killed, and a special pulse into an empty cell does not become an
+    ordinary pulse.
+
+    CORRECTED, and the correction is Nick's. This section first said that a
+    special pulse into an empty cell ends as a special cell, T110. It does not.
+    A single isolated special pulse into a U cell runs
+
+        U -> S_eps -> S_0 -> S_00 -> S_000 -> T000
+
+    ending at T000, a quiescent ORDINARY cell pointing right. T110 requires two
+    consecutive pulses, 1100 on the tree, not one. Measured here, one-step
+    pulse: S_eps at t+2, S_0 at t+3, S_00 at t+4, S_000 at t+5, T000 at t+6,
+    with the lead excited at t+1. And 35 steps later the next special pulse
+    kills that T000 back to U, one step after the lead is excited again.
+
+    My error came from a two-step-wide pulse in the driver: a lead held excited
+    for two steps reads 11 on the tree and does end at T110. A single isolated
+    pulse reads 10 and ends at T000. The driver was wrong, not the rule.
+
+    The conclusion survives and the reason is better: every terminal state of
+    the Figure 10 tree is quiescent, and whatever the tree builds is killed by
+    the next special pulse. So there is no reverse converter, and an organ with
+    a special output cannot sit in this path at all. It is not a matter of
+    paying a step.
+
+D4. A one-way crossing, if one is needed: ordinary in, confluent, special out.
+    The cost is 1 step, and the clearest statement of it is Nick's worked
+    trace, which replaces any assertion of ours:
+
+        ordinary wire      T001 -> T000 -> T000   excites (0,2) at t = 2
+        converter          T001 -> C00 -> T100    C00 -> C01 at t = 1
+                                                  C10 at t = 2
+                                                  (0,2) excited as T101 at t = 3
+
+    Same target cell, one step later, and the reason is visible in the trace
+    rather than asserted. His clock starts at the step the input cell (0,0) is
+    excited. Ours starts one step earlier, at the source cell, so the same two
+    runs measure t3 and t4; the difference between them is 1 either way.
+
+    The special region a crossing feeds must terminate in something that
+    accepts special input and never has to hand an ordinary pulse back.
+
+--------------------------------------------------------------------------
+E. THE CHECK BEFORE EACH ORGAN GOES IN
+--------------------------------------------------------------------------
+
+For every organ taken from the book, before a single cell is placed:
+
+  E1. Write down the class of every cell in it.
+  E2. For every confluent, list the cells pointing at it and their classes. A
+      confluent with a special cell pointing at it is not a confluent, it is a
+      dead cell.
+  E3. Mark its terminals: which are ordinary, which are special.
+  E4. If any terminal is special and the path it joins is ordinary, that organ
+      cannot be used as drawn. Say so and pick another, or place a converter at
+      its ordinary input and redesign the output side.
+
+--------------------------------------------------------------------------
+F. WHAT WOULD HAVE FAILED
+--------------------------------------------------------------------------
+
+F1. Taking b- off the loop's right edge or bottom edge, as a reader of the
+    figure might: nothing leaves the loop, ever. The edges point down and left;
+    an outside cell in those directions points at nothing that feeds it. The
+    output has to come off the confluent. Measured: 0 pulses.
+F2. Taking b- off the confluent's corner but leaving the confluent at the far
+    corner: same, 0 pulses, because the output cell is then beside a corner
+    cell that points down.
+F3. Feeding any confluent in this path from a special cell: the confluent is
+    killed one step after the adjacent special cell becomes excited. In the
+    converter test the special cell is excited at t+1 and the confluent is U at
+    t+2; the reference step is the step at which the adjacent special cell is
+    excited, not the step the pulse was injected.
+F4. Wiring the return path as special because the gate chain happened to emit
+    special: unrecoverable. There is no reverse converter. (Not needed if the
+    return is wired as in I1 below.)
+
+- Instinct
+
+--------------------------------------------------------------------------
+G. THE UNTERMINATED-LEAD HAZARD
+--------------------------------------------------------------------------
+
+This section is his, from his own verification on his own machine. It is
+recorded as his finding, with what I could and could not reproduce of it.
+
+G1. His sweep, 504 runs: 63 external perimeter positions, 4 directions, 2
+    confluent corners. Result: zero pulses at every cell that is not
+    orthogonally adjacent to the confluent, in every orientation. This
+    supersedes our five-placement table as the placement result and is the one
+    to cite.
+
+G2. His mechanism, which we did not look for: an UNTERMINATED output cell
+    pointing UP beside a top-left confluent self-constructs. The empty cells
+    beyond the lead are built into cells by the pulse itself, and the built
+    cells feed parasitic pulses back into the loop.
+
+    What I reproduce on our simulator, same class of geometry, lead at (0,-1)
+    pointing up with nothing beyond it:
+        t5   (-1,-1) becomes S_eps
+        t6-8 it walks the Figure 10 tree, S_0, S_00, S_000
+        t9   (-1,-1) settles as T000, a cell that was not there before
+        the loop then carries 3 excited cells at once where a clean pulse is 1
+        or 2, and the built cell is excited again at t40, so it is part of the
+        circuit now.
+    RECONCILED with his run, and the earlier hedge here is withdrawn. What I
+    called a difference in lead geometry or lap numbering was the same run read
+    at different moments: we were counting the lap-4 effect of cells built on
+    laps 2 and 3. His timestamps reproduce here exactly, in this geometry:
+
+        t39-40   lap 2 begins, (-1,0) still U
+        t45      (-1,0) settles as T000, five steps later
+        t74      lap 3 begins, (-1,1) still U
+        t78      (-1,1) settles as T030 pointing down, four steps later,
+                 by the path S_eps, S_0, S_01, T030
+        t110     T030 fires into (0,1), the first parasitic pulse
+        t112     T030 fires again, the second parasitic pulse
+        t113-119 the loop carries three excited cells, where a clean pulse is
+                 one or two
+
+    So the two machines agree, and the record should say they agree rather than
+    leave an open question that could have been closed.
+
+    HIS FULL TABLE, step by step, which is the account to cite:
+
+      lap 1, confluent emits t4:  (-1,-1) S_eps t5, S_0 t6, S_00 t7, S_000 t8,
+                                  T000 t9.  loop_exc 1 throughout, total_exc 2 at
+                                  t4 then 1.
+      lap 2, emits t39:           (-1,-1) T001 at t40, (-1,0) still U at t40,
+                                  then S_eps t41 through T000 t45.  loop_exc 1,
+                                  total_exc 2 at t39-40 then 1.
+      lap 3, emits t74:           (-1,0) fires twice, at t74 directly from C10
+                                  at (0,0) and at t76 via (0,-1) into (-1,-1),
+                                  feeding 1010 into (-1,1): S_eps t75, S_0 t76,
+                                  S_01 t77, T030 pointing down t78.  loop_exc 1,
+                                  total_exc 3 at t74 then 1.
+      lap 4, emits t109:          (-1,1) as T030 fires at t110 and t112,
+                                  injecting two pulses into (0,1).  loop_exc
+                                  goes to 3 from t113.
+
+G3. Consequence 1. EVERY lead that can be left dangling is a hazard, not only
+    the ones we intend to terminate. Section E is extended: for every terminal
+    of an organ, test the UNTERMINATED version as well as the terminated
+    design. A terminal that is harmless when connected proves nothing about the
+    machine while it is being built.
+
+G4. Consequence 2. Prefer geometries where an unterminated lead propagates
+    strictly AWAY from the loop. Top-right confluent with the output pointing
+    right qualifies: the lead runs away from the loop, and the empty cells it
+    passes are behind it. Top-left confluent with an upward output does not: it
+    runs alongside the loop and builds cells beside it. This is a reason for the
+    choice, not a happy accident, and it is why the top-right configuration is
+    the one being built.
+
+G5. HIS REFINEMENT ON THE HORIZON. The count of excited loop cells is a
+    horizon-dependent test: it tells you that something came back, but only if
+    you watch long enough. Two forms, and the deterministic one is primary:
+
+      deterministic, primary: assert that no new non-U cell appears anywhere
+        outside the intended footprint, beyond the deliberate rightward lead.
+        This does not depend on a horizon at all.
+      horizon, secondary: five periods, 175 steps, is the window in which the
+        lap-2, lap-3 and lap-4 events above all occur, so a run shorter than that
+        would miss them.
+
+    Use the deterministic form as the pass condition and the horizon form only
+    to say how long a run has to be to see what the deterministic form forbids.
+
+    WHY THE HORIZON MATTERS, and this is our own near miss rather than a
+    hypothetical: loop_exc stays at 1 until t=111 to 113, which is seven steps
+    before the end of our own 120-step run. Our test caught the injection by
+    seven steps, and a 100-step run would have passed it. A short test is
+    worthless here, and that sentence is the reason.
+
+G6. Consequence 3. The gate chain pass condition now includes a
+    parasitic-injection test: run the chain with EVERY optional terminal
+    unterminated and confirm that no pulse returns into the loop. Measured as
+    the loop's count of simultaneously excited cells against the clean baseline
+    of 1 to 2, and by watching the entry cell's neighbours for excitation that
+    the loop did not send. A chain that only works fully terminated is not
+    robust enough to build on, and this test is part of the gate, not a
+    refinement of it.
+
+--------------------------------------------------------------------------
+H. REVISED SECTION E CHECK, FOR EACH ORGAN BEFORE A CELL IS PLACED
+--------------------------------------------------------------------------
+
+  E1. Class of every cell in the organ.
+  E2. REWRITTEN, and the rewrite is Nick's. The old rule was a class census:
+      no special cell anywhere. That is too strict and it is wrong about von
+      Neumann's own organs. Inside Figure 20's PP(1), G2 -> G3, a special cell
+      is deliberately pointed at a gate confluent, driven by an internal 11111
+      kill-and-reconstruct pulser: the leading 1 kills C -> U, and 1111 rebuilds
+      U -> S_eps -> S_1 -> S_11 -> C00. That is how the a- stop operation is
+      implemented, and it is intended, not a fault.
+
+      The condition is therefore about the organ's EXTERNAL terminals, not
+      about its interior:
+
+          internal special cells are permitted;
+          no special pulse may leave the organ through any external terminal.
+
+      Every external port in his own organs stays ordinary: a+, a- and b in
+      PP(1) are all ordinary. So the test to run is: take every external
+      terminal, and confirm it is ordinary, and that no path from an internal
+      special cell reaches an external terminal.
+  E3. Terminals: which are ordinary, which special.
+  E4. Any special terminal joining an ordinary path: the organ cannot be used
+      as drawn, or needs a converter at that input.
+  E5. NEW. Every terminal also tested unterminated: does it self-construct, and
+      does what it builds feed back into the loop?
+  E6. NEW. Direction of every unterminated lead: does it propagate away from the
+      loop or alongside it?
+
+- Instinct
+
+--------------------------------------------------------------------------
+I. THE d RETURN WIRE, SETTLED
+--------------------------------------------------------------------------
+
+I1. Nick settled this, and it removes the last contingency in the design.
+    Close the d return path from column 15 back around to (1,-1) using
+    leftward, upward and downward ordinary cells. The entire path then stays
+    in ordinary class: zero special cells, zero sensitized states. The return
+    needs no converter, and no part of the design now assumes one.
+
+    What this settles: the only class question left in the whole routing is at
+    the gate chain's own terminals, and nowhere else. Section H is the check
+    for those.
+
+- Instinct
+
+--------------------------------------------------------------------------
+J. INDEPENDENTLY VERIFIED, AND WHAT IS STILL OPEN
+--------------------------------------------------------------------------
+
+VERIFIED. Nick checked this design independently against vn29.py on his own
+machine on 2026-12-15, and confirmed sections A1 to A3, C, and D1 to D4, and
+F1 to F4. Settled by that check:
+
+  J1. Where a pulse can leave the loop: only from a cell orthogonally adjacent
+      to the confluent, in every orientation, 504 runs.
+  J2. How long it takes: the 15-cell b- line at one step per cell, period 35
+      preserved to the far end, t18, t25, t32.
+  J3. What a class change costs: 1 step, by the trace in D4.
+  J4. That a class change is one way only: no reverse converter, and the reason
+      is that every terminal state of the Figure 10 tree is quiescent and
+      whatever the tree builds is killed by the next special pulse.
+
+STILL OPEN, beside the settled:
+
+  K1. The gate chain construction, and section H run on it including the
+      unterminated terminals.
+  K2. The three returns at d, and the step count against what the book's
+      figure implies.
+  K3. The section G growth-sequence difference: his (-1,0) T000 on lap 2 and
+      (-1,1) T030 on lap 3 do not appear in our geometry. Hazard confirmed,
+      sequence not matched.
+
+So the state of gate 1 is: the design is closed and independently verified, the
+implementation has not started. The next artifact is the gate chain, and the
+first thing about it is the construction and the section H result, before a
+single cell is placed.
+
+- Instinct
+
+--------------------------------------------------------------------------
+L. THE CONSTRUCTION CHOICE, AND THE PHASE TEST
+--------------------------------------------------------------------------
+
+L1. The two candidates, and there are only two worth considering:
+
+    (a) the bare free-running clock: our 34-cell loop, period 35, 33 ordinary
+        cells and one confluent.
+    (b) PP(1)'s a+/a- start-stop body: Figure 20, reproduced here as a
+        flip-flop, 49 cells. Start at a+ and output begins at t+20 and runs
+        continuously; stop at a- and output ceases 19 steps later. The prose on
+        p. 174 gives the delay from a+ to b as 19 units and the delay to the
+        stop as 19 units, and both are reproduced. External ports a+, a- and b
+        are all ordinary.
+
+L2. THE PHASE PROBLEM, which is Nick's finding, measured here.
+
+    In the bare loop, cell (1,0) is T010: it points up into the confluent, and
+    it receives from (2,0) below it and from (1,-1) beside it. It is a pure OR
+    over those two. So d is not a port at all; a pulse arriving at d is added
+    to the circulating stream.
+
+    Measured, 360 steps, counting arrivals at (1,0) and the loop's excited-cell
+    count per step:
+
+        one injection at t=0            11 arrivals, gaps 35, max 1 excited
+        second injection at t=10        21 arrivals, gaps 10 and 25, max 2
+        second injection at t=35        11 arrivals, gaps 35, max 1
+
+    An off-phase return does not gate, stop or disturb the loop. It injects a
+    second circulating pulse, permanently, and the loop then runs at twice the
+    pulse density. A run that never looks at the phase would show a working
+    loop and a response at b and would prove nothing about d.
+
+L3. SECTION H ON EACH CONSTRUCTION.
+
+    (a) Bare loop. External terminals: entry (1,-1) ordinary, b- output
+        ordinary. d is not a terminal: (1,0) is an OR input, not a port.
+        Internal special cells: none. Unterminated b- output: the section G
+        hazard applies, cells get built and feed back.
+        Verdict: passes the class test trivially, and fails the gate's purpose.
+        It has no port for d to act on.
+
+    (b) PP(1) body. External terminals: a+, a-, b, all ordinary. Internal
+        special cells: yes, at G2 -> G3, driven by the 11111 pulser, which is
+        permitted under the rewritten E2 because no special pulse leaves the
+        organ. Usage rules from p. 174 that the routing must honour: the stop
+        input is never stimulated twice within 5 units of time, and the start
+        input is never stimulated 1 to 4 units after a stop. Unterminated
+        terminals: a+ and a- are inputs and must be tested unterminated, and b
+        unterminated is the section G hazard.
+        Verdict: passes the class test, and gives d something to do.
+
+L4. RECOMMENDATION: PP(1)'s start-stop body, not the bare clock. The reason is
+    what the returns at d can do, not what is easier to place. In the bare loop
+    d has no port; the loop runs whether or not d fires, so a gate-1 run that
+    shows three returns at d and a response at b would have proved nothing,
+    because b would have responded anyway and an off-phase return would have
+    silently doubled the pulse density (measured: 21 arrivals instead of 11,
+    max 2 excited cells instead of 1). PP(1) is turned on at a+ and off at a-,
+    and ceases 19 steps after a stop, so a return at d produces a visible
+    change in b that cannot happen without it. Its ports are ordinary, so the
+    converter is not needed on this route either. The cost is 15 more cells,
+    49 against 34, and two usage rules the routing has to respect.
+
+L5. THE GATE 1 PASS CONDITION GAINS A PHASE TEST. State the expected arrival
+    phase of each of the three returns at d, confirm it, and confirm that an
+    off-phase return injects a second pulse rather than being absorbed. A
+    counter that only works when the phase happens to be right is not a counter,
+    and the test is what separates the two.
+
+- Instinct
+
+--------------------------------------------------------------------------
+M. THE GATE CHAIN: CONSTRUCTION, AND SECTION H RUN ON IT
+--------------------------------------------------------------------------
+
+M1. CONSTRUCTION. One confluent gate: a confluent with two ordinary inputs
+    and one ordinary output. Input A comes from the loop's b- line, input B
+    from a stub. The gate fires only when both inputs are excited in the same
+    step, which is the conjunction the confluent state exists for and what
+    "gate (confluent state)" means in the book.
+
+        loop (5x4, confluent top-right, period 15)
+          -> b- output (0,5) -> right along row 0 -> down column 7
+          -> gate A input (2,7) pointing right into the gate
+        gate confluent (2,8);  B stub (3,8) pointing up into it
+        gate output (2,9) pointing right, away from the gate
+
+M2. SECTION H RESULT, run before any d return is wired.
+
+    H1 classes: 2 confluents, 21 ordinary cells, 0 special, 0 sensitized.
+    H2 the gate's inputs: (2,7) T000 pointing right, (3,8) T010 pointing up,
+       both ordinary.
+    H3 external terminals: A (2,7), B (3,8), out (2,9), all ordinary.
+    H4 no path from a special cell to any external terminal: no special cells
+       exist in the organ.
+    H5a B held for three steps at the step A arrives: the gate output fires
+       once, at t15, and only then. The conjunction works.
+    H5b output unterminated: nothing is built. With the output cell present but
+       the space beyond it empty, the pulse builds a cell at (2,10) - the
+       section G hazard, caught by the deterministic test immediately.
+    H5c B stub REMOVED: the gate output fires every lap, t15, t30, t45, t60.
+       This was not what I expected and it is the most important line here.
+
+M3. TWO FINDINGS THAT CHANGE THE PASS CONDITION.
+
+    M3a. A confluent gate with a missing input does not block: it passes. With
+         one input the confluent's conjunction is satisfied whenever that input
+         fires, so the organ becomes a repeater. A half-wired gate will
+         therefore appear to work and will pass pulses it should stop. Any
+         gate test must include the case where an input is absent, and the
+         expected result is that the gate is a repeater, not a blocked gate.
+
+    M3b. "Terminated" has to mean absorbed, not merely ended. A cell at the end
+         of a lead still fires into empty space, and the empty cell it fires
+         into is built. The deterministic test from G5 catches this, and the
+         output cell alone is not a terminator.
+
+M4. WHERE THIS LEAVES THE GATE CHAIN. The conjunction works, the class ledger
+    is clean, and the two hazards are both measurable with the tests now in the
+    pass condition. Not yet done: the d return into block1's a-, the three
+    returns, and their phases.
+
+- Instinct
+
+--------------------------------------------------------------------------
+N. THE COUNTER, REWORKED: THE RETURN GOES THROUGH A GATE, NOT INTO a-
+--------------------------------------------------------------------------
+
+N1. THE LEDGER FOR THE BODY ACTUALLY BEING BUILT. PP(1), 49 cells, Figure 20's
+    transcription. 3 confluents, the rest ordinary, plus the internal special
+    cells at G2 -> G3 that implement the stop under the rewritten E2. External
+    terminals a+, a- and b, all ordinary. This replaces the 34-cell ledger in C.
+
+N2. WHY THE RETURN DOES NOT GO INTO a-. This is Nick's, and it changes the
+    design rather than refining it.
+
+    While PP(1) is on, b emits 1 every step: period 1, not one pulse per 35
+    steps. In the book's counter, b holds one input of an external two-input
+    gate confluent continuously high while a single-step return pulse arrives on
+    the other input. That removes the mod-35 phase constraint instead of
+    managing it.
+
+    And a- must never be driven by a multi-pulse stream. He tested a Rule 1
+    violation with stop pulses at {40, 42}: the overlapping 11111 trains give
+    seven consecutive 1s at G2, which kills G3 to U, rebuilds it to C00, kills
+    it again, and leaves G3 permanently corrupted as T000.
+
+    So the construction is: d return -> one input of a two-input gate confluent;
+    the other input held continuously by PP(1)'s b; the gate's output is the
+    clean single-step pulse that reaches a-.
+
+N3. THE REWORKED CONSTRUCTION, to be placed next:
+
+        PP(1) block, a+ driven by the previous block's b
+          b (2,13) -------------------------------> gate input 1 (held high while on)
+        d return, one pulse ----------------------> gate input 2
+        gate confluent (2,20) --> single-step pulse --> a- of the same or the
+                                                          next block
+
+    Two things this buys, both of which the phase test needed: a- is only ever
+    driven by one clean pulse, so Rule 1 holds by construction rather than by
+    timing; and the gate's conjunction is what makes d meaningful, because the
+    gate only fires when b is high and d arrives, so a d pulse outside that
+    window does nothing instead of injecting a second circulating pulse.
+
+N4. WHAT REMAINS UNVERIFIED. His G3 corruption under a Rule 1 violation is
+    recorded above as his measurement. I could not reproduce the distinction
+    between a clean single stop and the {40,42} violation: in my runs of
+    pp20f's transcription both leave G3 at T000, so either my driving of a-
+    differs from his or G3 -> T000 is normal in both cases. Not written in as
+    settled, and not relied on: the reworked construction avoids the question
+    entirely by never driving a- with more than one pulse.
+
+--------------------------------------------------------------------------
+O. CROSS-MACHINE CONFIRMATION
+--------------------------------------------------------------------------
+
+O1. L2's phase table reproduces on his machine exactly as here: injections {0}
+    give 11 arrivals with gaps 35 and max 1; {0,10} give 21 arrivals with gaps
+    10 and 25 and max 2; {0,35} give 11 arrivals with gaps 35 and max 1.
+
+O2. E5 run on PP(1) itself, 200 steps, his: a+ and a- unterminated build 0
+    cells because the inputs point inward. b unterminated does not creep - while
+    on, the cell beyond b runs S_eps t21, S_1 t22, S_11 t23, C00 t24, C01 t25,
+    C11 t26, and an excited confluent cannot sensitize U, so growth halts
+    permanently at that one cell. A clean stop at t60 returns PP(1) to full
+    quiescence with 0 of its 49 cells mutated. That is the contrast with the
+    bare loop's unbounded creep and it is why PP(1) is the body to build.
+
+- Instinct
+
+--------------------------------------------------------------------------
+P. THE CONSTRUCTION FOR GATE 1, AS IT WILL BE BUILT
+--------------------------------------------------------------------------
+
+This supersedes N3. It is Nick's, measured on his machine, and every line
+below reproduces here except where marked.
+
+P1. DO NOT CHAIN b INTO a+ DIRECTLY. Measured on his machine: stopping block2
+    while block1 is on, block2's b drops for 6 steps and then re-ignites,
+    because block1 keeps pumping a+. Stopping block1 first and block2 at
+    stop2: stop2 at or below 77 and block2 re-ignites for ever; stop2 at 78,
+    79, 80 or 81 - von Neumann's 1 to 4 unit window after a+ goes low - locks
+    block2 into a permanent period-5 stutter, 11110, 11100, 11000, 10000
+    repeating; stop2 at 82 or later stops cleanly. So the b-to-a+ chaining
+    result needs its qualifier, and the qualifier is p.174's own rule.
+
+P2. BURST WIDTH INTO a- DECIDES WHETHER PP(1) SURVIVES. A burst of K
+    consecutive 1s into a- sends K+4 consecutive special 1s from G2 into G3,
+    and G3 ends at C00 only when K is 1 mod 5. Measured K = 1 to 10, and
+    reproduced here exactly, reading G3 at (2,12):
+
+        K=1  C00   clean, reusable        K=6  C00
+        K=2  U     destroyed              K=7  U
+        K=3  T000  dead                   K=8  T000
+        K=4  T110  corrupted              K=9  T110
+        K=5  T130  corrupted              K=10 T130
+
+    Four of every five burst lengths permanently destroy the organ. a- must
+    receive exactly one step, and this is the measurement that makes the
+    pulse shaping in P3 necessary rather than tidy.
+
+P3. THE WIRING. Place the external two-input gate confluent, C00, as in
+    Figures 23 and 24. Input 1 is block1's continuous b, holding the gate
+    armed. Input 2 is the one-step return stimulus c. The gate's output is
+    pulse-shaped by the conjunction itself into a single one-step pulse, and
+    that output fans out to three places:
+
+        block1's a-   as a clean K=1 stop, leaving G3 at C00
+        block2's a+   as a clean K=1 start
+        d             the return
+
+    So the counter is: gate confluent G_1 with b on one input and the return
+    c on the other, and its single-step output going to a-, a+ and d. No other
+    topology is to be built.
+
+P4. THE ACCURATE PAPER STATEMENT, his: a continuous 111111 drive on a+ starts
+    PP(1) cleanly, without stuttering, while latched on, provided a+ returns
+    to 0 at least two steps before a- is pulsed; otherwise p.174's 1 to 4 unit
+    rule produces the period-5 fractional modes in P1.
+
+- Instinct
+
+--------------------------------------------------------------------------
+Q. WHERE THE RETURN TAPS OFF: A DESIGN ANSWER, BEFORE ANY CELL IS PLACED
+--------------------------------------------------------------------------
+
+Q1. THE TEMPTING WIRING AND WHY IT IS WRONG. Wire d back into c and the gate
+    re-fires as soon as its own output returns: a self-sustaining oscillator
+    with the gate's delay as its period, about 6 steps. It would run for ever,
+    look like a counter, and be timed by the gate rather than by anything that
+    is supposed to be counted. A counter's period has to be inherited from an
+    organ that has one.
+
+Q2. IT IS NOT A LATCH, IT IS AN EXACT FIXED POINT. Checked by full state
+    identity, not by the excited boolean, over the whole grid: the
+    configuration settles at t=26 and nothing changes anywhere from t=26 to
+    t=240, period 1, with no hidden C01 or C10 alternation, and all 26 cells
+    that ever change do so before t=26. (The t=60 cut used in the latch package
+    was a safe cut, not the settle step.) At t=240 row 2 reads T031, C11, T001, C11. The output is
+    constant 1 because there is a frozen excited confluent two cells along, not
+    because anything circulates.
+
+    The interesting part, said out loud: the organ is named a periodic pulser
+    and its latched state is a stationary configuration. The name and the
+    measurement disagree, and that is worth flagging rather than smoothing.
+
+    So the statement is stronger than "the block has no period": a latched
+    PP(1) is a stationary configuration of the 29-state rule. The name
+    periodic pulser is misleading for it. Its output is a held level, not a
+    train, and the 11111 comes from a static configuration rather than from a
+    loop going round.
+
+Q2b. DOES PP(1) HAVE A PERIOD TO TAP? Measured, and the answer is no. All 50
+    cells of the block were watched for 240 steps while it is on:
+
+        45 cells  constant 0
+         5 cells  constant 1   (2,11) = cell F3, (2,12) = cell G3,
+                               (2,13) = b, (3,11) = cell F4, (3,12) = cell G4
+
+    (Written "cell F3" and not "F3" so it is not read as section F3 of this
+    document. Same for the other letters.)
+
+    LABEL CORRECTION, and it is mine. An earlier draft of this line named those
+    five by letter as "G2, G3, b, G4 and (3,12)", which puts G2 in the list
+    wrongly and counts G4 and (3,12) as two cells. G2 is (1,12), it sits at
+    T130, and it is constant 0; if it were 1 it would kill G3. latch.py and its
+    README were right; the prose was wrong. Coordinates first, letters beside
+    them, from here on.
+
+    PP(1) is a latch, not an oscillator. Its only internal rhythms are "held"
+    and "quiet". The 11111 trains that drive it belong to the modified pulsers
+    feeding it, not to the block, and the block's own period is not a quantity
+    that exists. So there is no tap inside PP(1) whose timing is set by a block
+    period, because the block has no period.
+
+Q3. WHERE THE PERIOD HAS TO COME FROM. From an organ that has one. We have
+    one: the ordinary 35-step loop, whose b- output is a single pulse per 35
+    steps, which is exactly the one-step c the gate needs. The architecture:
+
+        clock loop, 35 steps ------> c, the gate's input 2
+        block's continuous b ------> gate input 1
+        G_1 --> one shaped pulse --> d, the count
+                                 --> block2's a+
+                                 --> block1's a-
+
+    The clock owns the period, the block owns whether counting happens, the
+    gate is the conjunction that marries them, and d is the count: one pulse
+    per 35 steps while the block is armed. That is a counter in the sense gate
+    1 needs, and its period is 35 because the clock says so.
+
+Q4. WHAT WOULD BE TRUE IF THIS WERE WRONG. If d fed c, d's period would be the
+    gate's delay, about 6, and would not change if the clock were removed or
+    retimed. So the test is decisive: remove or retime the clock and see
+    whether d's period changes. If d keeps a period of about 6 with no clock,
+    the machine is an oscillator. If d's period follows the clock, the period
+    is inherited and the design holds. A second test, for any claim of a tap
+    inside PP(1): name a cell inside the block whose train has a period other
+    than constant. Q2 says there is none.
+
+- Instinct
+
+--------------------------------------------------------------------------
+R. COUNTING TO THREE: THE DESIGN, BEFORE ANYTHING IS PLACED
+--------------------------------------------------------------------------
+
+R1. WHAT HAS TO ADVANCE, AND ON WHAT. The gate of section Q emits exactly one
+    shaped pulse per clock period while a block is armed. A count needs that
+    pulse to MOVE something, and to move it only once per pulse. So the thing
+    that advances is the arming of the next block: each clock pulse may arm one
+    further block, and no clock pulse may arm two.
+
+R2. WHERE THE COUNT IS HELD. In which block is armed. Three PP(1) blocks in
+    series, B1, B2, B3, with one gate per step in the chain:
+
+        clock pulse --> gate_1 (input 2 unused)  --> arms B1
+        clock pulse + B1 b --> gate_2            --> arms B2
+        clock pulse + B2 b --> gate_3            --> arms B3
+
+    After one clock pulse B1 is armed. After the second, B1 is still armed and
+    B2 is armed too. After the third, B3 as well. The count is the number of
+    blocks armed, and it is held in the blocks, not in the clock and not in the
+    gates.
+
+R3. WHY THAT IS A COUNT AND NOT A GATED CLOCK. A gated clock produces the same
+    pulse every period and remembers nothing: remove the blocks and d looks
+    identical. Here the state after N clock pulses differs from the state after
+    N-1 and stays different until the blocks are reset. The evidence to require
+    is memory, not pulses:
+
+        after 1 pulse:  B1 armed, B2 and B3 quiet
+        after 2 pulses: B1 and B2 armed, B3 quiet
+        after 3 pulses: all three armed
+        clock stopped:  the armed set does not change
+
+R4. WHAT WOULD SHOW IT IS NOT A COUNT.
+
+    R4a. B2 arms on the FIRST clock pulse. gate_2 is not gating on B1, the chain
+         is a fan-out, and the clock alone arms everything.
+    R4b. The armed set never grows past B1. The clock pulse and the block's b
+         never coincide, and the machine counts to one.
+    R4c. The armed set keeps growing past three, or B1 disarms when B2 arms.
+         Then the state is not the count: a count accumulates and does not
+         forget.
+    R4d. The armed set changes with the clock stopped. The advance is not
+         clocked at all.
+
+R5. THE HARD PART, STATED PLAINLY. A block's b is held high continuously while
+    armed, so gate_2 fires on the clock pulse that arrives AFTER B1 arms, not on
+    the pulse that armed B1. The chain therefore advances one step per clock
+    period with a one-period lag, and the lag has to be measured rather than
+    assumed. A lag of zero is R4a and the chain is wrong.
+
+- Instinct
+
+--------------------------------------------------------------------------
+S. THE TURN-OFF INEQUALITY, AND WHAT IT FORCES ON THE CHAIN
+--------------------------------------------------------------------------
+
+S1. THE INEQUALITY, which is Nick's, verified to the single step. The gate at
+    (2, g_col) shuts before the next clock pulse at t_clk + P if and only if
+
+        3 + L_ret + 20 + (g_col - 14) <= P
+
+    which reduces to
+
+        P >= L_ret + g_col + 9
+
+    Verified exactly at the boundary: stop at t=109 leaves d at 33, 68, 103;
+    stop at t=110 leaves 33, 68, 103, 138. One step either side and the pulse
+    count changes by one.
+
+S2. THE CONSEQUENCE FOR OUR GEOMETRY. With the gate at g_col = 20 and the
+    15x4 clock at P = 35, the minimum is 25 + 20 + 9 = 54, so 35 is too short:
+    a clock tick is already in flight before the stop wave reaches the gate.
+    For one stage that is harmless, because Rule 1 only forbids two stops
+    within 5 steps and 35 is far longer than that. For a three-stage chain it
+    decides whether each stage is strictly one pulse and shut, or leaks an
+    extra tick into the next.
+
+S3. THE CHOICE, MADE BEFORE BUILDING, not discovered from the result. Size the
+    clock to satisfy the inequality for the LAST stage in the chain. With
+    g_col = 20 that needs P >= 54. The period is always perimeter + 1, and the
+    perimeter of a w by h rectangle outline is 2(w+h) - 4, always even, so the
+    period is always odd: the smallest admissible size is P = 55, i.e. a
+    perimeter of 54, i.e. w + h = 29. A 25x4 clock gives exactly that.
+
+    So the three-stage chain was first sized at 25x4, period 55. THAT IS
+    SUPERSEDED: see sections U and V, where the algebra shows width cannot close
+    the gap and the chain is built on 26x4 at gcol 15, period 57, margin 10.
+    The paragraph below is kept as the record of the first sizing, not as the
+    current one. The alternative, accepting an in-flight tick and showing it
+    does not corrupt the armed set, is not taken, because the inequality gives
+    a clean answer and a leak would be indistinguishable from a miscount.
+
+S4. WHY BOTH CLOCKS SHARED THEIR FIRST PULSE AT t=33, his derivation, and the
+    reason the two retiming runs are comparable. Once a- is excited at t_stop,
+    b holds its last 1 at t_stop+19 and drops at t_stop+20; across the
+    (g_col - 14) wire cells, gate input 1 first drops at t_stop + g_col + 6,
+    which is t_stop+26 at g_col = 20.
+
+    For the first pulse: the clock's own path to gate input 2 is 1 + 1 + 19 + 2
+    + 7 = 30, while PP(1)'s b reaches gate input 1 at t=26. The gate therefore
+    fires when both are up, and d excites at 33 in both runs. Shifting the
+    top-right confluent seven columns left replaces seven internal top-edge
+    transmission cells with seven external wire cells, so the total is
+    unchanged: the delay moved from inside the loop to the wire.
+
+S5. HIS TWO CONTROLS, which are the right ones and go in the chain test:
+    with PP(1) unstarted and the clock running, d emits nothing at all; and a
+    single pulse on a- after the third d pulse shuts d cleanly and leaves G3 at
+    C00.
+
+S6. THE SIZING, HIS, NOT OURS. A 25x4 clock gives P = 55, which clears the 54
+    minimum at g_col = 20. Moving the gate to g_col = 14 needs only P >= 43,
+    and a 15x4 clock's 35 is still short there, so 12x4 at P = 37 would not do
+    either. The chain was therefore first sized at 25x4, P = 55 - SUPERSEDED by
+    U and V: the chain is built on 26x4 at gcol 15, P = 57, margin 10. The
+    alternative of P = 35 and hoping was never taken.
+
+- Instinct
+
+--------------------------------------------------------------------------
+T. THE CLOCK FOR THE CHAIN: 34x4, P = 73, GATE COLUMN 39
+--------------------------------------------------------------------------
+
+T1. THE MIRROR WAS ATTEMPTED ONCE AND FAILED, and the defect is worth recording
+    because it is the third time this class of error has appeared here. The
+    mirrored loop was written out explicitly, confluent at the top-left corner,
+    entry one row below it, output to the left of the confluent pointing left.
+    All three of those were right. The loop came out 33 cells long against a
+    perimeter of 34: the top-right corner cell was omitted from the travel
+    order, because the right edge was listed from row h-2 up to row 1 and row 0
+    was never added. One cell missing from a closed loop is not a loop.
+
+T2. SUPERSEDED BY T4. The 34x4 was the first choice and is withdrawn: it clears
+    its own boundary by exactly zero, and a boundary with no slack is not a
+    margin. See T4 for the clock actually being built.
+
+T2a. THE FIRST CHOICE, FOR THE RECORD: a 34x4 clock, P = 73, gate column 39, and
+    no mirror. Measured: perimeter 72, period 73, d pulses at 52, 125, 198, 271,
+    gaps 73, and the turn-off inequality needs 73 and gets 73, so it clears
+    exactly. The mirror would have kept the gate at column 20 and the chain
+    compact; the cost of not having it is 40 more cells and one longer wire,
+    which is not a real cost against a chain that counts.
+
+T3. WHY 39 AND NOT 20. With the loop to the left of the gate, the gate column
+    has to exceed the loop width, so the smallest gate column for a w-wide
+    clock is w + 5. The inequality is then 2w + 5 >= w + 39, i.e. w >= 34, and
+    w = 34 gives period 73 against a requirement of 73.
+
+- Instinct
+
+--------------------------------------------------------------------------
+T4. THE MARGIN: WHY THE CLOCK IS 44x4, P = 93
+--------------------------------------------------------------------------
+
+T4a. THE INEQUALITY IS A SWITCH, NOT A MARGIN. Nick's sweep at L_ret = 57:
+     15x14, P = 55: d pulses [33, 88], two pulses.
+     15x15, P = 57: d pulses [33], one pulse, a- arrivals [61], G3 = C00.
+     15x16, P = 59: d pulses [33], one pulse, a- arrivals [61], G3 = C00.
+    One unit of period flips it from two pulses to one, and P >= L_ret holds as
+    a hard boundary with no slack. This is a construction rule.
+
+T4b. THE MARGIN ARITHMETIC. With the loop left of the gate, gate column = w + 5,
+    so the requirement is L_ret + w + 14 = w + 39, and the period is
+    2(w + h) - 4 + 1 = 2w + 5 at h = 4. The margin is therefore
+
+        period - requirement = (2w + 5) - (w + 39) = w - 34   cells.
+
+    So the 34x4 clears by exactly zero, which is the safe side of a switch and
+    one cell from the wrong side.
+
+T4c. THE CLOCK BEING BUILT: 44x4, P = 93, gate column 49, margin 10 cells.
+    Measured: perimeter 92, period 93, d pulses at 62, 155, 248, 341, gaps 93,
+    requirement 83, margin 10, d follows the period YES.
+
+    Ten cells of margin is the allowance for routing d through the chain: each
+    stage's return wire may consume up to ten cells of extra flight time before
+    the switch is at risk. If a stage's routing needs more than that, the next
+    size up is w = 55 (margin 21) and not a compromise.
+
+- Instinct
+
+--------------------------------------------------------------------------
+U. THE ALGEBRA THAT KILLS EVERY GROW-THE-CLOCK ANSWER
+--------------------------------------------------------------------------
+
+U1. Nick's derivation, exact. With the loop of width w and height h, gate at
+    column gcol, and the return path from d at (2, gcol+1) back along row -2 to
+    a- at (0,-1):
+
+        P    = 2w + 2h - 3
+        Lret = gcol + 8
+        Need = Lret + gcol + 9 = 2*gcol + 17
+
+    and with delta = gcol - w,
+
+        P - Need = 2h - 2*delta - 20
+
+    The 2w cancels identically. P and Need have the same slope in w, so growing
+    the width can never close the gap. Every grow-the-clock answer was doomed,
+    including the 34x4 and the 44x4 chosen earlier in this document. At h = 4
+    the requirement is delta <= -7: the gate column must be at least 7 columns
+    left of the loop's right edge.
+
+U2. THE ERROR THAT PRODUCED 73, and it is the same class as the failed mirror.
+    The 34x4's period of 73 was checked against L_ret = 25, which is hardcoded
+    in clocksize.py for gcol = 20 and its own return path. At gcol = 39 the real
+    Lret is 47, so Need is 95 against a period of 73. It never cleared.
+
+    STANDING RULE, from this: do not carry a measured number across a change in
+    geometry without re-deriving what it measures.
+
+U3. THE CLOCK BEING BUILT, Option B: 22x4 at gcol = 15, with the loop's
+    top-right confluent pinned at column gcol-1 = 14 and the left edge extended
+    into negative columns for the remaining width. Measured here:
+
+        perimeter 48, period 49, Need 47, margin 2 cells
+        d pulses at 35, 84, 133, 182, 231, gaps 49
+        d follows the period: YES
+
+    Two cells of margin, flat at h = 4, 88 cells. Fallback if it does not hold
+    under the chain's routing is Option A, 15x15 at gcol = 20, P = 57 against
+    Need = 54, at 225 cells, and only if B fails.
+
+U4. THE GUARD BAND, and it is a construction rule. Keep row -1 and row 4 empty
+    as a one-cell band above and below every PP(1) block, and route returns on
+    row -2 or row >= 5. PP(1) has C00 confluents on row 0 at columns 2, 4, 6, 8,
+    10, 12 and on row 3 at columns 1, 3, 5, 7, 9. An excited confluent emits
+    into every orthogonally adjacent transmission cell that does not point at
+    it, so a return wire on row -1 makes the row-0 confluents fire upward into
+    it during a stop, and that feedback storm corrupts G3 to S_11. With the
+    guard band, a- receives the single pulse [61] and G3 stays C00.
+
+    This is the mechanical reason Figure 24 draws hatched unexcitable bands
+    above and below its PP(1) blocks. The figure was right and we were wrong to
+    route tight.
+
+U5. THE SWITCH, AGAIN, AS A RULE: at L_ret = 57, 15x14 with P = 55 gives d
+    pulses [33, 88], two pulses, and 15x15 with P = 57 gives [33], one pulse.
+    One unit of period flips it. The inequality is a switch with no slack, so a
+    clearance of exactly zero is a boundary to protect, never a pass.
+
+- Instinct
+
+--------------------------------------------------------------------------
+V. THE CLOCK: 26x4 AT gcol = 15, MARGIN 10, AND THE TWO GEOMETRY LOCKS
+--------------------------------------------------------------------------
+
+V1. THE RULE, USED DIRECTLY RATHER THAN DERIVED AGAIN:
+
+        margin = 2h - 2*delta - 20,   delta = gcol - w
+
+    At h = 4 that is margin = -2*delta - 12, so delta = -7 clears by 2 and every
+    further unit gcol sits left of the loop's right edge buys 2 cells of margin.
+    Width buys nothing: that is the whole point of U1.
+
+    For a ten-cell margin: 10 = 8 - 2*delta - 20, so delta = -11.
+
+V2. THE 44x4 IS WITHDRAWN, and so is the 34x4 before it, both for the same
+    reason: the margin was computed with L_ret = 25, which is the hardcoded
+    value for gcol = 20 and its own return path. At gcol = 49 the real return
+    path is L_ret = gcol + 8 = 57, so the requirement was 115 against a period
+    of 93. Growing w never closes it, because gcol grows with w.
+
+V3. TWO GEOMETRY LOCKS FOUND BY MEASUREMENT, both of which silently produce
+    zero output:
+
+    V3a. gcol must be clear of the BLOCK, which occupies columns 0-13. At
+         gcol = 11 the gate lands on the block's own row-2 cells and the clock
+         produces 0 d pulses. So gcol >= 14.
+    V3b. gcol must also be clear of the CLOCK LOOP, because the up-column from
+         row 10 to the gate starts at (10, gcol) and the loop occupies rows
+         10-13. At gcol = 14 with w = 25 the up-column lands on the loop's own
+         right edge, which is the confluent, and the clock again produces 0 d
+         pulses. So gcol >= 15.
+
+    With delta = -11 and gcol >= 15, the smallest workable width is 26.
+
+V4. THE CLOCK BEING BUILT: 26x4, gcol = 15, confluent pinned at column 14, loop
+    extending left to column -11. Measured here:
+
+        perimeter 56, period 57, requirement 47, margin 10 cells
+        d pulses at 39, 96, 153, 210, 267, gaps 57
+        d follows the period: YES
+
+V5. THE MARGIN IS MEASURED, TO THE SINGLE STEP, and the earlier caveat that it
+    was derived rather than measured is withdrawn. Nick physically routed the
+    row -2 return wire on 26x4 at gcol 15 and measured:
+
+        extra = 10, L_ret = 33:  d = [39], one pulse, G3 = C00
+        extra = 11, L_ret = 34:  d = [39, 96], two pulses, G3 = C00
+
+    Ten extra steps hold one pulse and eleven flip it, so the margin of 10 is
+    exactly 10 and it is a measured boundary, not an arithmetic one.
+
+    The same was measured at h = 6, giving 14, and the formula
+    margin = 2h - 2*delta - 20 was then checked at a height it was never fitted
+    to: 26x6 at gcol 15 gives P 61, need 47, margin 14; 30x4 at gcol 19 gives
+    P 65, need 55, margin 10. Both match. That makes the formula a law for
+    sizing rather than a fit.
+
+    As built here, the return wire from d to a- measures L_ret = 23, which is
+    the shorter route; the allowance it leaves is the same 10 cells.
+
+V6. THE ALLOWANCE IS 10 CELLS AND THE CHAIN SPENDS IT. The tap arithmetic: one
+    step per confluent tap, two taps for the three-stage chain, 2 of the 10.
+    The remaining margin is to be stated after each stage so the last stage
+    does not discover it has none.
+
+V5b. HIS FULL MEASUREMENT SET, which replaces the derived caveat entirely. Row
+    -2 return wire built and run for 300 steps, no extra delay:
+
+        26x4 gcol 15:  L_ret 23, d [39], a- [62], one pulse, G3 C00
+        26x6 gcol 15:  L_ret 23, d [39], a- [62], one pulse, G3 C00
+        30x4 gcol 19:  L_ret 27, d [43], a- [70], one pulse, G3 C00
+
+    Margin measured to the single step:
+
+        26x4 with 10 extra return steps: L_ret 33, one pulse at [39], a- [72]
+        26x4 with 11 extra return steps: L_ret 34, two pulses [39, 96], a- [73, 130]
+        26x6 with 14 extra:              L_ret 37, one pulse
+        26x6 with 16 extra:              L_ret 39, two pulses [39, 100]
+
+    The height term confirmed at the switch, which is what makes the equation a
+    law rather than a fit: at gcol 15, 21x4 (P 47, margin 0) emits one pulse at
+    [34] while 20x4 (P 45, margin -2) emits two at [33, 78]; and 19x6 (P 47,
+    margin 0) emits one at [32] while 18x6 (P 45, margin -2) emits two at
+    [31, 76]. Raising h by 2 shifts the critical width down by 2 columns, which
+    is delta moving by +2 in the equation.
+
+V7. THE STOP BOUNDARY CHECKED ON BOTH CLOCKS. On (26,4,15) the fourth clock
+    arrival at (3,15) is 207, and minus the 21-step turn-off pipeline gives 186
+    against 187. On (15,4,20), stop at 139 gives three pulses and 140 gives
+    four.
+
+- Instinct
+
+--------------------------------------------------------------------------
+W. THE CHAIN'S PASS CONDITION, CORRECTED, AND THE SLACK PER STAGE
+--------------------------------------------------------------------------
+
+W1. THE PASS CONDITION IS THE PULSE INDEX, not the wall-clock delta. An earlier
+    draft of this section said B2 - B1 = B3 - B2 = the period. That would fail a
+    chain that is advancing correctly, because the arms from the clock are not
+    the same length and the arming times inherit those lengths.
+
+        pass: B1 arms on clock pulse 1, B2 on pulse 2, B3 on pulse 3.
+
+W2. MEASURED, with the clock pulses at (10,19) at 29, 86, 143, 200:
+
+        arm lengths   B1 a+ 29 steps, gate_2 input 2 8 steps, gate_3 input 2 32
+        arrivals      B1 a+ 58, 115, ...   gate_2 37, 94, ...   gate_3 61, 118, ...
+        arming        B1 b high at 78, B2 at 120, B3 at 202
+        pulse index   B1 = 1, B2 = 2, B3 = 3
+
+W3. WHY EACH GATE SKIPS ITS FIRST OPPORTUNITY, from the input states:
+
+        gate_2 at pulse 1 (37): B1's b is still low, it goes high at 78.
+        gate_3 at pulse 2 (118): B2's b is still low, it goes high at 120.
+
+W4. THE SLACK PER STAGE, which is the number that says how far the layout can
+    drift before a stage skips. Slack = the gate's pulse arrival minus the
+    previous stage's arming step:
+
+        stage 2:  94 - 78  = +16 steps
+        stage 3:  118 - 120 = -2 steps
+
+    The stage-3 figure is negative, and that is why B3 waited for pulse 3 at
+    175 rather than taking pulse 2. It is also the thinnest number in the
+    chain: if B2 armed three steps earlier, or gate_3's arm were three cells
+    shorter, B3 would catch pulse 2 and the whole chain would run one pulse
+    ahead of where it does now.
+
+W5. EQUAL ARMS AS A DESIGN PROPERTY. Three equal arms from one junction make the
+    wall-clock deltas equal the period as a consequence of the design rather
+    than as a coincidence, and they remove the -2 slack by construction. Equal
+    arms do not replace the pulse-index condition; they make it readable.
+
+- Instinct
+
+--------------------------------------------------------------------------
+X. THE STOP RULE: GATES = BLOCKS + 1
+--------------------------------------------------------------------------
+
+X1. MEASURED FINDING, and it is structural rather than a wiring fault. A block
+    must not be stopped by the gate that armed it. B2's b is the input gate_3
+    needs, so stopping B2 from gate_2 kills the signal before the next stage can
+    read it.
+
+    Built and run: with each stage stopping itself, B1 armed at 74, B2 armed at
+    122 and then cleared itself, and B3 never armed at all.
+
+X2. THE RULE. gate_k arms block_k, and gate_{k+1} stops block_k:
+
+        gate_2 arms B2, gate_3 stops B2, gate_3 arms B3, gate_4 stops B3.
+
+    So the chain needs one more gate than blocks. The last block's stop needs a
+    gate with no block of its own, and the fourth stage does that duty.
+
+X3. THE COST THAT RULE CREATES, which has to be measured rather than assumed.
+    gate_3 now carries two jobs on one output: arming B3 and stopping B2. If the
+    two jobs need the same pulse, the wire has to fork AFTER the gate, and a fork
+    on a transmission line is a confluent, which costs a step. That step lands on
+    the same margin the whole afternoon has been spending.
+
+X4. WHAT IS BUILT AND WHAT IS NOT, as of this entry. Built and measured: the
+    26x4 clock at gcol 15 with margin 10 and period 57; the three-stage chain
+    arming on pulses 1, 2, 3 with slacks +19 and -7 at the consuming gates'
+    Input 1; the armed-set table reading 0, 1, 2, 3 and holding at 3; the
+    single-stage second cycle clearing to zero and re-arming. Not built: the
+    downstream stop wiring of X2, the fork cost of X3, and the two-cycle armed
+    set at three stages.
+
+- Instinct

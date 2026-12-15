@@ -1,0 +1,72 @@
+# Fig. 47 (c), (d), (e), and Fig. 46 re-read with its printed labels
+
+## Fig. 47, the whole column at 1200 dpi
+
+The page labels nothing, but the five frames are now read with the row-2 block offset one
+column right, so its two cells are under B1 and C1:
+
+| frame | row 1 | row 2 |
+|---|---|---|
+| (a) | special-right, special-right, special-right | ordinary-right, ordinary-up |
+| (b) | special-right, special-right, **special-down** | ordinary-right, ordinary-up |
+| (c) | special-right, special-right, special-down | **ordinary-up, special-left** |
+| (d) | special-right, **ordinary-right, ordinary-down** | ordinary-up, delta |
+| (e) | special-right, **special-right, gamma** | ordinary-up, delta |
+
+Strings, decoded with the p. 275 table, gamma = delta = U for the withdrawal:
+
+| stage | string | score against the printed frame |
+|---|---|---|
+| (b) | 11110 | **5 of 5** |
+| (c) | 1101110001 | 3 of 5, misses both row-2 cells |
+| (d) | 11000010101 | 4 of 5, misses B2 which the frame shows as U |
+| (e) | 11000011 | 3 of 5 |
+
+So the first stage of the retreat reproduces exactly and the rest do not, with (d) one cell
+away. That is the same pattern as the advance: the first change is reachable, the later ones
+need something the figure does not show.
+
+## Fig. 46 re-read: my geometry was right, my ports were not
+
+The page prints the column letters A, B and the row numbers 1, 2, 3 beside the block, which
+removes the guessing entirely. Frame (a) is A1 U, B1 U, A2 special-right, B2 special-right,
+B3 ordinary-up, and frame (b) is A1 down, B1 left, A2 up, B2 up, B3 up. That is exactly what I
+had transcribed, so the geometry was right all along.
+
+The ports were wrong. The page puts **s at the left of row 2**, **s'/o at the left of row 3**,
+and **o' below B3**, which are (1,-1), (2,0) and (3,1). My earlier drives used (2,0) and
+**(2,1)** - and (2,1) is B3 itself, a cell of the arm, not a port. So the "4 of 5 at port
+(2,1)" reported earlier was an artifact of exciting an arm cell directly, exactly as I
+suspected when the port search contradicted it.
+
+With the correct ports:
+
+| drive | score | missed |
+|---|---|---|
+| into s (ordinary) | 2 of 5 | A1, B1, B2 |
+| into s'/o (ordinary) | 4 of 5 | A2 ends ordinary-right, frame wants ordinary-up |
+| into o' (ordinary) | 1 of 5 | four cells |
+| s + s'/o together | 4 of 5 | A1 ends ordinary-left, frame wants ordinary-down |
+| s'/o + o' together | 4 of 5 | A2, as for s'/o alone |
+
+So the two single-port drives are complementary: one gets A2 right and the rest wrong, the
+other gets the rest right and A2 wrong, and driving both at once gets four of five with the
+single miss moving from A2 to A1. That is the strongest evidence yet that the operation needs
+two feeds, and it also shows that two feeds are not sufficient.
+
+## A hypothesis raised and refuted
+
+The frame's five cells end as {down, left, up, up, up} and the printed string is
+{U, up, up, left, down}: the multisets differ in exactly one place, a U where the frame has an
+up. The obvious hypothesis is a misprinted symbol, and it is testable. It is wrong: driving
+"up, up, left, down, up" gives 1 of 5, worse than the printed string. So the printed string is
+the better of the two, and the missing cell is not a symbol error.
+
+## What this leaves
+
+- Fig. 47: first stage reproduces, the other three do not. Not a figure that cannot work, but
+  not one that reproduces either.
+- Fig. 46: 4 of 5 with the correct ports, and the failing cell changes with the port set. Two
+  feeds are necessary and not sufficient.
+- The lesson from Fig. 47 stands and is the useful one: read the row offsets. But it does not
+  rescue Fig. 46, whose geometry was already right.

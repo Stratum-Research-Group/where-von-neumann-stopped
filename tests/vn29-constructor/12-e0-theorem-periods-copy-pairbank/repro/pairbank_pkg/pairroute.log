@@ -1,0 +1,129 @@
+==============================================================================
+ROUTING TWO CARRIERS TO ONE REGISTER, AND THE REGISTER BANK
+==============================================================================
+  36 starting points around the edge of the box (-60, -40, 90, 160), parity classes [0, 1]
+
+------------------------------------------------------------------------------
+1. REACHABILITY BY ARRIVAL HEADING
+------------------------------------------------------------------------------
+  register     headings with a free approach   reachable   routes   shortest
+  (8, 0)       E,S                                     34        2  75
+  (16, 0)      E,S                                     34        2  75
+  (9, 21)      E                                       17        1  118
+  (9, 33)      E                                       17        1  134
+  (17, 33)     E,S                                     34        2  141
+  (10, 54)     E                                       17        1  136
+  (10, 66)     N,E                                     34        2  135
+
+  (register, heading) pairs with a free approach cell: 11 of 28
+  (register, heading, start) routes found: 187
+  arrival headings that are actually reachable, summed over registers: 11
+
+------------------------------------------------------------------------------
+2. TWO ANTS ON ONE CORRIDOR: THE ROUTE IS A PARITY DEVICE
+------------------------------------------------------------------------------
+  A traversal flips every cell it visits, and the corridor's states are what turn
+  the ant, so a second ant on the same route reads the flipped corridor.
+
+  register  heading  corridor  ant1 arrived  ant2 arrived  ant2 first wrong cell
+  (8, 0)    E           132    True         False        step 1 (-58, -38)
+  (8, 0)    E           324    True         False        step 1 (-58, 158)
+  (16, 0)   E           148    True         False        step 1 (-58, -38)
+  (16, 0)   E           328    True         False        step 1 (-58, 158)
+  (9, 21)   E           134    True         False        step 1 (-58, -38)
+  (9, 21)   E           282    True         False        step 1 (-58, 158)
+  (9, 33)   E           150    True         False        step 1 (-58, -38)
+  (9, 33)   E           258    True         False        step 1 (-58, 158)
+  (17, 33)  E           182    True         False        step 1 (-58, -38)
+  (17, 33)  E           262    True         False        step 1 (-58, 158)
+  (10, 54)  E           184    True         False        step 1 (-58, -38)
+  (10, 54)  E           216    True         False        step 1 (-58, 158)
+  (10, 66)  N           219    True         False        step 1 (-57, -38)
+  (10, 66)  N           183    True         False        step 1 (-57, 158)
+
+  a second ant on the same corridor arrived: 0 of 14
+
+------------------------------------------------------------------------------
+3. TWO DISJOINT CORRIDORS TO ONE REGISTER
+------------------------------------------------------------------------------
+  Every route found in part 1 is compared with every other route to the same
+  register; the question is whether any two are cell-disjoint.
+
+  register   routes  disjoint pairs  shortest disjoint pair
+  (8, 0)          34              66  187
+  (16, 0)         34             100  171
+  (9, 21)         17               0  -
+  (9, 33)         17               0  -
+  (17, 33)        34             121  287
+  (10, 54)        17               0  -
+  (10, 66)        34              76  295
+
+  registers with two disjoint corridors: 4 of 7
+
+------------------------------------------------------------------------------
+4. THE REGISTER BANK: ONE CARRIER PER REGISTER, DISJOINT ROUTES
+------------------------------------------------------------------------------
+  Greedy over every (register, start, heading) route, shortest first, each kept
+  only if its corridor touches no corridor already kept. Then one ant per
+  register, run as one sweep.
+
+  register     labels                      heading  corridor  start
+  (8, 0)       AND1.in1                    S            75  (-17, -38)
+  (16, 0)      AND1.in2                    S            75  (23, -38)
+  (9, 21)      AND1.out, NOT1.in1          E           134  (-58, -38)
+  (9, 33)      NOT1.out, AND2.in1          E           134  (-58, 2)
+  (10, 66)     NOT2.out                    N           135  (-57, 42)
+  (17, 33)     AND2.in2                    S           141  (63, -38)
+
+  registers in the bank: 6 of 7
+
+  register   value held  carrier read  first step free  left the bodies  steps
+  (8, 0)               1  1                            1  False           135
+  (16, 0)              0  0                            0  False           135
+  (9, 21)              1  1                            0  False           194
+  (9, 33)              0  0                            0  False           194
+  (10, 66)             1  1                            0  False           195
+  (17, 33)             1  1                            1  False           201
+
+  bank reads correct: 6 of 6
+  carriers whose first step after the turn was free: 2 of 6
+  (a free first step is the static carry verdict; getting away needs a route out,
+   and the register bank has none, which is section 3.)
+  bank cost: 6 ants, 694 corridor cells, 1054 carrier steps
+
+------------------------------------------------------------------------------
+5. THE PAIR BANK: TWO CARRIERS PER REGISTER
+------------------------------------------------------------------------------
+  One pair per register, both corridors disjoint from every other corridor in the
+  bank. Ant 1 of every pair steps at tick 0, ant 2 at tick 1.
+
+  register     two disjoint routes  total cells
+  (8, 0)       E/S from (-18, -38) and (63, -38)      187
+  (16, 0)      E/S from (-18, -38) and (63, -38)      171
+  (9, 21)      none
+  (9, 33)      none
+  (17, 33)     E/S from (22, -38) and (89, -38)      287
+  (10, 54)     none
+  (10, 66)     N/E from (89, 2) and (-58, 2)      295
+
+  registers in the pair bank: 2 of 7
+
+  register   value  read1 read2  first steps  identifies  carriers
+  (16, 0)         0  0     -     (1,0)        no        1
+  (10, 66)        1  1     1     (0,1)        no        1
+
+  reads correct: 0 of 2
+  pair identified the value by carrier count: 0 of 2
+  pair bank cost: 4 ants, 466 corridor cells, 706 carrier steps
+
+  A corridor is a parity device, so an ant that wanders over another route breaks
+  it. Cells of each pair's own two corridors that a DIFFERENT pair's ant flipped:
+
+  register   own corridor cells  flipped by another pair's ant
+  (16, 0)                    171                               153
+  (10, 66)                   295                               162
+
+  The same bank with each pair run on its own, all four corridors installed:
+    (16, 0)    value 0  reads (0,-)  wrong
+    (10, 66)   value 1  reads (1,1)  wrong
+  pairs correct when run alone: 0 of 2

@@ -1,0 +1,316 @@
+TWO ANTS PER REGISTER: VALUE ASYMMETRY AS THE READ, AND WHAT IT ACTUALLY DELIVERS
+
+14 December 2026, following the multiple-ants package and its three addenda
+
+
+0. THE QUESTION
+
+The suggestion was one ant per register. The carry ant already reads a register a gate has
+read, deterministically, and cannot carry the value away for one of the two bits. So: send
+two ants, one per arrival heading, in a stated order, and ask whether the pair's escape
+pattern identifies the bit, and whether the ant that escapes carries it away.
+
+Short answer. The pair does identify the register's value, in every configuration that can
+be built, but only by how many carriers leave, not by what they carry. For the value that
+escapes, both ants leave, one carrying the value and one carrying its complement. For the
+other value nothing leaves. The exactly-one form, which would give a carrier for both
+values, exists in the geometry and cannot be built with two ants, because it needs both
+ants on one approach cell.
+
+Everything below runs the real ant on the real lattice, on the k=2 and k=3 NAND-fold
+machines from the main package, using the code recovered from the earlier packages rather
+than rebuilt.
+
+
+1. ONE THING THE CENSUS DID NOT STATE: AN ARRIVAL HEADING NEEDS SOMEWHERE TO COME FROM
+
+An ant arriving at a register cell c on heading h comes from the cell p = c - STEP[h], and
+it turns at p to enter on h. So p must be free, which is a second static condition beside
+the escape condition. The census in the first addendum asked only whether the two cells
+perpendicular to h were free.
+
+  (register, heading) pairs over both machines:  68
+  pairs that are arrival headings at all:        26
+
+The other 42 have the approach cell inside a gate body. The drawn gates embed the register
+pair at the body edge, so for most registers only one or two of the four headings are
+arrival headings.
+
+Routing adds a third condition. Of the 26 headings with a free approach cell, every one
+that a corridor can reach is reachable: 11 of 11 on the k=2 machine, from 187 routes over
+44 starting points around the edge of the box. But the reachable heading is almost always
+E: on the k=2 machine the reachable set is one heading per register, plus a second on four
+registers.
+
+  (pairread.log section 1, pairroute.log section 1)
+
+
+2. THE PAIR, FROM THE STATIC MAP
+
+For an ordered heading pair (h1, h2) the outcome for value v is (esc(h1,v), esc(h2,1-v)):
+the second ant reads the complement, because the first ant's visit flipped the cell. A pair
+is usable only if both approach cells are free and distinct.
+
+  usable ordered heading pairs over both machines:  18
+    identify the value:                             18 of 18
+    exactly one escapes:                             0 of 36 value-cases
+    both escape:                                    18
+    neither escapes:                                18
+    clean pair reads, a carrier for both values:     0
+
+So every buildable pair identifies the value and none gives a carrier for both values.
+
+  (pairread.log section 2)
+
+
+3. WHY THE EXACTLY-ONE FORM CANNOT BE BUILT
+
+At arrival heading h the escape depends on the bit alone, so only one bit escapes. Write
+em[h] = [escape for 0, escape for 1], read off the two cells perpendicular to h.
+
+The two maps of a heading pair are equal or complementary, and that splits the cases:
+
+  equal maps [a,b] and [a,b]   v=0 gives (a,b), v=1 gives (b,a)
+                               identifies iff a!=b, exactly one iff a+b=1, so the two
+                               conditions come as one package
+  complementary maps           em[h2] = 1 - em[h1], so the second ant escapes exactly when
+                               the first does: (x,x) or nothing, never exactly one
+
+Two headings share a perpendicular pair only when they are the same heading, or opposite
+ones. Opposite headings give the pair in swapped order, which is equal only when the two
+cells are equal, and then a = b and nothing is identified. So equal maps with a != b
+require h1 = h2, which requires the same approach cell twice.
+
+The first ant flips that cell, so the second ant is turned away there and loses the
+heading. Run it: 52 configurations, both ants on one approach cell one tick apart.
+
+  second ant reached the register at all:             31 of 52
+  second ant read the complement of the value:        27 of 52
+  pair produced the exactly-one escape pattern:       21 of 52
+  second ant turned the wrong way at its first cell:  21 of 52
+
+The pattern appears, in 21 of 52 runs, but as a by-product: whether the second ant arrives,
+from which side, and what it reads are not fixed by the geometry. It cannot be designed
+against. So the exactly-one read is not a device.
+
+  (pairread.log sections 3 and 6)
+
+
+4. THE RUNS
+
+Both ants on the lattice, ant 1 stepping at tick 0 and ant 2 at tick 1, which is the
+immediate-successor schedule the rendezvous enumeration found necessary and the tightest
+schedule there is.
+
+  configurations run:                                   36
+  first-step verdict matching the static map, both ants: 36 of 36
+  configurations identifying the value:                  18 of 18
+  ant 2 read exactly the complement:                     36 of 36
+  ant 1 came back to the register within 1200 steps:     32 of 36
+  earliest return of ant 1 to the register:              step 5
+
+So the tight schedule has four ticks of margin, and the loose schedule does not survive:
+with ant 1 run to a stop before ant 2 is placed, ant 2 reads the complement in 11 of 16
+cases, because ant 1 has usually returned and flipped the cell again.
+
+The launch is validated against a full corridor from outside the lattice: read and
+first-step verdict identical in 14 of 14 cases.
+
+  (pairread.log sections 4, 7 and 8)
+
+
+5. WHAT THE ESCAPING ANTS CARRY
+
+Every configuration, both values:
+
+  value that escapes     first ant carries the register's own value, second ant its
+                         complement, so the value leaves twice, once in each polarity
+  value that does not    nothing leaves
+
+That is the whole result of the pair read, and it is worth stating plainly: the pair
+doubles the carriers of the value that can be carried and does nothing for the value that
+cannot. The value asymmetry of the single carry ant is unchanged. What the pair adds is
+that the value now leaves in both polarities, which saves the receiving consumer its
+inversion, and that the register's value can be recovered by counting carriers, two or
+none, which is an observation made outside the lattice and not a bit on it.
+
+  (pairread.log section 5)
+
+
+6. ROUTING: A CORRIDOR IS A PARITY DEVICE, AND TWO ARE POSSIBLE ON FOUR REGISTERS
+
+A corridor is a route whose cells carry the states that turn the ant, so a traversal flips
+all of them. A second ant sent down the same corridor reads the flipped route.
+
+  second ant on the same corridor, 14 trials:  0 arrived
+
+So two carriers need two disjoint corridors. On the k=2 machine, 34 routes per register
+over 44 starting points give:
+
+  registers with two disjoint corridors:  4 of 7
+  disjoint route pairs per register:      66, 100, 121, 76
+  registers with one route only:          3 of 7, the three whose approach cell is the only
+                                          free cell they have
+
+The first corridor does not in general seal the register off. What limits the pair is the
+approach cell: a register with only one free neighbour has one arrival heading and one
+route, so no pair.
+
+  (pairroute.log sections 2 and 3)
+
+
+7. THE REGISTER BANK, ONE CARRIER PER REGISTER
+
+His architecture, one ant per register, with a single carrier: greedy over every
+(register, start, heading) route, shortest first, each kept only if its corridor touches no
+corridor already kept.
+
+  registers in the bank:                    7 of 7
+  corridor cells:                           834
+  carriers:                                 7
+  carrier steps:                            1254
+  reads correct:                            7 of 7
+  first step after the turn free:           2 of 7
+
+So one ant per register does read every register of the machine in one sweep, cheaply: 834
+corridor cells and 1254 steps for seven registers, against 942 steps for one second pass at
+k=2. The two that get a free first step are the two whose value happens to point at the
+free cell.
+
+  (pairroute.log section 4)
+
+
+8. THE PAIR BANK, TWO CARRIERS PER REGISTER
+
+  registers that can host a disjoint pair:  4 of 7
+  registers in the pair bank after the corridors are made mutually disjoint:  2 of 7
+  ants: 4, corridor cells: 466, carrier steps: 706
+  reads correct: 0 of 2
+  pair identified the value by carrier count: 0 of 2
+
+Two of the seven registers can carry a pair at once, not four, because the pair routes for
+different registers share corridors. In the sweep neither pair read correctly: the second
+ant of each pair never reached its register. Cells of each pair's own two corridors flipped
+by the other pair's carriers: 153 of 171, and 162 of 295. Running each pair alone with all
+four corridors installed still gave 0 of 2, so the damage is not only the other pair's
+trail, and I did not isolate which of the two it is. That is an open detail, and it is
+stated as one.
+
+What is not in doubt: a carrier that has read its register keeps walking and flips cells,
+and every cell it flips is a route cell for someone. A bank of pairs has to keep the
+carriers off each other's routes, and nothing in this geometry does.
+
+  (pairroute.log section 5)
+
+
+9. THE ANALYTIC TOOLKIT
+
+The design space is the four cells around a register, each free or blocked: a 2^4 full
+factorial of 16 neighbourhoods, crossed with the 16 ordered heading pairs and the two
+values, 512 configurations. The outcomes are read off the escape maps, which are a direct
+reading of those four cells, and section 4 checks that reading against the real ant: 36 of
+36 pair runs and 14 of 14 corridor runs agree.
+
+  identify the value:                                    320 of 512
+  exactly one, over every heading pair:                   96 of 512
+  exactly one, over the pairs two ants can use:            0 of 512
+  both approach cells free and distinct:                  96 of 512
+
+The gap between 96 and 0 is the result in one line: the exactly-one form exists in the
+geometry and is unreachable with two ants.
+
+  PCA, leading: PC1 38.70 per cent, PC2 23.50 per cent, then 16.41, 12.50, 8.89, 0.00.
+    PC1 loads on the carriers: n_escape +0.6481, esc1 and esc2 +0.5124 each.
+    PC2 loads on the structure: clean +0.7226, identify +0.6284, usable -0.2707.
+    So the leading component is how many ants get out and the second is whether the pair
+    says anything.
+
+  Sobol, exact from the full factorial: every single-cell share is 0.2500 for the carrier
+    outcomes and 0.0000 for identify and clean. That is the orthogonal design, not a
+    finding. The informative part is the interaction table: identify and clean hold 0.444
+    of their variance on the north-south pair of cells and 0.444 on the east-west pair, and
+    zero on every mixed pair. That is the escape map's structure showing through: a
+    heading's escape is set by the two cells perpendicular to it, so identification is
+    always an interaction of two cells on one axis.
+
+  Morris, r = 10, seed 12345: elementary effects are flat at +0.2500 for the carrier
+    outcomes, and for identify mu is 0.0000 with mu* 0.50 to 0.55 and sigma 0.56 to 0.60,
+    which is the signature of a pure interaction: no single cell moves the outcome, and
+    every cell moves it in some contexts and not others.
+
+  Mutual information: 0.0000 bits for identify and clean on every cell, 0.0456 for esc1 and
+    esc2, 0.0536 for n_escape. No single cell carries the outcome.
+
+  k-means, k = 4, seed 12345: cluster 0 (n=88) both escape, usable 1.00; cluster 1 (n=232)
+    esc1 0.38, esc2 0.00; cluster 2 (n=88) esc2 1.00; cluster 3 (n=104) both escape and
+    identify 0.46. MI(cluster; n_escape) = 0.9205 bits, MI(cluster; esc2) = 0.8547,
+    MI(cluster; usable) = 0.5982, MI(cluster; identify) = 0.0460.
+
+  The reading: the pair read is a carrier-count device. What controls it is how many ants
+  leave, which the two cells perpendicular to each heading decide, and identification is a
+  side effect of the counting rather than a signal any single cell carries.
+
+  (pca_output.txt, tables_sobol_morris.txt, tables_mi_kmeans.txt)
+
+
+10. WHERE THE FAN-OUT QUESTION NOW STANDS
+
+  Five routes have closed:
+
+    1. a gate that writes two registers from one input: no drawn gate has one, and no pair
+       of placements can read one register twice.
+    2. the single carry ant as a carrier: it reads a register a second time, but at every
+       register tested one of the two bits traps it, 0 of 40 register-arrival pairs.
+    3. collaring a drawn gate: every gate fails the collar invariant by two body cells, and
+       removing them destroys or alters the gate.
+    4. drawing a collared gate from scratch: 3,215 walks, none working, a bound at length
+       18 in a 9x9 box.
+    5. two ants at one register as a read of both values: the exactly-one form needs both
+       ants on one approach cell, which the first ant's flip destroys, and it is unreachable
+       over the whole 2^4 geometry, 0 of 512 configurations.
+
+  What stands as a positive, and it is two things now:
+
+    the carry ant as a boundary device: 494 cells and about 500 steps against a second pass
+    at 942 steps (k=2) and 3106 (k=4), so 1.9 to 1 and 6.2 to 1, one ant per carried value;
+
+    the pair as a double carrier: for the value that escapes, the register's own value and
+    its complement both leave, which is the first time a value has left this geometry twice
+    and the first time it has left in both polarities. It costs a second corridor, 171 to
+    295 cells on the four registers that can host a pair, and it delivers nothing for the
+    other value.
+
+  The honest shape of it: the read-once ceiling became a value-asymmetric ceiling in the
+  last package, and the pair turns that asymmetry into a choice of polarity for the value
+  that can be carried. It does not give a value-independent read, and a bank of pairs is
+  not buildable on this library.
+
+
+11. WHAT IS NOT CLAIMED
+
+No claim that the pair reads a register for both values: it reads one value, twice. No
+claim that the exactly-one form is impossible in some larger geometry: it is impossible
+with two ants on one register in this one, over the whole 2^4 neighbourhood space. No claim
+that the pair bank's failure is fully diagnosed: two causes are measured, the other pair's
+trail and the installed route set, and they were not separated. No claim that the toolkit's
+single-cell Sobol shares say anything about the ants: the design is orthogonal by
+construction and the interaction table is the informative output.
+
+
+12. FILES AND RUN
+
+  pairread.py     the static map, the pair classification, the runs, the exactly-one test,
+                  the loose schedule, the corridor validation
+  pairroute.py    reachability, the corridor parity test, disjoint pairs, both banks
+  pairlib.py      shared machinery: base machine, register targets, escape map, launch,
+                  corridor, the analysis of one carrier's run
+  toolkit.py      PCA, Sobol, Morris, mutual information, k-means over the 2^4 space
+  run_all.sh      regenerates every log and table here
+
+  logs: pairread.log, pairroute.log
+  tables: pca_output.txt, tables_sobol_morris.txt, tables_mi_kmeans.txt
+  data: pairread_rows.json, the 36 pair runs
+
+  run: sh run_all.sh    (python3, numpy; single core; about 30 seconds)
+
+Instinct

@@ -1,0 +1,73 @@
+# Confirmed on second hardware
+
+The three standalone scripts were run on the user's own machine, independently of this
+working tree. The SHA-256 of each file as run matches the file here byte for byte, so what
+follows is the same code on different hardware, not a similar script.
+
+| file | SHA-256 | matches here |
+|---|---|---|
+| crossing42a.py | d84f58ff2658e735e578027e473f0f59bd10c8eee17b93489ff0a86ca0af717a | yes |
+| vadvance46.py | 542d4eb6e540e46caffe9993e51a25461c26f654f792d6ed7961e46a47abb252 | yes |
+| timedoubling.py | 4524c98ee76a98266b730cbb772936011e19e15e3032c60685fd7d605554e052 | yes |
+
+These results supersede the local runs. Where the two differ in wall-clock time, the user's
+numbers are used; where they differ in substance, there is no difference.
+
+## crossing42a.py, Figure 42(a), the crossing organ
+
+Result unchanged: a1 to b1 PASS, one pulse at the 17th step. b2 to a2 FAIL, all zeros, in
+every combination including both signals in antiphase and the neither control.
+
+**The reason is his, and it is sharper than mine. It replaces mine.**
+
+Mine was: the cells above column D are unexcitable, so a signal entering at the b2 port
+cannot get into the organ. That is true but it is a statement about the entry.
+
+His is a statement about the exit, and it is topological. The a2 exit cell D8 (C00 at (7,3))
+has C8 = T010 pointing north, away from it, E8 = T000 pointing east, away from it, and D7 = U
+above it. So **D8 has internal in-degree zero**: no cell inside the 8x8 block points at it at
+all, and therefore no signal originating anywhere inside the block can ever excite a2. The
+failure does not depend on the entry point, on the injected direction, or on the reading of
+any arrowhead. It is a property of the printed adjacency.
+
+He adds that (1,3)/(1,4) and (6,3)/(6,4) are hatched or empty, which isolates the vertical
+lane. That closes the remaining route: the lane cannot be reached from the top either.
+
+So the crossing organ does not cross. It carries a1 to b1 and has no path to a2.
+
+## vadvance46.py, Figure 46, the vertical advance
+
+Unchanged from the local run. Stage (b) decodes 1100011001101010001, stage (c) 1101111011.
+At the ports the figure labels, 1 of 5, with B3 passing. Exhaustive search over 9 positions x
+8 port states per stage, 5,184 pairs: best 4 of 5, achieved by stage (b) into ordinary-left at
+(1,2) and stage (c) into special-down at (-1,0), with A2 the only failure, wanting T010 and
+getting T000. PARTIAL: reconstructed, not transcribed.
+
+## timedoubling.py, the stepper
+
+Identical grids at all four checkpoints, as here. His timings, which replace mine:
+
+| steps | dense s | block s | speedup |
+|---|---|---|---|
+| 500 | 0.098 | 0.010 | 9.80x |
+| 1000 | 0.154 | 0.009 | 16.51x |
+| 2000 | 0.305 | 0.022 | 14.07x |
+| 4000 | 0.699 | 0.041 | 17.02x |
+
+Mine ran 10.8x to 16.4x. The shape matches and the absolute speed is his machine, so the
+result is a property of the stepper rather than of either box.
+
+## Two things for the paper
+
+**1. The crossing organ joins Figures 45(b), 46 and 47 as a printed figure that does not do
+what it is drawn to do.** Four of them now. The crossing organ is the strongest of the four,
+because its failure is topological - a cell with internal in-degree zero - and therefore does
+not depend on how an arrowhead is read, on scan resolution, or on the order in which a drive
+is applied. The other three are all arguable at the level of a misread cell; this one is not
+arguable at all.
+
+**2. The time-doubling PASS is the stepper only.** What passed is a memoising block stepper
+on a doubling schedule, checked against the dense stepper on the same pattern. The recursive
+time-doubling of the transition function itself is still not implemented. The paper must not
+describe this as reproducing von Neumann's or Burks' doubling, and must not present the
+measured rate as the rate a full hierarchical stepper would reach.

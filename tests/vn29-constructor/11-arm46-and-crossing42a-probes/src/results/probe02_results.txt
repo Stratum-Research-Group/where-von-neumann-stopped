@@ -1,0 +1,42 @@
+probe 02: Figure 42(a) crossing organ, run as an organ with the background cancelled
+package: /downloads/pkg
+block: 8x8, 56 live cells; a1(3, -1) b2(-1, 3) b1(4, 7) a2(7, 3)
+
+1. baseline, no port cells
+   block state period: 2
+   excited cells at t=0: [(0, 0), (0, 6), (1, 0), (1, 6), (3, 3), (4, 3), (6, 0), (6, 6), (7, 0), (7, 6)]
+   b1 port excited at any step: []
+   a2 port excited at any step: []
+
+2. wire only: each port connected and held quiescent
+   wire a1  : max 1 cells differ from the bare block, at step 0
+   wire b2  : max 1 cells differ from the bare block, at step 0
+   wire both: max 2 cells differ from the bare block, at step 0
+   the wire is part of the machine: a quiescent cell pointing at a confluent
+   changes its conjunction, so the reference below includes the wire.
+
+3. controls. Two null tests, because a difference at an output port is only
+   evidence if the method cannot manufacture one.
+   3a a1 wire run twice: difference field max 0 cells (must be 0)
+   3a b2 wire run twice: difference field max 0 cells (must be 0)
+   3b pulse at (3, -8), far from the block: output port b1 ((4, 7)) touched at no step
+   3b pulse at (3, -8), far from the block: output port a2 ((7, 3)) touched at no step
+
+4. phase scan: one pulse, one port, every phase of the background period
+   phase  a1->b1       a1 reach     b2->a2       b2 reach    
+   0      15           row 5        -            row 0       
+   1      16           row 4        -            row 0       
+
+   phases where a1 reaches b1: [0, 1]
+   phases where b2 reaches a2: none
+
+   b2 pulse at phase 0: difference field non-empty from step 0 to step 3
+     t=0   1 cells at [(-1, 3)]
+     t=3   1 cells at [(0, 4)]
+     at the last step the difference sits at (0, 4): driven C10, reference C00
+
+5. both ports, one run
+   a1 at 0, b2 at 0: b1 at 15, a2 at -
+   a1 at 1, b2 at 0: b1 at 16, a2 at -
+
+trace written to results/probe02_trace.txt

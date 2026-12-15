@@ -1,0 +1,42 @@
+04  Chapter 15, the pair bank's second cause: it is isolated, and the confirming run is missing
+
+1. What this item is.
+   Chapter 15 says the pair bank fails twice over, and that "running each pair alone inside the
+   bank also failed, so there is a second cause not isolated". This item isolates it.
+
+2. What is already established, from the package's own report (report2.txt, message 1a275d3afaf5a8d2).
+   2.1 The installed routes are sound: with all four corridors in place and no ant run, 0 of 466
+       corridor cells are in the wrong state, and every ant arrives when run on its own.
+   2.2 One flipped route cell is enough to lose the second ant, and the first ant does flip route
+       cells: 153 of 171 and 162 of 295 cells of each pair's own corridors, in the earlier count.
+   2.3 At the other register no route cell was disturbed and the second ant still read the wrong
+       value. The two corridors there are 159 and 136 cells, so the second ant arrives 23 ticks
+       after the first ant's read; ant 1 returns to the register within 1200 steps in 32 of 36
+       runs, earliest at step 5, and by then it has flipped the register again.
+
+3. What that means for the item.
+   3.1 The second cause is isolated: it is corridor-length skew, not interference and not a broken
+       route. The immediate-successor schedule the rendezvous needs tolerates one tick; a 23-cell
+       difference is 23 ticks.
+   3.2 So chapter 15's "[open]" is stale in the same way chapter 23's was: the cause is named and
+       measured, and what is missing is the confirming run, not the diagnosis.
+
+4. What is still open, and why it is his.
+   4.1 The confirming run: two corridors of equal length, or within a few ticks, into two
+       registers of the bank, with the pair read then correct. That is the experiment that turns
+       "the cause is skew" into "equalising the corridors fixes the bank".
+   4.2 It is his because it changes the bank's routing: pairroute.py computes the routes, and an
+       equal-length pair has to be found by re-routing against the bank's own reservations, which
+       is a search over the installed geometry, not a re-run of an existing script.
+   4.3 The command shape, with the pair-read package unzipped:
+         python3 pairroute.py --bank --equalise 2      (report the two corridor lengths it finds)
+         python3 pairread.py --bank --routes equal     (then the pair read on those routes)
+       and the assertion to add is the same one the bank already makes, on the pair read, with the
+       two corridor lengths printed beside it.
+
+5. What a pass looks like.
+   Two corridors within a few ticks of each other, and the pair read correct on all four rows of
+   the register, with both corridor lengths printed.
+
+6. What to send back.
+   The two corridor lengths found and the pair read on them.

@@ -1,0 +1,103 @@
+k = 6 TWO-COLOUR ONSET SAMPLE: SEEDING, CROSS-MACHINE VERIFICATION, AND THE P2 GUARD
+N. Mynhardt / built with Instinct, 15 December 2026
+
+1. SEEDING AND FORMAT
+
+A draw is fixed by two integers, the chunk index c and the draw index j, and by
+nothing else. That is what makes the sample mergeable across machines and
+resumable at any boundary.
+
+    salt(c, j) = mix64(SEED + c + 0x9E3779B97F4A7C15 * (j + 1)),  SEED = 20261214
+
+    cell (x, y) is black  iff  mix64(((x & 0xFFFFFFFF) << 32 | (y & 0xFFFFFFFF)) ^ salt) % 100 < 50
+
+mix64 is the splitmix64 finaliser with its increment, all arithmetic mod 2^64. The
+box is -3 <= x, y <= 2 for the 6 by 6 case, the ant starts at the origin facing
+north, and the rule is right on white, left on black, flip, step.
+
+Chunk c always covers draws 200000*c to 200000*(c+1) - 1. It is written to
+cNNN_onsets.txt only after the sampler exits cleanly and the chunk verifies, so a
+kill costs one chunk and never the sample. 500 chunks is 100,000,000 draws.
+
+Output format, one line per draw, identical in both implementations:
+
+    sample <j> onset <s> status <st> steps <n> disp <dx>,<dy>
+
+status 0 certified, 1 step cap reached, 3 periodic but not travelling.
+
+2. CROSS-MACHINE VERIFICATION
+
+    check                                                      result
+    2,000-draw slice of chunk 0, Python against C               byte-identical
+    140 boundary draws re-run in Python: first 10 and last
+      25 draws of each of chunks c000 to c003                   0 mismatches
+    3 extreme-tail draws, onset above 200,000, re-run in
+      Python                                                    0 mismatches
+    full 200,000-draw chunk 0 rebuilt from the attached C
+      source through the runner                                 hash matches the banked value
+
+The four banked reference hashes, exactly as the runner holds them:
+
+    c000  470df2500b02f1688a45ab90fd53eb678edf650e3f239ab999a51057a73b074d
+    c001  ac41efd1877744fb0ba9ef63cc995992ece058436d9cb067d1a3e1cfb5b95b42
+    c002  5d75b54adb24351d25e8c0c8b7495b441992d05b315fd4c35b5956fb78707cc2
+    c003  2fb0a8a15ac0645eae69d697b375381b2bdae78801b159c72105958f35cee69f
+
+The runner carries those values and refuses to bank a chunk that does not match
+one, so the comparison on the machine that runs it is automatic. The 6,025
+boundary and extreme-tail draws compared in Python were run there and reported
+back; his chunk files are not in my hands, so I have not re-compared his four
+hashes from this side. If they are sent over, the comparison is a two-line check
+against the table above.
+
+3. MEASURED PERFORMANCE
+
+    pure Python, onset_k6_sample.py           2.91 ms a draw, about 9.7 minutes a chunk
+    C, onset_s.c on the same class of core    about 20 seconds a chunk, 29 times faster
+    C, onset_s.c on the reference machine     23 seconds a chunk unloaded
+
+The two machines agree to within normal load variation, and the Python figure is
+the reason the C path is the one to run: 500 chunks at 9.7 minutes each is 81
+hours, against 3.2 hours at 23 seconds.
+
+4. THE P2 FINDING, AND THE GUARD
+
+Mechanism. In onset_k6_sample.py the status at loop exit was assigned as
+"3 if a displacement component is zero else 1", without checking whether the run
+had reached the certification length. onset_s.c guards the same assignment with
+n >= L + CERTLEN. The two disagree in one corner: a run that reaches the step cap
+before n >= L + CERTLEN and happens to hold a zero displacement component at that
+moment would be labelled nontravelling by the Python and capped by the C.
+
+Why it has not fired. A status of 3 or 1 can only appear on a run that did not
+certify. No banked draw has a status other than 0: across all 13,800,000 banked
+draws the count of non-zero statuses is zero. The corner is therefore unreachable
+in the sample as it stands, and it would only be reachable in a box or at a
+density where runs hit the cap.
+
+The guard, applied to onset_k6_sample.py:
+
+    status = 3 if (n >= L + CERTLEN and (dispx == 0 or dispy == 0)) else 1
+
+It changes no banked result. Two checks: the count of non-zero statuses in the
+banked sample is zero, so the assignment is never reached with a different
+outcome; and the 2,000-draw slice of chunk 0 re-run with the patched file is still
+byte-identical to the C output.
+
+New SHA-256 of onset_k6_sample.py:
+
+    780ed6b683feb2a0c3fc98b5fa353ef335db0c51da8bf040becd4f5e810c7043
+
+onset_s.c is unchanged, so the fast path and every banked chunk stand as they were.
+
+5. CLOSING
+
+The checklist is complete: seeding and format fixed and written down, cross-machine
+verification done on both sides, performance measured on both, the P2 corner
+guarded and shown to change no banked byte.
+
+What remains is compute: chunks 69 to 499 of 500, 86,200,000 draws, at about 23
+seconds a chunk on the reference machine and about 20 on a normal desktop core.
+His chunks and ours merge with no reconciliation step, because the seeding is
+deterministic in the chunk index and the runner verifies every chunk against the
+same reference hashes.

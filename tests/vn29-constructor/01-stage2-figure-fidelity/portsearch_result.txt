@@ -1,0 +1,79 @@
+# The port search: the arm is drivable, but not from any input the figures draw
+
+## The question, made binary
+
+The far-end cells of the arm are A1 and B1: the two cells the retreat operations must change,
+and the two that never changed in any drive reported so far. So the question is not "does the
+whole frame match" but "does any feed point anywhere drive A1 and B1 to their printed states".
+A port set that does it proves the operation is executable and only the labelling is missing.
+No port set proves the arm as drawn cannot do it.
+
+## The search space, stated so it can be re-run
+
+- Positions: every cell in a one-cell margin around the drawn cells - rows -1..3, columns
+  -1..2, excluding the drawn cells, kept only if orthogonally adjacent to a drawn cell.
+  That is **9 positions**.
+- Port states: 4 directions x 2 kinds (ordinary, special) x the on/off pair = **8 port states**.
+- So **72 single feeds** per operation, driven with the printed strings in the printed order
+  and settled, then scored.
+- If no single feed worked, all **2,556 unordered pairs** of feeds were to be tried as well.
+
+## The result
+
+**Single feeds do work. The pair search was not needed.**
+
+| operation | single feeds that drive A1 and B1 to their printed states | which |
+|---|---|---|
+| Fig. 46 vertical advance | **2 of 72** | (-1,1) ordinary-down, (0,2) ordinary-left |
+| Fig. 48 vertical retreat | **6 of 72** | (-1,1) ord-down, (0,2) ord-left, (1,2) ord-left, (2,0) ord-right, (2,2) ord-left, (3,1) ord-up |
+
+Whole frame with those feeds:
+
+| operation | best whole-frame score | missed |
+|---|---|---|
+| Fig. 46 (b) | 3 of 5 | A2, B2 |
+| Fig. 48 (b) | **4 of 5** | A2 |
+
+## What this means, and it is the weaker of the two claims
+
+The claim I made an hour ago - that the arm as drawn cannot do it, that the labelled ports
+cannot reach the far end - is **false**, and the search says so. A feed exists. So the correct
+claim is the weaker one the search was designed to distinguish:
+
+> **The figures are incomplete.** The arm is executable under the transition rule, but the input
+> that makes it executable is not any input the figures label.
+
+And the working feeds are informative about where the missing input is. Both figures label
+their inputs at the left of the arm's rows, which is the tail end. The feeds that work sit
+**above and to the right of B1** - at the head end. So the arm needs to be driven at the head
+as well as along its rows, which is exactly what a designer would expect and exactly what no
+figure shows: the head is where the cells that change are, and the strings drawn into the tail
+cannot reach row 1 because row 1 has no left-hand input.
+
+One residual in every case: **A2**. Six different working feeds all give the same answer for
+A2, and none of them reaches it. A2 is in column A row 2, the row whose left-hand input the
+figures do label, and it is the one cell in the frame that is neither in a fed row nor at the
+far end. Its state in Fig. 48(b) is special-right and in Fig. 46(b) ordinary-up, and both are
+unreached. That is the same cell that has been the residual all night, now with six independent
+feed points agreeing on it.
+
+## The sentence the paper needs
+
+Von Neumann's specification of the constructing arm is executable **for one operation out of
+five as printed** - the horizontal advance, whose sequence p.274 prints in full against named
+cells. For the other four it is executable **only under an assumption the book does not state**:
+that the head is fed from outside the drawn cell block, at a point the figures do not mark.
+
+That is a statement about the book, not about this work, and it belongs in the constructor
+chapter and in the open problems rather than in a footnote, because it is the reason the
+constructing unit CU cannot yet be built: CU's job is to emit these sequences, and for four of
+the five the sequence's destination is not specified.
+
+## What the search did not cover
+
+- Fig. 47's failure is a different class (frame (a) misprinted, so no drive can start), and a
+  port search does not apply to it in the same way.
+- Fig. 49's injection was read but not driven, so it is not in this count.
+- Feeds two cells away from the drawn block were not tried, since empty cells do not conduct.
+- Time-varying ports (a port that changes direction mid-string) were not tried. Every feed above
+  is a fixed port.

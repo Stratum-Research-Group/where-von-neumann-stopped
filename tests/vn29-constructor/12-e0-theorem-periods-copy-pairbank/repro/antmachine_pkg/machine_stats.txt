@@ -1,0 +1,24 @@
+THE MACHINE AT EACH SIZE, measured by running the real ant
+
+ k inputs gates corr corr cells lattice  steps changed passes rows ok
+ 2      3     4    3        261     583    942     886      1   8/8  
+ 3      4     6    5        620    1103   1876    1788      1  16/16 
+ 4      5     8    7       1127    1771   3106    2986      1  32/32 
+ 5      6    10    9       1782    2587   4632    4480      1  64/64 
+ 6      7    12   11       2585    3551   6454    6270      1 128/128
+
+per-stage step counts, k = 6, first input row and last input row
+  all zeros: total 6454 steps
+    stage 1: AND  123  corridor  105  NOT   75
+    stage 2: AND  131  corridor  253  NOT   75
+    stage 3: AND  131  corridor  401  NOT   75
+    stage 4: AND  131  corridor  549  NOT   75
+    stage 5: AND  131  corridor  697  NOT   75
+    stage 6: AND  131  corridor  845  NOT   75
+  all ones: total 6630 steps
+    stage 1: AND  223  corridor  105  NOT   47
+    stage 2: AND  123  corridor  253  NOT   75
+    stage 3: AND  223  corridor  401  NOT   47
+    stage 4: AND  123  corridor  549  NOT   75
+    stage 5: AND  223  corridor  697  NOT   47
+    stage 6: AND  123  corridor  845  NOT   75

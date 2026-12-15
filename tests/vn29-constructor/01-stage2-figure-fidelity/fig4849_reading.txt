@@ -1,0 +1,123 @@
+# Figs. 48 and 49 read at 600 dpi, and a correction to the "crop" finding
+
+## Fig. 48, vertical retreat, book p.369, transcribed
+
+Layout: two columns A, B and three rows 1, 2, 3; row 3 exists only in column B. Ports as
+drawn: **s** at the left of row 2, **s'/o** at the left of row 3 in column A, **o'** below B3.
+
+| frame | string | port | result |
+|---|---|---|---|
+| (a) starting with | - | - | A1 special-right, B1 special-right, A2 up, B2 up, B3 up |
+| (b) | U left U down U special-right | o or o' | A1 down, B1 left, A2 special-right, B2 up, B3 up |
+| (c) | U up U left U gamma | s or s' | A1 gamma, B1 left, A2 special-right, B2 up, B3 up |
+| (d) | U up delta | o or o' | A1 gamma, B1 delta, A2 special-right, B2 up, B3 up |
+| (e) | U special-right | s or s' | A1 gamma, B1 delta, A2 special-right, B2 special-right, B3 up |
+
+## Fig. 49, injection, book p.370
+
+Frames (a) and (b): "U [special-up] into o or o' produces", then "A pulse into o or o' exits at
+e as the stimulus to start the secondary automaton", then "U [special-right] into s or s'
+produces". Exit e is an input to the cell at (x1 + 1/2, y1 + 1/2), as p.285 states. The
+injection is two pulses, one ordinary and one special, and the arm is left in a state where e
+is live. It does not touch column A below row 3.
+
+## Two results
+
+**1. Fig. 48(a) is exactly Fig. 46(c).** A1 special-right, B1 special-right, A2 up, B2 up, B3
+up, cell for cell. The vertical advance ends in the state the vertical retreat begins from.
+That is an independent cross-check on the staging found in arm46_findings.txt: the two
+strings of Fig. 46 really are two stages of one operation, because only then does the advance
+land on the retreat's starting frame.
+
+**2. The "crop" finding is withdrawn.** The port labelled s'/o is at the left of row 3 in
+column A, which is the cell directly below A2. So the feed into A2's column is drawn, in
+Fig. 48, and Fig. 46 uses the same port set. arm4.py drove the o port at (2,0), which is
+exactly s'/o, and got 2 of 5. The 4 of 5 obtained at (2,1) in arm9-arm12 is therefore not
+explained by the figure's own labelling: (2,1) is below B2, which is not a port in either
+figure. I am recording it as **provisional**: a drive that reaches four of five cells from a
+position the book does not label as an input is more likely a coincidence of dynamics than a
+correct reading, and it should not be reported as "the cause found".
+
+What survives from arm46_findings.txt is the part that is forced by the text and the rule:
+the staging, the one-symbol disagreement between string (b) and frame (b), and the fact that
+A2 is the cell that will not reproduce.
+
+## Fig. 48 does not reproduce either
+
+Driving each of its four strings from its own frame (a) at its own labelled port:
+
+| stage | score |
+|---|---|
+| (b) into (2,0) | 2 of 5, missed A1, B1, A2 |
+| (c) into (1,-1) | 2 of 5, missed A1, B1, A2 |
+| (d) into (2,0) | 2 of 5, missed A1, B1, A2 |
+| (e) into (1,-1) | 1 of 5, missed A1, B1, A2, B2 |
+| staged (b)(c)(d)(e) | 1 of 5 |
+
+And the failure is sharper than Fig. 46's: **A1 and B1 never change at all**, in any stage, in
+any order. They are special-right cells at row 1, and the only port that can carry a special
+pulse is s, at the left of row 2. Every string into s therefore reaches row 2 first, and an
+ordinary pulse cannot kill a special. So under the figure's own ports the retreat cannot
+alter the two cells it is named for.
+
+That is the same defect as Fig. 47 and Fig. 46, now on the third operation: **the printed
+frames and the printed strings do not reproduce under the printed rule.** Three of the five
+arm operations fail this way, and in each case the cells that fail are the ones at the far end
+of the arm from the ports.
+
+## Where that leaves the count
+
+| operation | reproduced | reconstructed | why it fails |
+|---|---|---|---|
+| horizontal advance | yes, exactly | - | p.274 prints the sequence against named cells |
+| vertical advance | no, 2 of 5 at the labelled ports | staging forced, ports per figure | frame/string disagree by one symbol; A2 unreachable |
+| horizontal retreat | no | blocked | frame (a) misprinted |
+| vertical retreat | no, 2 of 5 | frames and strings transcribed | A1, B1 cannot be reached by any labelled port |
+| injection | - | read, not driven | Fig. 49 is two pulses, exit e |
+
+The pattern is now clear enough to state as a result rather than a series of failures: **the
+arm's frames are drawn as pictures of the head's neighbourhood, and the ports they label are
+not sufficient to drive the cells at the far end of the arm.** The operations are executable
+only if the arm is fed from more than one place at once, which the figures do not show and the
+prose does not describe. That is a statement about the book's specification of the
+constructing arm, and it is the honest reason the cell-level emitter cannot yet be built.
+
+## The mechanism, which is sharper than "the ports cannot reach": rear stimulus
+
+Every drive reported so far sent pulses into one port at a time. p.279 says such operations can
+be done by driving two ports simultaneously, so that was tested (arm14.py). It does not help:
+Fig. 48 stages (b)||(c), (b)||(d), (c)||(d) all give 1 of 3, and Fig. 46's (b)||(c) gives 1 of 5,
+worse than one port at a time.
+
+The reason is in the rule, not the harness. A transmission state fires only when it is
+stimulated **at its rear**. In both figures the arm's cells point right along their rows, so
+the rear of every cell is its left neighbour. That means a row can only be driven from the
+leftmost cell of that row, and a pulse arriving from below cannot fire a right-pointing cell at
+all.
+
+Now look at what the figures label. Fig. 48 draws **s at the left of row 2** and **s'/o at the
+left of row 3 in column A**, and nothing at the left of row 1. So row 1 - the cells A1 and B1
+that the retreat is named for, the cells that must become gamma and delta - has no input drawn
+anywhere in the figure. That is exactly what the runs show: A1 and B1 stay special-right in
+every stage, every order, single or double port. They are not failing to change; they are
+unreachable.
+
+The same holds for Fig. 46: its frame (a) has A1 and B1 as U, which is consistent with cells
+that are never driven, and the cells that do change in its stages are the ones in the fed rows.
+
+So the finding is not that the book drew a crop. It is that **the arm's rows are fed from their
+left ends, the figures label inputs for two of the three rows, and the row the retreat must
+alter is the one with no input.** That is a statement about the arm's specification, and it
+applies to three of the five operations. Horizontal advance escapes it because its sequence
+changes only cells in fed rows, which is why it is the one that reproduces.
+
+Two ways the book could be completed, neither drawn and neither claimed here:
+
+1. The arm continues to the left of row 1 as well, so row 1 is fed from further back along the
+   arm. This is the natural reading of "the arm may turn a corner, as in Figure 50", since a
+   corner would put a cell to the left of row 1.
+2. Row 1 is driven by a vertical feed that the figures omit, which would require a cell below
+   A1 pointing up at it; nothing in either figure is drawn there.
+
+Either way the reconstruction has to add a feed the book does not draw, and the honest claim is
+that the operation is reconstructed, not transcribed, with the added feed named as an addition.

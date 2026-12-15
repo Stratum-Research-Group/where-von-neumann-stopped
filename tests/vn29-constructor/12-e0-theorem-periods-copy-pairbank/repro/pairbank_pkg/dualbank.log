@@ -1,0 +1,88 @@
+==============================================================================
+DUAL RAIL, AND THE PAIR BANK FAILURE
+==============================================================================
+
+------------------------------------------------------------------------------
+1. WHAT THE TWO CELLS OF A REGISTER PAIR HOLD AFTER A PASS
+------------------------------------------------------------------------------
+  k=2 machine, every input row, both cells of every register pair.
+
+  register pair            values over the 8 rows          complementary
+  AND1  in1                [(0, 0), (1, 0)]                   False
+  AND1  in2                [(0, 0), (1, 0), (1, 1)]           False
+  AND1  out                [(0, 0), (1, 0)]                   False
+  AND2  in1                [(0, 0), (1, 0)]                   False
+  AND2  in2                [(0, 0), (1, 0), (1, 1)]           False
+  AND2  out                [(0, 0), (1, 0)]                   False
+  NOT1  in1                [(0, 0), (1, 0)]                   False
+  NOT1  out                [(0, 0), (1, 0)]                   False
+  NOT2  in1                [(0, 0), (1, 0)]                   False
+  NOT2  out                [(0, 0), (1, 1)]                   False
+
+  register pairs that are dual rail on every row: 0 of 10
+
+------------------------------------------------------------------------------
+2. IF THE PAIR IS NOT DUAL RAIL, CAN THE SECOND RAIL BE READ ANYWAY?
+------------------------------------------------------------------------------
+  Both cells of each pair, as registers in their own right: approach cell, escapes,
+  and whether a carrier at that cell escapes for each value.
+
+  cell        pair          approach free  escapes for 0  escapes for 1
+  (8, 0)      AND1  in1   E,S           E              S
+  (9, 0)      AND1  in1   N,S,W         S,W            N,W
+  (16, 0)     AND1  in2   E,S           E              S
+  (17, 0)     AND1  in2   N,S,W         S,W            N,W
+  (9, 21)     AND1  out   E             -              -
+  (10, 21)    AND1  out   N,W           W              N
+  (9, 21)     NOT1  in1   E             -              -
+  (10, 21)    NOT1  in1   N,W           W              N
+  (9, 33)     NOT1  out   E             -              -
+  (10, 33)    NOT1  out   N,W           W              N
+  (9, 33)     AND2  in1   E             -              -
+  (10, 33)    AND2  in1   N,W           W              N
+  (17, 33)    AND2  in2   E,S           E              S
+  (18, 33)    AND2  in2   N,S,W         S,W            N,W
+  (10, 54)    AND2  out   E             -              -
+  (11, 54)    AND2  out   N,W           W              N
+  (10, 54)    NOT2  in1   E             -              -
+  (11, 54)    NOT2  in1   N,W           W              N
+  (10, 66)    NOT2  out   N,E           N              E
+  (11, 66)    NOT2  out   N,W           W              N
+
+  A rail whose escape list is empty for a value cannot carry that value at all.
+
+------------------------------------------------------------------------------
+3. THE PAIR BANK FAILURE, ISOLATED
+------------------------------------------------------------------------------
+  (8, 0)     rejected: its corridors touch a corridor already kept
+  (17, 33)   rejected: its corridors touch a corridor already kept
+
+  pair bank holds 2 registers
+
+  register   corridor overlaps with another pair's corridor
+  (16, 0)    vs (10, 66)  : 0 shared cells
+
+  Now the decisive check: with every corridor installed and no ant having run, does
+  each corridor still hold the state its route requires?
+
+  register   route  cells  cells not in the state the route needs
+  (16, 0)    ant1      76                                     0
+  (16, 0)    ant2      95                                     0
+  (10, 66)   ant1     159                                     0
+  (10, 66)   ant2     136                                     0
+
+  Then run each pair on its own and find the first cell where the ant's turn
+  disagrees with the state its corridor installed.
+  (16, 0)    ant1  arrived True  first cell off its route: (79, (15, -1))
+  (16, 0)    ant2  arrived True  first cell off its route: (98, (17, -1))
+  (10, 66)   ant1  arrived True  first cell off its route: (162, (11, 67))
+  (10, 66)   ant2  arrived True  first cell off its route: (139, (9, 67))
+
+  So the installed routes are sound and every ant arrives on its own. The failure
+  must be the pair itself. Run the two ants of each pair together, one tick apart,
+  and count how many of the second ant's route cells the first ant flipped before
+  the second ant reached them.
+
+  register   ant2 route cells  flipped by ant1 before ant2 arrived  ant2 arrived
+  (16, 0)                  95                                             1  False
+  (10, 66)                136                                             0  True

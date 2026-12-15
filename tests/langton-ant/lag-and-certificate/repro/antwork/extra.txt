@@ -1,0 +1,24 @@
+--- rule negatives that are genuine periodic translations ---
+RRLL n=10 onset min=104 median=104 max=104 cert={20}
+RLLR n=10 onset min=104 median=104 max=104 cert={20}
+
+--- onset medians with bootstrap intervals ---
+k=4096   n=120 median onset=    13182104  [    11188944,     15580760]  onset/blackcells=0.393
+k=8192   n=160 median onset=    48005984  [    41419768,     52369772]  onset/blackcells=0.358
+k=16384  n= 50 median onset=   165050600  [   150769684,    208619424]  onset/blackcells=0.307
+
+--- additive form, fitted on v2 medians, extrapolated ---
+k=8192   measured=    48005984  five-point fit=    47557457 ratio=1.009   three-point fit=    46277034 ratio=1.037
+k=16384  measured=   165050600  five-point fit=   188707530 ratio=0.875   three-point fit=   182575137 ratio=0.904
+k=4096 new sample 13182104 vs v2 sample 12121512
+
+--- exact bounds on a zero count ---
+0/240 -> 95% upper bound 0.0153
+0/270 -> 95% upper bound 0.0136
+0/500 -> 95% upper bound 0.0074
+0/750 -> 95% upper bound 0.0049
+
+--- how many runs would narrow the median-lag ratio ---
+median lag ratio 8192/4096 = 1.51 [0.69, 3.36], log half width 0.795 at n=120/160
+  for a log half width of 0.20: about 16x the runs, i.e. n~1895 at k=4096 and n~2527 at k=8192
+  for a log half width of 0.15: about 28x the runs, i.e. n~3369 at k=4096 and n~4492 at k=8192

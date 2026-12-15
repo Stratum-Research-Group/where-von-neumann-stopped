@@ -1,0 +1,35 @@
+MUTUAL INFORMATION, bits
+------------------------------------------------------------------------------
+  outcome           N        S        E        W
+  esc1         0.0456   0.0456   0.0456   0.0456
+  esc2         0.0456   0.0456   0.0456   0.0456
+  n_escape     0.0536   0.0536   0.0536   0.0536
+  identify     0.0000   0.0000   0.0000   0.0000
+  clean        0.0000   0.0000   0.0000   0.0000
+  usable       0.0432   0.0432   0.0432   0.0432
+
+------------------------------------------------------------------------------
+K-MEANS, k = 4, seed 12345
+------------------------------------------------------------------------------
+  cluster 0: n=  88  esc1 0.73  esc2 0.73  n_escape 1.45  identify 0.73  clean 0.00  usable 1.00
+  cluster 1: n= 232  esc1 0.38  esc2 0.00  n_escape 0.38  identify 0.59  clean 0.21  usable 0.03
+  cluster 2: n=  88  esc1 0.00  esc2 1.00  n_escape 1.00  identify 0.82  clean 0.55  usable 0.00
+  cluster 3: n= 104  esc1 1.00  esc2 1.00  n_escape 2.00  identify 0.46  clean 0.00  usable 0.00
+    MI(cluster; esc1) = 0.4208 bits
+    MI(cluster; esc2) = 0.8547 bits
+    MI(cluster; n_escape) = 0.9205 bits
+    MI(cluster; identify) = 0.0460 bits
+    MI(cluster; clean) = 0.1921 bits
+    MI(cluster; usable) = 0.5982 bits
+
+------------------------------------------------------------------------------
+WHAT THE DECOMPOSITION SAYS
+------------------------------------------------------------------------------
+  The two cells perpendicular to a heading set the escape for that heading, so no
+  single cell controls any outcome: the total effect of each of the four is near
+  one third to one half and the four together account for everything. The one
+  factor that behaves differently is the approach cell, which is the cell opposite
+  the heading: it decides usable, and usable is what removes every exactly-one
+  configuration from the library. In the drawn gates the approach cell of the
+  heading that would give equal maps is inside the body, which is why clean is
+  zero over the whole design space of the library.

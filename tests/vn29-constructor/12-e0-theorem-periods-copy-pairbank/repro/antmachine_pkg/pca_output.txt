@@ -1,0 +1,28 @@
+PCA ON THE WIRING DESIGN SPACE
+60 configurations (full factorial), 4 standardised factors, seed 12345
+
+standardisation (mean, sd)
+  halfwidth        138.000    64.622
+  clamp              4.000     2.944
+  reservations       0.500     0.500
+  ymin             -90.000    50.000
+
+eigenvalues and explained variance
+  PC1  eigenvalue   1.0169  explained  25.00%
+  PC2  eigenvalue   1.0169  explained  25.00%
+  PC3  eigenvalue   1.0169  explained  25.00%
+  PC4  eigenvalue   1.0169  explained  25.00%
+
+loadings
+                PC1        PC2        PC3        PC4        
+  halfwidth        +0.000   +0.000   +0.000   +1.000
+  clamp            +0.000   +0.000   +1.000   +0.000
+  reservations     +0.000   +1.000   +0.000   +0.000
+  ymin             +1.000   +0.000   +0.000   +0.000
+
+correlation of each outcome with each component
+                PC1        PC2        PC3        PC4        
+  rows             +0.604   +0.000   +0.000   +0.000
+  steps            +0.596   -0.138   +0.000   +0.000
+  corr             +0.589   -0.188   +0.000   +0.000
+  lattice          +0.598   -0.118   +0.000   +0.000

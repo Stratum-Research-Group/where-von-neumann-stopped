@@ -1,0 +1,201 @@
+THE APPROACH CELL, DUAL RAIL, AND THE BANK FAILURE
+
+14 December 2026, second package on the two-ant register read
+
+
+0. THE THREE QUESTIONS
+
+  one   can an approach cell be built that survives a traversal, so two ants can arrive on
+        the same heading and the exactly-one read becomes buildable?
+  two   does a dual-rail encoding turn the half fan-out into a whole one?
+  three what actually failed in the pair bank?
+
+All three are answered below, and all three come back negative. The statement at the end of
+the first package survives: this geometry gives one read and one carrier per value.
+
+
+1. THE APPROACH CELL
+
+1.1 THE ADDENDUM'S TWO-CELL BODY IS NOT ANT-LEGAL
+
+The first addendum proposed a body of two cells, entered at A, turning to B, turning back
+into A, and leaving. Stepping from B back to A means travelling in the direction B to A, but
+the ant arrived at B travelling A to B, and the rule allows only a quarter turn. A B A is
+not a path an ant can walk. The proposal was written down and never run; it does not work.
+
+  (approach.log section 1)
+
+1.2 DO THE DRAWN GATE BODIES RESTORE THEMSELVES?
+
+This is the only restoring structure the library was claimed to have, so it is the first
+thing to measure. One traversal of the real gate over its whole truth table, then every body
+cell compared with the state before the run:
+
+  gate  inputs  steps  completed  body cells  body cells changed
+  AND   (0,0)     124  yes                  123                   50
+  AND   (0,1)     124  yes                  123                   50
+  AND   (1,0)     132  yes                  123                   52
+  AND   (1,1)     224  yes                  123                   74
+  NOT   (0)        76  yes                   38                   30
+  NOT   (1)        48  yes                   38                   18
+  COPY  (0)       108  yes                   76                   46
+  COPY  (1)       144  yes                   76                   51
+
+No gate restores itself. Between 18 and 74 body cells are left in the other state on every
+row, so a second traversal reads a different lattice from the first. This is the same fact
+as the corridor parity result, at gate scale: in this geometry a traversal always leaves the
+lattice changed, which is why the machine is read-once and why a second pass needs a fresh
+lattice rather than a re-run.
+
+  (approach.log section 2)
+
+1.3 A SMALL RESTORING BODY: SEARCHED, NONE
+
+A restoring body is a legal walk ending by turning at the approach cell into the register on
+the arrival heading, in which every visited cell is visited an even number of times and the
+turns at each cell alternate. Enumerated exhaustively over legal walks from every entry in a
+7x7 box around the register, up to length 16:
+
+  (register, heading) cases searched:  28
+  legal walks tried per case:          227,898
+  restoring bodies found:              0
+
+  (approach.log section 3)
+
+1.4 WHAT FOLLOWS
+
+The approach cell cannot be made to survive a traversal, for two independent reasons: no
+small restoring body exists inside the bound, and the library's own restoring structures,
+the gate bodies, turn out not to restore at all. The exactly-one read is therefore not
+buildable at any size, and the bound in 1.3 is a second, weaker statement of the same thing.
+
+One correction to the record: addendum 1 section 5 states that a drawn gate body is shaped so
+the walk restores it. It is not, and the numbers in 1.2 are the measurement.
+
+
+2. DUAL RAIL
+
+2.1 IS THE REGISTER PAIR ALREADY DUAL RAIL?
+
+Every register of the drawn gates is a pair of adjacent cells and the gate writes both, so
+the pair could in principle hold (v, not v). Measured over all eight input rows of the k=2
+machine:
+
+  register pairs that hold a complementary pair on every row:  0 of 10
+
+The values the pairs actually take are (0,0) and (1,0): complementary on some rows, equal on
+others. So the geometry is not a dual-rail encoding and there is no second polarity sitting
+on the lattice to be read.
+
+  (dualbank.log section 1)
+
+2.2 WHAT THE PAIR READ DELIVERS IN DUAL-RAIL TERMS
+
+A dual-rail consumer wants (v, not v). The pair read delivers exactly that, for the value
+that escapes: first ant carries the register's own value, second ant its complement, 18 of 18
+configurations. For the other value it delivers nothing, 18 of 18.
+
+So in dual rail the delivery is complete rather than half: a consumer that needs both rails
+gets both rails. What dual rail does not do is remove the asymmetry, because the register's
+value is set by the machine upstream and not by the consumer. A dual-rail circuit built on
+this read would work on the rows where the register happens to hold the escapable value and
+deliver nothing on the others, and the upstream inversion only swaps which rows those are,
+which is what the first addendum already measured.
+
+  Verdict: dual rail makes the escaping case a whole fan-out and leaves the other case at
+  nothing. It moves the defect from polarity to availability and does not remove it.
+
+2.3 CAN THE SECOND RAIL BE READ INSTEAD?
+
+Both cells of every pair were checked as registers in their own right, since the second cell
+of the pair is not the first cell's copy. Some second rails can carry both values, at
+different arrival headings: for example the second cell of AND1's first input escapes for 0
+arriving S and for 1 arriving N. Two ants at those two headings do not give a read either:
+the first ant's flip makes the second ant's condition the same as the first's, so it is both
+or neither again, the same complementary-map case as the first package.
+
+  (dualbank.log section 2)
+
+
+3. THE PAIR BANK FAILURE, ISOLATED
+
+The first package reported that the pair bank read 0 of 2 and left a cause unaccounted for.
+Two causes, both measured now.
+
+3.1 THE INSTALLED ROUTES ARE SOUND
+
+With every corridor of the bank installed and no ant having run, every corridor cell holds
+the state its route requires: 0 wrong cells out of 76, 95, 159 and 136. And every ant arrives
+at its register when run on its own with all four corridors installed. So nothing is
+overwritten and no route is broken before the ants run.
+
+  (dualbank.log section 3)
+
+3.2 ONE FLIPPED ROUTE CELL LOSES THE SECOND ANT
+
+Running the two ants of a pair together, one tick apart, and counting the second ant's route
+cells the first ant flipped before the second ant reached them:
+
+  register   ant2 route cells  flipped by ant1 first  ant2 arrived
+  (16, 0)                  95                        1  no
+  (10, 66)                136                        0  yes
+
+One cell is enough. The first ant reads its register, keeps walking, and its trail crosses
+the second ant's route. That is the corridor parity fact applied inside a pair.
+
+3.3 THE SCHEDULE NEEDS TWO ROUTES OF EQUAL LENGTH
+
+At (10,66) no route cell was disturbed and the second ant arrived, and it still read the
+wrong value: it read 1 where the complement of the register was 0. The reason is the one the
+first package measured and this bank makes concrete. The immediate-successor schedule needs
+the second ant to arrive one tick after the first, and the two corridors are 159 and 136
+cells long, so it arrives 23 steps late, by which time the first ant has come back and
+flipped the register again. Ant 1 returns to the register within 1200 steps in 32 of 36 runs
+and the earliest return is at step 5, so a pair read needs the two routes to be equal in
+length to within a few ticks as well as disjoint.
+
+  So the pair read is buildable only where two disjoint corridors of equal length can be
+  drawn to the same register, and the trail of the first carrier does not cross the second's
+  route. Nothing in the drawn library gives that, and the second condition is not a routing
+  preference: the first carrier's trail is exactly what makes the register readable at all.
+
+
+4. WHERE THIS LEAVES THE QUESTION
+
+Three questions, three negatives, and each of them has a number:
+
+  the approach cell   0 restoring bodies in 227,898 walks over 28 cases, and 0 of 3 gate
+                      bodies that restore themselves, with 18 to 74 cells changed per
+                      traversal
+  dual rail           0 of 10 register pairs are a dual-rail pair; the read delivers both
+                      rails for the escaping value, 18 of 18, and nothing for the other
+  the pair bank       1 flipped route cell is enough to lose the second ant, and routes of
+                      unequal length break the schedule by 23 ticks on a 136-cell route
+
+The clean statement, which is where this stops:
+
+  this geometry gives one read and one carrier per value. A value can be read a second time
+  by a carry ant, it can be carried away for one of its two values, and for that value it can
+  be carried twice, once in each polarity. It cannot be read for both values, it cannot be
+  carried for both values, and no encoding removes that, because the thing that breaks every
+  route and every body and every approach cell is the same thing that makes the read work: a
+  visit flips the cell.
+
+That is the end of the fan-out question on this library. Five routes have closed and this
+package closes the two that were left open, the approach cell and the encoding.
+
+
+5. FILES AND RUN
+
+  approach.py     the two-cell body checked against the rule, the gate-body restore
+                  measurement, the exhaustive search for a restoring approach body
+  dualbank.py     the register-pair values, both rails as registers, and the bank failure
+                  isolated in two parts
+  approach.log, dualbank.log
+  the first package: pairread.py, pairroute.py, pairlib.py, toolkit.py, report.txt,
+  pairread.log, pairroute.log, pca_output.txt, tables_sobol_morris.txt,
+  tables_mi_kmeans.txt, pairread_rows.json
+
+  run: sh run_all.sh    (python3, numpy; single core; about 50 seconds)
+
+Instinct

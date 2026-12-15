@@ -1,0 +1,25 @@
+probe 01, Figure 46 vertical advance, tier 3
+package: /downloads/pkg
+
+frame (a), 60 steps, no stimulus                         5 of 5   all five match
+port s'/o held quiescent for 19 steps                    5 of 5   all five match
+best over 7770 runs (13 s)                               5 of 5   all five match
+5 of 5 variants: 1142 of 7770
+shortest second feed that reaches 5 of 5: 1 at phase 0
+phases that reach 5 of 5: [0, 1, 2, 3, 4, 5, 6]
+(c) into s as ord, best of 7770 runs (11 s)              3 of 5   A1 T030->T100, B1 T020->T100
+   (c) printed string 1101111011 into s as ord           3 of 5   A1 T030->T100, B1 T020->T100
+(c) into s as spc, best of 7770 runs (11 s)              3 of 5   A1 T030->T100, B1 T020->T100
+   (c) printed string 1101111011 into s as spc           1 of 5   A1 T030->T100, B1 T020->T100, A2 T100->T010, B2 T100->T010
+(c) into s'/o as ord, best of 7770 runs (10 s)           3 of 5   A1 T030->T100, B1 T020->T100
+   (c) printed string 1101111011 into s'/o as ord        3 of 5   A1 T030->T100, B1 T020->T100
+(c) into s'/o as spc, best of 7770 runs (10 s)           3 of 5   A1 T030->T100, B1 T020->T100
+   (c) printed string 1101111011 into s'/o as spc        2 of 5   A1 T030->T100, B1 T020->T100, B3 T100->T010
+(c) into o' as ord, best of 7770 runs (11 s)             3 of 5   A1 T030->T100, B1 T020->T100
+   (c) printed string 1101111011 into o' as ord          3 of 5   A1 T030->T100, B1 T020->T100
+(c) into o' as spc, best of 7770 runs (11 s)             3 of 5   A1 T030->T100, B1 T020->T100
+   (c) printed string 1101111011 into o' as spc          2 of 5   A1 T030->T100, B1 T020->T100, B3 T100->T010
+(c) feed 1101111011 into (-1, 0) as spc                  5 of 5   all five match
+(c) feed 1101111011 into (-1, 0) as ord                  3 of 5   A1 T030->T100, B1 T020->T100
+(c) feed 1101111011 into (0, -1) as spc                  5 of 5   all five match
+(c) feed 1101111011 into (0, -1) as ord                  3 of 5   A1 T030->T100, B1 T020->T100

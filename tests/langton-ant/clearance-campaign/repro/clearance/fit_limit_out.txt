@@ -1,0 +1,13 @@
+r=2: m*(k) = 9.65 + 14.6 k^-0.46   (rms 0.38 cells)
+      m_inf 95% interval [8.00, 10.30]
+r=4: m*(k) = 13.85 + 17.9 k^-0.58   (rms 0.35 cells)
+      m_inf 95% interval [12.23, 14.35]
+r=6: m*(k) = 17.69 + 20.6 k^-0.64   (rms 0.54 cells)
+      m_inf 95% interval [16.72, 18.28]
+r=8: m*(k) = 20.58 + 14.6 k^-0.42   (rms 0.58 cells)
+      m_inf 95% interval [19.60, 22.09]
+r=10: m*(k) = 25.54 + 26.2 k^-0.76   (rms 0.36 cells)
+      m_inf 95% interval [24.42, 26.15]
+
+r=6 summary: limit 17.69, amplitude 20.6, exponent 0.64
+alternative 1/log k fit: m_inf=15.28, c=16.3

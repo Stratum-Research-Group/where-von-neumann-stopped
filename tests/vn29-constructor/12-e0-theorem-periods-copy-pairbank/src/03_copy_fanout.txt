@@ -1,0 +1,49 @@
+03  Chapter 14, closure 3: a Copy that writes two registers from one input
+
+1. What this item is.
+   Closure 3 says no gate in the drawn library writes two output registers from one input
+   register, and that this is the fan-out gate the read-once ceiling needs. Chapter 14 names the
+   target: one input pair, two output pairs at least 22 columns or 22 rows apart so two consumers
+   do not collide, both written on the same walk, with the natural candidates a Copy writing a
+   second copy at input plus (1,42) or input plus (23,21).
+
+2. What is already established.
+   2.1 The drawn Copy writes its output at steps 92 and 93 of 144 and leaves at 144, so 51 steps
+       of the walk are unused: the walk is short of a second write region, not of room.
+   2.2 Cross writes two registers but from two inputs 28 columns apart, so one pair cannot feed
+       both.
+
+3. What was run here, and the result. Bounded negative, with the space stated.
+   3.1 copy_two_registers.py, results/item3_copy_two_registers.txt, run against the ant machine
+       package's own gate transcription (antlib.place, antlib.bfs_corridor) and its own Copy body,
+       a 22 by 22 cell block, in a 220 by 220 box.
+   3.2 input plus (1,42): a corridor exists from the first Copy's exit to the second Copy's entry,
+       42 cells, and a corridor exists from the first output pair to the second input pair,
+       21 cells. Two paths, both available.
+   3.3 input plus (23,21): the value path exists, 22 cells from (9,21) to (31,21), and no ant path
+       exists from the first exit to the second entry.
+   3.4 A placement sweep over 35 placements on a stated grid (dx -24..24 step 8, dy 24..56 step 8,
+       output pairs at least 22 apart, bodies not overlapping): 0 admit both paths.
+   3.5 What this does not settle: two paths existing separately is not one walk doing both. The
+       requirement is a single walk that passes through the first body, carries the value to the
+       second input pair, and then passes through the second body. Nothing here tests that, and
+       nothing here searches new bodies.
+
+4. What is still open, and why it is his.
+   4.1 The search that settles it is over bodies, not placements: self-avoiding walks from the
+       entry in a box at least 24 columns by 48 rows, each run on the real ant for all four input
+       pairs, keeping only those that write two output pairs at least 22 apart on one walk. The
+       collar search in closure 4 is the same shape at 9 by 9 and 3,215 walks; the box here is
+       roughly thirty times the area, so the walk count is not a few thousand.
+   4.2 It is his because it is a long search on the ant machine, and the machine's own package is
+       the authority for the run. The command shape, with the package unzipped:
+         python3 collared_and.py --box 24 48 --maxlen 60 --two-writes
+       and the same file's walk enumeration is the part to reuse; the assertion to add is two
+       output pairs, 22 apart, both matching the input after one walk.
+
+5. What a pass looks like.
+   A body that writes two output pairs on one walk for all four input pairs, at least 22 apart.
+   A bounded negative is a count of walks enumerated, and of those, how many wrote two pairs.
+
+6. What to send back.
+   The count of walks enumerated and the count that wrote two pairs, or the first body that does.

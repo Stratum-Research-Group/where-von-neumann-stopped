@@ -1,0 +1,30 @@
+probe 01, Figure 46 vertical advance, tier 1
+package: /home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/vn29_stage2_pkg
+
+frame (a), 60 steps, no stimulus                         5 of 5   all five match
+port s'/o held quiescent for 19 steps                    5 of 5   all five match
+printed string into s as ordinary                        2 of 5   A1 T020->T030, B1 U->T020, B2 T100->T010
+printed string into s'/o as ordinary                     4 of 5   A2 T000->T010
+printed string into o' as ordinary                       4 of 5   A2 T000->T010
+printed string into s as special                         1 of 5   A1 U->T030, B1 U->T020, A2 T100->T010, B2 T100->T010
+printed string into s'/o as special                      0 of 5   A1 U->T030, B1 U->T020, A2 T100->T010, B2 T100->T010, B3 T120->T010
+printed string into o' as special                        0 of 5   A1 U->T030, B1 U->T020, A2 T100->T010, B2 T100->T010, B3 T120->T010
+A2 train 1100011001 into s'/o as ordinary                3 of 5   A1 U->T030, A2 T100->T010
+A2 train 1100011001 into o' as ordinary                  3 of 5   A1 U->T030, A2 T100->T010
+(c) feed 1101111011 into (-1, 0) as spc                  5 of 5   all five match
+(c) feed 1101111011 into (-1, 0) as ord                  3 of 5   A1 T030->T100, B1 T020->T100
+(c) feed 1101111011 into (0, -1) as spc                  5 of 5   all five match
+(c) feed 1101111011 into (0, -1) as ord                  3 of 5   A1 T030->T100, B1 T020->T100
+s'/o=1100011001, s starts at +0                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +1                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +2                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +3                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +4                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +5                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +6                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +7                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +8                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +9                          3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +10                         3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +11                         3 of 5   A1 U->T030, A2 T000->T010
+s'/o=1100011001, s starts at +12                         3 of 5   A1 U->T030, A2 T000->T010

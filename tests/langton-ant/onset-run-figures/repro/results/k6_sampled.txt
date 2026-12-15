@@ -1,0 +1,39 @@
+k = 6, TWO COLOURS: SAMPLED, NOT ENUMERATED
+The 6 by 6 box holds 2^36 = 68,755,006,208 colourings, so it is sampled by design and this file
+is not part of the dataset. Density p means each cell black independently with probability p, so
+density 50 per cent is the uniform distribution over all 2^36 colourings.
+
+Discipline: quantiles with an interval, sample counts, the step budget and the censored fraction.
+No maximum is reported as a maximum, because a draw from a space of 68.7 billion bounds nothing
+but itself. The largest value seen in a sample is given in the last column for completeness and
+labelled as what it is.
+
+box  density    draws   budget  censored   median [95% CI]        q90      q99   largest in sample  draws above 233,232
+6x6     50% 1,000,000 5,000,000   0.00000      2256 [2249, 2263]     10967    30812            196,120                   0
+6x6     25%   400,000 5,000,000   0.00000      1971 [1961, 1982]     10315    29757            149,015                   0
+6x6     75%   400,000 5,000,000   0.00000      2597 [2586, 2610]     11617    31556            155,994                   0
+5x5     50%   200,000 5,000,000   0.00000      2049 [2034, 2066]     10592    30354            156,348                   0
+
+SAMPLER VALIDATION
+The sampler is the same one the board sweep used, and the validation is the 5 by 5 rung above:
+200,000 draws at density 50 per cent give median 2,049 with interval [2,034, 2,066], against the
+exhaustive median of 2,059 over all 33,554,432 colourings of that box. That is 0.5 per cent, on a
+sample 10,000 times larger than the one in the sweep, which brought the 5.6 per cent gap there
+down to 0.5 per cent. The upper quantiles agree the same way: q90 10,592 sampled against 10,530
+exhaustive, q99 30,354 against 30,094.
+
+WHAT THIS CAN AND CANNOT SAY
+It can say that at density 50 per cent the onset distribution of the 6 by 6 box has median about
+2,256 with a 95 per cent interval of 4 draws in a million, and that it is close to the 5 by 5
+distribution rather than to the large-board regime: q99 is 30,812 against 30,094 at 5 by 5.
+It cannot say anything about the 6 by 6 maximum. One configuration in 33.5 million achieves the
+5 by 5 maximum of 233,232, and a sample of one million draws from 68.7 billion is far too sparse
+to find its analogue one box up: none of the 1,800,000 draws above exceeded 196,120.
+The one maximum-shaped statement that is available is about the boxes, not the sample: every 5 by
+5 colouring sits inside the 6 by 6 box, so the 6 by 6 maximum is at least 233,232. That is a
+containment fact and it needs no draws.
+
+COST
+One chunk of 200,000 draws costs about 24 seconds and is checkpointed to its own file, so the
+sample is resumable: code/sample6.py run N executes N pending chunks and status prints the
+manifest. The 1,800,000 draws above cost about 3.5 minutes of one core in total.

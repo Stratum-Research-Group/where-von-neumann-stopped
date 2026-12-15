@@ -1,0 +1,31 @@
+PCA over the stage-two measurement design
+seed 20261214
+design: 18 runs, copies x steps x block size, outcome log10(cell-steps/s)
+THIS IS A SMALL DESCRIPTIVE DATASET. The evidence for stage two is the
+eight-for-eight Figure 12 match and the measured rate in measure.log, not
+anything below. Read the loadings as a description of the benchmark, not
+as a property of the automaton.
+
+scree (explained variance ratio): 0.333 0.333 0.333
+cumulative:                       0.333 0.667 1.000
+
+loading          PC1       PC2       PC3
+copies         1.000     0.000     0.000
+steps          0.000    -0.707    -0.707
+block          0.000     0.707    -0.707
+
+outcome read against the components:
+  corr(log throughput, PC1) = +0.350
+  corr(log throughput, PC2) = -0.640
+  corr(log throughput, PC3) = -0.365
+
+mutual information with the outcome, decile-binned (bits):
+  copies     0.4319
+  steps      0.9183
+  block      0.0692
+
+Sobol first and total order on log throughput:
+factor             S1          T
+copies          0.195      0.435
+steps           0.523      0.554
+block           0.038      0.256

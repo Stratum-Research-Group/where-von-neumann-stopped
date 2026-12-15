@@ -1,0 +1,210 @@
+A COMPUTING MACHINE BUILT FROM LANGTON'S ANT GATES, AND THE PROOF THAT AN ADDER
+CANNOT BE BUILT FROM THEM
+
+14 December 2026
+
+
+0. WHAT THIS IS
+
+The brief was to build a half adder, then a full adder, then a two-bit adder, out of
+the ant gates already verified. That build is impossible, and the first part of this
+report is the measurement that proves it. The second part is what can be built
+instead, and it has been built and run: a k-stage accumulator that computes the NAND
+fold of its inputs with one continuous ant in one pass, verified row by row against
+the truth table for k = 2 to 6.
+
+Nothing here is a gate-level simulation standing in for a run. Every step count, cell
+count and output bit below comes from stepping the real ant on the real lattice.
+
+
+1. WHERE THE CODE CAME FROM, AND WHY THAT MATTERS
+
+The earlier ant work lived in a task agent's private workspace, which is not visible
+to a later agent, so the scripts had to be recovered from the email packages they were
+sent in: 1a274c58e7a76e8e (the engine, the census, the two drawn gate lattices),
+1a274e6aa6693135 (the right-to-left gates), 1a2757b1675bf6b3 (the Copy gate and the
+tape), 1a2758770029b7d7 (the Cross gate).
+
+The two-gate NAND chain was then rebuilt from those files, independently, and it
+reproduces the published numbers exactly:
+
+    in1 in2 | NAND | steps
+      0   0  |   1  |  292
+      0   1  |   1  |  292
+      1   0  |   1  |  300
+      1   1  |   0  |  364
+
+Corridor 48 to-right cells. The published segment split was AND 124/124/132/224,
+corridor 92, NOT 76/76/76/48; this rebuild gives AND 123/123/131/223, corridor 93,
+NOT 75/75/75/47. The totals agree cell for cell and the one-step difference per
+segment is where the boundary flip is counted, not a disagreement. The gate library,
+the corridor router and the circuit runner in this package are new code, and they
+reproduce the earlier result rather than quoting it.
+
+
+2. THE MACHINE
+
+2.1 Architecture
+
+A stage is a NAND unit: the AND gate with a fresh input on its second register,
+followed by the NOT gate whose input pair is the AND's output pair. Stages stack, each
+one's output register being the next one's first input register, so the running value
+flows down the chain and never has to be carried sideways.
+
+    v1 = NAND(a1, a2)                stage 1
+    vi = NAND(v(i-1), a(i+1))        stage i
+
+One ant enters the top gate at (0,5) heading east and walks the whole machine, gate
+by gate, through corridors that route over the top of the stack, and the last
+register holds the result. One pass, no re-reading.
+
+2.2 Measurements, all from real ant runs
+
+     k  inputs  gates  corridors  corridor cells  lattice  steps  changed  rows ok
+     2       3      4          3             261      583    942      886     8/8
+     3       4      6          5             620     1103   1876     1788   16/16
+     4       5      8          7            1127     1771   3106     2986   32/32
+     5       6     10          9            1782     2587   4632     4480   64/64
+     6       7     12         11            2585     3551   6454     6270  128/128
+
+Every row of every truth table was run: 8 + 16 + 32 + 64 + 128 = 248 ant runs, all
+correct. "changed" is the number of cells whose state the pass left different from the
+start, which is the tape damage of one computation.
+
+2.3 Per-stage cost, k = 6
+
+    all zeros: total 6454   AND 123, corridor 105, NOT 75 at every stage
+    all ones : total 6630   AND 223/123 alternating, corridor 105, NOT 47/75
+
+The corridors grow by 148 steps a stage (105, 253, 401, 549, 697, 845) because each
+corridor has to go out around every corridor above it. The gate cost is flat: an AND
+is 123 steps for a zero and 223 for a one, a NOT is 75 for a zero and 47 for a one.
+
+
+3. THE ADDER IS IMPOSSIBLE, AND THIS IS THE MEASUREMENT
+
+3.1 Two counts
+
+A register pair is two adjacent cells and a gate reads the left cell of each pair.
+Both counts below are over every placement of every gate, not a sample.
+
+Count one. A register pair can be read by exactly one gate. Four placements read a
+given pair: the AND as its in1, the AND as its in2, the NOT as its in1, and the COPY
+as its in1. Every pair of those four placements shares cells, the smallest overlap
+being 18 cells. So a value can be consumed once, and a Copy that duplicates it takes
+that one slot: the copy is a new value in a new place, not a second reading of the
+old one.
+
+Count two. A gate's two input registers are 8 columns apart (in1 at columns 8-9, in2
+at 16-17) and the narrowest gate body is 18 columns wide. For the consumer AND there
+are 9 combinations of producer type for in1 and in2. For each, the number of cells the
+two producers disagree about, where one fixes a cell to-right that the other fixes
+to-left or needs as a register, is:
+
+    AND(-1,-21) AND(7,-21)  117      NOT(-1,-12) AND(7,-21)   35
+    AND(-1,-21) NOT(7,-12)   76      NOT(-1,-12) NOT(7,-12)   40
+    AND(-1,-21) COPY(7,-21)  97      NOT(-1,-12) COPY(7,-21)  35
+    COPY(-1,-21) AND(7,-21)  96      COPY(-1,-21) NOT(7,-12)  62
+    COPY(-1,-21) COPY(7,-21) 93
+
+The smallest disagreement over all nine is 35 cells. There is no lattice that hosts
+both producers of one gate's two inputs. This is not a failed search: it is the
+geometry of the gates as drawn on page 7 of Gajardo, Moreira and Goles.
+
+3.2 What follows
+
+Every gate's second input must therefore be a fresh primary, set by hand in the
+lattice before the run. The machine computes read-once functions: each input enters
+exactly one gate. XOR needs each of its two inputs twice, so no half adder exists, and
+with no half adder there is no full adder and no two-bit adder. The Copy gate does not
+rescue it, and the Cross gate does not either: a crossing moves a value 28 columns
+sideways over 36 rows but delivers it to one place.
+
+3.3 The ceiling, stated so nobody later claims more
+
+Reachable, with k stages and k+1 inputs: every read-once formula over {AND, NAND} in
+the fixed input order, that is every fold v_i = f_i(v_(i-1), a_(i+1)) with f_i chosen
+per stage. Examples: AND of all inputs; NAND of all inputs; alternating
+AND/NAND patterns; a chain that inverts once and then passes the value along.
+
+Not reachable: XOR, OR, majority, parity, addition, comparison, anything in which one
+input has to be looked at twice. With n inputs the machine has at most 2^(n-1)
+configurations, so at most 2^(n-1) of the 2^(2^n) boolean functions of n inputs are
+reachable. For four inputs that is at most 8 of 65,536.
+
+This is the sentence that constrains the wider programme: the ant lattice, as drawn,
+is a read-once machine, and no claim of universal computation can be made from it. The
+paper's own universality result is a different construction with an infinite finitely
+described configuration, which the census email already said.
+
+
+4. THE DESIGN SPACE, AND THE ANALYTIC TOOLKIT
+
+The wiring has four parameters: the horizontal room given to the corridor router (60,
+90, 120, 180, 240 columns), how far below its own target row a corridor may run (1, 3,
+8), whether each gate's entry and exit cells are reserved for its own corridor, and
+the vertical room above the stack (-40 or -140). Full factorial, 60 configurations,
+each one built and run at k = 4.
+
+Outcomes: rows correct out of 32, ant steps, corridor cells, lattice cells.
+
+PCA. On a balanced full factorial the factors are orthogonal by construction, so the
+correlation matrix is the identity, the eigenvalues are all 1.0169 and each component
+carries 25 per cent. That is a fact about the design, not a finding about the machine,
+and the useful output is the outcome loading per factor: rows +0.604, steps +0.596,
+corridor cells +0.589, lattice +0.598 on the vertical-room component.
+
+Sobol, exact from the factorial (ANOVA decomposition):
+
+    outcome steps   V = 1,433,145   horizontal room S1 0.974 ST 0.979
+                                    corridor depth  S1 0.021 ST 0.026
+                                    reservations and vertical room 0.000
+    outcome rows    V = 163.84      horizontal room S1 1.000, everything else 0
+    outcome corr    V = 186,105     horizontal room S1 0.952, corridor depth 0.038
+    outcome lattice V = 469,328     horizontal room S1 0.981, corridor depth 0.015
+
+Morris, elementary effects along the factorial grid: horizontal room mu +8.000,
+mu* 8.000, sigma 13.856 on rows; every other factor 0.000. The large sigma against mu
+is the threshold: room below about 120 columns fails outright and room above it
+succeeds, so the same step in the factor buys either nothing or everything.
+
+Mutual information, quartile bins: horizontal room 0.262 bits with the step count,
+corridor depth 0.516 bits, reservations and vertical room 0.000. The step count and
+the corridor-cell count are monotone in each other, so their information is identical,
+which is a check on the table rather than a finding.
+
+k-means, k = 4, seed 12345: clusters separate on horizontal room and corridor depth;
+mean steps 2071, 2330, 2120, 3106; MI(cluster; steps) = 0.816 bits, MI(cluster; rows)
+= 0.081 bits. The design clusters explain the cost of the wiring, not whether it works.
+
+One thing the toolkit says clearly, and it is the practical lesson: the binding
+constraint on this machine is horizontal room for the corridors, not the depth of the
+corridor or any property of the gates. Below 120 columns the router cannot get a
+corridor over the top of the stack and the machine stops at three stages.
+
+
+5. WHAT IS NOT CLAIMED
+
+No claim that the machine is universal, that it can add, or that any circuit with
+fan-out can be built. No claim that the obstruction covers gates that are not in the
+preprint: it is a statement about these three lattices as drawn. No claim that the
+Cross gate cannot help with routing, only that it cannot deliver one value to two
+places. The design-space analysis measures the wiring, not the gates.
+
+
+6. FILES
+
+    antlib.py            gate library, corridor router, circuit runner
+    machine.py           the k-stage machine, its routing and its truth tables
+    machine_measure.py   the measurements in section 2
+    obstruction.py       the two counts in section 3
+    design.py            the design space and the toolkit in section 4
+    chain_verify.py      the independent rebuild of the two-gate chain
+    run_all.sh           regenerates every number and log here
+    chain.log, machine_k2..k6.log, machine_measure.log, obstruction.log, design.log
+    pca_output.txt       the PCA on its own, as asked
+    tables_sobol_morris.txt, tables_mi_kmeans.txt   beside it
+    design_rows.json     the 60 raw configurations
+    machine_stats.txt    the table in section 2
+
+Instinct

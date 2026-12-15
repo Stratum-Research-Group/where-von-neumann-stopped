@@ -1,0 +1,72 @@
+==============================================================================
+STUDY B: the 20-period read-pattern certificate against known negatives
+==============================================================================
+v2 size study recounted from the run files: 819 of 820 runs pass cert=20
+  fail: k=4096 seed=7058 cert=0 certpat=0 certdrift=0 onset=9450272
+
+C1 rule strings that cannot build a highway (shape blank, cap 200,000, --cert, detection on)
+  rule=LL     n= 10  detector fired: 0/10 = 0.0000  [-0.0000, 0.2775]
+  rule=RLLR   n= 10  detector fired: 10/10 = 1.0000  [0.7225, 1.0000]
+  rule=RLR    n= 10  detector fired: 0/10 = 0.0000  [-0.0000, 0.2775]
+  rule=RR     n= 10  detector fired: 0/10 = 0.0000  [-0.0000, 0.2775]
+  rule=RRLL   n= 10  detector fired: 10/10 = 1.0000  [0.7225, 1.0000]
+  rule=RRR    n= 10  detector fired: 0/10 = 0.0000  [-0.0000, 0.2775]
+  rule=rand   n= 10  detector fired: 0/10 = 0.0000  [-0.0000, 0.2775]
+  rule=spiral n= 10  detector fired: 0/10 = 0.0000  [-0.0000, 0.2775]
+
+C2 the same runs, certificate forced at fixed times (detector bypassed)
+  rule=LL     evaluations= 40  pass cert=20: 0/40 = 0.0000  [-0.0000, 0.0876]
+  rule=RLLR   evaluations= 10  pass cert=20: 10/10 = 1.0000  [0.7225, 1.0000]
+  rule=RLR    evaluations= 40  pass cert=20: 0/40 = 0.0000  [-0.0000, 0.0876]
+  rule=RR     evaluations= 40  pass cert=20: 0/40 = 0.0000  [-0.0000, 0.0876]
+  rule=RRLL   evaluations= 10  pass cert=20: 10/10 = 1.0000  [0.7225, 1.0000]
+  rule=RRR    evaluations= 40  pass cert=20: 0/40 = 0.0000  [-0.0000, 0.0876]
+  rule=rand   evaluations= 40  pass cert=20: 0/40 = 0.0000  [-0.0000, 0.0876]
+  rule=spiral evaluations= 40  pass cert=20: 0/40 = 0.0000  [-0.0000, 0.0876]
+  ALL rule negatives: 20/260 = 0.0769  [0.0503, 0.1158]
+
+C3 clouds in a corridor below the clearance threshold (k=32, torus 64+2m, cap 2,000,000)
+  m=6   n= 50  fired 0/50 = 0.0000  [0.0000, 0.0714]   cert=20 among fired: 0
+  m=8   n= 50  fired 0/50 = 0.0000  [0.0000, 0.0714]   cert=20 among fired: 0
+  m=10  n= 50  fired 0/50 = 0.0000  [0.0000, 0.0714]   cert=20 among fired: 0
+  m=12  n= 50  fired 0/50 = 0.0000  [0.0000, 0.0714]   cert=20 among fired: 0
+  ALL corridor negatives: 0/200 = 0.0000  [0.0000, 0.0188]
+
+C4 the same corridor runs, certificate forced at fixed times
+  m=8   evaluations=  80  pass cert=20: 0/80 = 0.0000  [-0.0000, 0.0458]
+  m=10  evaluations=  80  pass cert=20: 0/80 = 0.0000  [-0.0000, 0.0458]
+  m=12  evaluations=  80  pass cert=20: 0/80 = 0.0000  [-0.0000, 0.0458]
+  ALL corridor forced evaluations: 0/240 = 0.0000  [-0.0000, 0.0158]
+
+C8 solid block of side 600, cap 5,000 (before its highway exists), detection on
+  detector fired: 0/10 = 0.0000  [-0.0000, 0.2775]
+C10 the same block, certificate forced at 3,000 / 5,000 / 15,000
+  T=3000   evaluations= 10  pass cert=20: 0/10 = 0.0000  [-0.0000, 0.2775]
+  T=5000   evaluations= 10  pass cert=20: 0/10 = 0.0000  [-0.0000, 0.2775]
+  T=15000  evaluations= 10  pass cert=20: 10/10 = 1.0000  [0.7225, 1.0000]
+C9 solid block of side 600, cap 200,000 (road forms inside, then the block edge destroys it)
+  detector fired: 10/10 = 1.0000  [0.7225, 1.0000] ; cert=20 among fired: 0/10 = 0.0000  [-0.0000, 0.2775]
+
+C11 very small clouds (k=1,2,3), cap 3,000: negative only in that window
+  k=1 n=20  detector fired: 10/20 = 0.5000  [0.2993, 0.7007]
+  k=2 n=20  detector fired: 11/20 = 0.5500  [0.3421, 0.7418]
+  k=3 n=20  detector fired: 10/20 = 0.5000  [0.2993, 0.7007]
+C12 the same clouds at cap 200,000: they do build a highway, so they are not negatives
+  k=1 n=10  fired: 10/10 = 1.0000  [0.7225, 1.0000]  cert=20: 10/10 = 1.0000  [0.7225, 1.0000]  median onset 2236
+  k=2 n=10  fired: 10/10 = 1.0000  [0.7225, 1.0000]  cert=20: 10/10 = 1.0000  [0.7225, 1.0000]  median onset 2184
+  k=3 n=10  fired: 10/10 = 1.0000  [0.7225, 1.0000]  cert=20: 10/10 = 1.0000  [0.7225, 1.0000]  median onset 1404
+
+C6 instrument control: certificate forced at t=100,000 on open-plane clouds that do have a highway
+  forced check passes on a real road: 50/50 = 1.0000  [0.9286, 1.0000]  (skipped 0 runs whose road was not yet 2,288 steps old)
+
+C7 reproduction of the known detector false positive, k=4096 seed 7058
+  onset=9450272 cert=0 certpat=0 certdrift=0
+
+C13 the certificate in the new large-k runs (a detector false positive shows as cert<20)
+  k=4096 n=120  cert=20: 120/120 = 1.0000  [0.9690, 1.0000]
+  k=8192 n=160  cert=20: 160/160 = 1.0000  [0.9766, 1.0000]
+  k=16384 n=50  cert=20: 50/50 = 1.0000  [0.9286, 1.0000]
+
+C5 stability: does a 20-period pass at 200 periods still hold later
+  k=128, 200 vs 2,000 periods: 200 runs pass at 200 periods; 200 still pass later (200/200 = 1.0000  [0.9812, 1.0000]); 0 broke
+  k=32, 200 vs 5,000 periods: 50 runs pass at 200 periods; 50 still pass later (50/50 = 1.0000  [0.9286, 1.0000]); 0 broke

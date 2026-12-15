@@ -1,0 +1,992 @@
+[
+ {
+  "k": 2,
+  "cell": [
+   8,
+   0
+  ],
+  "labels": [
+   "AND1.in1"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 0,
+  "rev2": 1,
+  "return_step": null,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 2,
+  "cell": [
+   8,
+   0
+  ],
+  "labels": [
+   "AND1.in1"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 1,
+  "rev2": 2,
+  "return_step": 1181,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 2,
+  "cell": [
+   8,
+   0
+  ],
+  "labels": [
+   "AND1.in1"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 1,
+  "out2": 2,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 10,
+  "rev2": 11,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 2,
+  "cell": [
+   8,
+   0
+  ],
+  "labels": [
+   "AND1.in1"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 3,
+  "out2": 0,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 4,
+  "rev2": 0,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ },
+ {
+  "k": 2,
+  "cell": [
+   16,
+   0
+  ],
+  "labels": [
+   "AND1.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 149,
+  "rev2": 149,
+  "return_step": 9,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 2,
+  "cell": [
+   16,
+   0
+  ],
+  "labels": [
+   "AND1.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 111,
+  "rev2": 112,
+  "return_step": 21,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 2,
+  "cell": [
+   16,
+   0
+  ],
+  "labels": [
+   "AND1.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 1,
+  "out2": 2,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 34,
+  "rev2": 33,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 2,
+  "cell": [
+   16,
+   0
+  ],
+  "labels": [
+   "AND1.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 3,
+  "out2": 0,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 11,
+  "rev2": 11,
+  "return_step": 33,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ },
+ {
+  "k": 2,
+  "cell": [
+   17,
+   33
+  ],
+  "labels": [
+   "AND2.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 10,
+  "rev2": 11,
+  "return_step": 213,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 2,
+  "cell": [
+   17,
+   33
+  ],
+  "labels": [
+   "AND2.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 4,
+  "rev2": 5,
+  "return_step": 41,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 2,
+  "cell": [
+   17,
+   33
+  ],
+  "labels": [
+   "AND2.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 1,
+  "out2": 2,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 5,
+  "rev2": 4,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 2,
+  "cell": [
+   17,
+   33
+  ],
+  "labels": [
+   "AND2.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 3,
+  "out2": 0,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 5,
+  "rev2": 4,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ },
+ {
+  "k": 2,
+  "cell": [
+   10,
+   66
+  ],
+  "labels": [
+   "NOT2.out"
+  ],
+  "h1": "N",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 3,
+  "out2": 2,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 21,
+  "rev2": 21,
+  "return_step": 57,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 2,
+  "cell": [
+   10,
+   66
+  ],
+  "labels": [
+   "NOT2.out"
+  ],
+  "h1": "N",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 1,
+  "out2": 0,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 3,
+  "rev2": 0,
+  "return_step": 13,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 2,
+  "cell": [
+   10,
+   66
+  ],
+  "labels": [
+   "NOT2.out"
+  ],
+  "h1": "E",
+  "h2": "N",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 0,
+  "rev2": 4,
+  "return_step": null,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 2,
+  "cell": [
+   10,
+   66
+  ],
+  "labels": [
+   "NOT2.out"
+  ],
+  "h1": "E",
+  "h2": "N",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 23,
+  "rev2": 23,
+  "return_step": 53,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   8,
+   0
+  ],
+  "labels": [
+   "AND1.in1"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 4,
+  "rev2": 5,
+  "return_step": 461,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   8,
+   0
+  ],
+  "labels": [
+   "AND1.in1"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 0,
+  "rev2": 2,
+  "return_step": null,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   8,
+   0
+  ],
+  "labels": [
+   "AND1.in1"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 1,
+  "out2": 2,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 7,
+  "rev2": 6,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   8,
+   0
+  ],
+  "labels": [
+   "AND1.in1"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 3,
+  "out2": 0,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 4,
+  "rev2": 0,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   16,
+   0
+  ],
+  "labels": [
+   "AND1.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 149,
+  "rev2": 149,
+  "return_step": 9,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   16,
+   0
+  ],
+  "labels": [
+   "AND1.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 111,
+  "rev2": 112,
+  "return_step": 21,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   16,
+   0
+  ],
+  "labels": [
+   "AND1.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 1,
+  "out2": 2,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 34,
+  "rev2": 33,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   16,
+   0
+  ],
+  "labels": [
+   "AND1.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 3,
+  "out2": 0,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 11,
+  "rev2": 11,
+  "return_step": 33,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   17,
+   33
+  ],
+  "labels": [
+   "AND2.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 10,
+  "rev2": 11,
+  "return_step": 213,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   17,
+   33
+  ],
+  "labels": [
+   "AND2.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 4,
+  "rev2": 5,
+  "return_step": 41,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   17,
+   33
+  ],
+  "labels": [
+   "AND2.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 1,
+  "out2": 2,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 2,
+  "rev2": 1,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   17,
+   33
+  ],
+  "labels": [
+   "AND2.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 3,
+  "out2": 0,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 5,
+  "rev2": 4,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   18,
+   66
+  ],
+  "labels": [
+   "AND3.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 10,
+  "rev2": 11,
+  "return_step": 213,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   18,
+   66
+  ],
+  "labels": [
+   "AND3.in2"
+  ],
+  "h1": "E",
+  "h2": "S",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 4,
+  "rev2": 5,
+  "return_step": 41,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   18,
+   66
+  ],
+  "labels": [
+   "AND3.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 1,
+  "out2": 2,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 2,
+  "rev2": 1,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   18,
+   66
+  ],
+  "labels": [
+   "AND3.in2"
+  ],
+  "h1": "S",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 3,
+  "out2": 0,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 5,
+  "rev2": 4,
+  "return_step": 5,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   11,
+   99
+  ],
+  "labels": [
+   "NOT3.out"
+  ],
+  "h1": "N",
+  "h2": "E",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 3,
+  "out2": 2,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 21,
+  "rev2": 21,
+  "return_step": 57,
+  "complement": 1,
+  "payloads": [
+   0,
+   1
+  ]
+ },
+ {
+  "k": 3,
+  "cell": [
+   11,
+   99
+  ],
+  "labels": [
+   "NOT3.out"
+  ],
+  "h1": "N",
+  "h2": "E",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 1,
+  "out2": 0,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 3,
+  "rev2": 0,
+  "return_step": 13,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   11,
+   99
+  ],
+  "labels": [
+   "NOT3.out"
+  ],
+  "h1": "E",
+  "h2": "N",
+  "v": 0,
+  "read1": 0,
+  "read2": 1,
+  "out1": 0,
+  "out2": 1,
+  "stepfree1": 0,
+  "stepfree2": 0,
+  "model1": 0,
+  "model2": 0,
+  "rev1": 0,
+  "rev2": 4,
+  "return_step": null,
+  "complement": 1,
+  "payloads": []
+ },
+ {
+  "k": 3,
+  "cell": [
+   11,
+   99
+  ],
+  "labels": [
+   "NOT3.out"
+  ],
+  "h1": "E",
+  "h2": "N",
+  "v": 1,
+  "read1": 1,
+  "read2": 0,
+  "out1": 2,
+  "out2": 3,
+  "stepfree1": 1,
+  "stepfree2": 1,
+  "model1": 1,
+  "model2": 1,
+  "rev1": 23,
+  "rev2": 23,
+  "return_step": 53,
+  "complement": 1,
+  "payloads": [
+   1,
+   0
+  ]
+ }
+]

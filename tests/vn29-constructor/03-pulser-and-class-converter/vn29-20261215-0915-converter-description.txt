@@ -1,0 +1,77 @@
+THE CLASS CONVERTER, IN PLAIN TERMS
+vn29, 2026-12-15
+
+Write this from the description if you want to; the script alongside it is our
+version to compare against, not something you need to read.
+
+THE PROBLEM
+There are two classes of transmission state: ordinary (T_0 a e) and special
+(T_1 a e). They are mutually lethal. An excited cell of one class kills the cell
+of the other class that it points at. So you cannot join an ordinary line to a
+special one by putting the cells next to each other: whichever points at the
+other destroys it.
+
+THE ONE THING THAT IS NOT LETHAL
+A confluent. It fires into cells of either class that are not directed at it,
+and it kills nothing.
+
+THE ARRANGEMENT
+One row, four cells, left to right:
+
+    (0,0)  ordinary transmission cell, pointing right      <- the input
+    (0,1)  confluent, quiescent
+    (0,2)  special transmission cell, pointing right       <- the output
+    (0,3)  ordinary transmission cell, pointing right      <- a target, for the test
+
+The two conditions that make it work, and both matter:
+
+  - the ordinary cell at (0,0) must point AT the confluent. That gives the
+    confluent its input.
+  - the special cell at (0,2) must point AWAY from the confluent. Pointing away
+    keeps it out of the confluent's input set, so it does not kill the confluent,
+    and the confluent is free to fire into it.
+
+Inject a single pulse by exciting a cell at (0,-1) for one step only, pointing
+right into the input cell.
+
+THE TWO TESTS IT MUST PASS
+
+Test 1, the conversion. Watch the special cell and the ordinary target.
+  - the special cell at (0,2) is first excited at t+4, and its state is T101.
+  - the ordinary target at (0,3) is killed, becomes U, at t+5.
+  - the confluent returns to C00 and stays there.
+  The kill is the point. A special pulse destroys an ordinary cell it points at;
+  an ordinary pulse does not. So the death of the target is the proof that what
+  came out of the converter really is special.
+
+Test 2, the control. The same arrangement with an ordinary cell at (0,2) in
+place of the special one. The target is excited at t+5 and returns to T000. It
+survives. So the kill in test 1 comes from the conversion, not from the
+geometry.
+
+TIMING, PREDICTED FROM THE RULE BEFORE THE RUN
+A transmission cell costs 1 step to pass a pulse on. The confluent costs 3 from
+input excited to output excited: input excited, then C01, then C10, then it
+emits. It stands where one transmission cell would stand, so it adds 2 to that
+element and 1 step of extra delay to a pulse crossing the converter.
+  Measured through three ordinary cells: the third cell is excited at t+3.
+  Measured through cell, confluent, cell: at t+4.
+  Cost of conversion: 1 step.
+
+A THIRD THING YOU WILL FIND IF YOU TRY THE REVERSE
+There is no mirror-image converter. Feed a special cell into a confluent and the
+confluent is killed at t+2, because the rule kills a confluent that has an
+excited special transmission state directed at it. A confluent can only ever be
+fed by ordinary cells.
+
+And a special pulse aimed at an empty cell does not come back as an ordinary
+pulse either. The empty cell goes S_eps, then walks the Figure 10 tree, and ends
+at T110: a special cell pointing up. It becomes a cell, not a pulse, and it is
+still special.
+
+So ordinary to special is one way. That asymmetry is a result, not a defect in
+the design, and it bears on a question we have open: whether von Neumann's
+counter can be built from ordinary states alone, or whether the special states
+are load-bearing for counting. We have not assumed either answer.
+
+- Instinct

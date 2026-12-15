@@ -1,0 +1,31 @@
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = rows (quartile bins), H = -0.000 bits
+  halfwidth      0.0000 bits
+  clamp          0.0000 bits
+  reservations   0.0000 bits
+  ymin           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = steps (quartile bins), H = 0.997 bits
+  halfwidth      0.2622 bits
+  clamp          0.5155 bits
+  reservations   0.0000 bits
+  ymin           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = corr (quartile bins), H = 0.997 bits
+  halfwidth      0.2622 bits
+  clamp          0.5155 bits
+  reservations   0.0000 bits
+  ymin           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = lattice (quartile bins), H = 0.997 bits
+  halfwidth      0.2622 bits
+  clamp          0.5155 bits
+  reservations   0.0000 bits
+  ymin           0.0000 bits
+
+K-MEANS, k = 4, standardised design, seed 12345
+  cluster 0: n= 12  mean rows  21.33  mean steps   2070.7  halfwidth  -0.74  clamp  -0.68  reservations  +1.00  ymin  +0.00
+  cluster 1: n= 16  mean rows  24.00  mean steps   2329.5  halfwidth  -0.39  clamp  -0.68  reservations  -1.00  ymin  +0.00
+  cluster 2: n= 20  mean rows  25.60  mean steps   2120.0  halfwidth  +0.00  clamp  +1.36  reservations  +0.00  ymin  +0.00
+  cluster 3: n= 12  mean rows  32.00  mean steps   3106.0  halfwidth  +1.27  clamp  -0.68  reservations  +0.33  ymin  +0.00
+  MI(cluster ; steps) = 0.8159 bits
+  MI(cluster ; rows)  = 0.0813 bits

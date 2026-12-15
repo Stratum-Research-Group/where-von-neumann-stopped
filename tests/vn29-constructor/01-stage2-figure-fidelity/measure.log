@@ -1,0 +1,25 @@
+figure 12 channel, growing
+copies   steps    engine          sec       live   cell-steps/s
+1        500      dense          0.12         89      3.843e+05
+1        500      block          0.08         89      5.739e+05
+1        2000     dense          1.67        339      4.060e+05
+1        2000     block          0.22        339      3.129e+06
+10       500      dense          1.37        436      1.586e+05
+10       500      block          0.29        436      7.393e+05
+10       2000     dense          7.94        436      1.098e+05
+10       2000     block          0.65        436      1.333e+06
+50       500      dense          7.07       2116      1.497e+05
+50       500      block          0.68       2116      1.545e+06
+50       2000     dense         39.85       2116      1.062e+05
+50       2000     block          2.35       2116      1.801e+06
+
+best measured cell-steps/s: 3.129e+06
+a 6329-cell machine for 6.34e+10 steps is 4.013e+14 cell-steps
+at the best measured rate that is 1.282e+08 seconds = 4.1 years
+
+Read that figure as an upper bound on what THIS implementation needs, not
+as a proof that the run is out of reach. A hashlife-family algorithm with
+time doubling collapses the empty regions the offspring grows into, and
+that is where most of the work above goes. No correct time-doubling
+implementation was finished here, so the figure stands as measured and
+the gain from time doubling is unquantified.

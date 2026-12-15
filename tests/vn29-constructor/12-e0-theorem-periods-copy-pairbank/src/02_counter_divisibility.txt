@@ -1,0 +1,36 @@
+02  Chapter 23, the counter's divisibility: the counter does not need it
+
+1. What this item is.
+   The counter's clock period at the size built is 151, and the pulser rectangle of Fig. 15-16
+   has period 35 = 7 x 5. The question: does the counter depend on its period being a multiple
+   of five? If it does, a design choice the book never states is doing the work; if it does not,
+   the divisibility is a coincidence the counter never needed.
+
+2. What is already established.
+   2.1 The counter reads 0,1,2,3,0,1,2,3,0 at the clock pulse boundary at 73x4, P=151, with all
+       three G3 cells at C00 at both zero boundaries (package of 15 December 15:00).
+   2.2 The governing condition measured there is P - L_ret >= 74, with L_ret the clear-bus return,
+       67 at three stages. The second threshold, all blocks back at C00 by the zero, is P - L_ret
+       >= 78.
+
+3. What was run here, and the result.
+   3.1 counter_periods.py, results/item2_counter_periods.txt: the counter's own harness, unmodified,
+       at nine widths, P = 141, 143, 145, 147, 149, 151, 153, 155, 157. P = 2(w+h) - 3 is always
+       odd, so the multiples of five in range are 145 and 155 and the other seven are not.
+   3.2 Every one of the nine reads 0,1,2,3,0,1. The readout does not depend on the period mod 5.
+   3.3 What does change with the period is the settling: at P - L_ret = 74 the first block's G3 is
+       S_eps, at 76 it is S_11, and from 78 up all three are C00. That is the 78 threshold, not a
+       divisibility effect.
+   3.4 So the divisibility is not needed. The counter works at periods that are not multiples of
+       five, and the only condition that bites is P - L_ret.
+
+4. The command.
+     python3 counter_periods.py --pkg DIR   (DIR holds chain4_measure.py, chain3.py, pp1.py,
+                                             vn29.py from the 15:00 counter package; about 30 s)
+
+5. What a pass looks like.
+   Nine rows, every one reading 0,1,2,3,0,1, and the two summary lines "reads 0,1,2,3,0 at every
+   multiple of five: True" and "at every period that is not a multiple of five: True".
+
+6. What to send back.
+   Nothing. This one is closed here; the script reproduces the table.

@@ -1,0 +1,181 @@
+# Fig. 46, vertical advance: three findings, and it is a reconstruction
+
+The prose was read before the figure, as instructed. There is **no printed sequence for the
+vertical advance anywhere in Part II**. The only printed sequences are:
+
+- p.274, the worked example for the horizontal advance: 1110, 1101, 1, 10000, each named
+  against the cell it changes (C1, C2, B2, B2). This is why the horizontal advance could be
+  reproduced.
+- p.275, the nine single-state sequences U -> each quiescent state, and the one gamma = C
+  example 1101111111.
+- pp.283-285, the algorithm, which names operations but not their sequences.
+
+So the vertical advance is a **reconstruction**, not a transcription. What follows is what
+the printed data forces, and what it leaves open.
+
+## Finding 1: the two strings in Fig. 46 are two stages of one operation, not alternatives
+
+This is forced before any run. Frame (c) shows A2, B2 and B3 as ordinary-up. String (c) is
+"U, special-right, U, special-right", which is 1 1011 1 1011, and it can produce only U and
+special-right cells. It cannot produce an ordinary-up cell at all. So frame (c) cannot be the
+result of driving string (c) from frame (a): it must be the result of string (b) first, which
+produces the ordinary-up cells, and then string (c), which converts A1 and B1 from U into
+special-right.
+
+arm4.py drove each string from frame (a) independently. That is why each scored 2 of 5: each
+drive was missing the other half of the operation.
+
+Tested both orders (arm8.py). Staged (b) then (c): frame (b) 2 of 5, frame (c) 1 of 5.
+Reversed (c) then (b): frame (c) 2 of 5. So the staging is necessary but not sufficient.
+
+## Finding 2: string (b) and frame (b) disagree by exactly one symbol, and the pair is named
+
+Multisets:
+
+- string (b), U, up, left, down, up: U x1, up x2, left x1, down x1
+- frame (b), down, left, up, up, up: down x1, left x1, up x3
+- difference: the string has one U where the frame needs one up
+
+So either the string or the frame is misprinted in exactly one symbol, and the symbol to
+reconcile is that U against that up. This is a narrower and more useful statement than "the
+frames do not reproduce": the two disagree in one place, and the place is identified.
+
+## Finding 3: the drive is one cell ahead of the frame, and the cause is named
+
+Driving string (b) into o from below A2 gives:
+
+    A1 ordinary-left, B1 U, A2 ordinary-up, B2 special-right (unchanged), B3 ordinary-up
+
+against frame (b):
+
+    A1 ordinary-down, B1 ordinary-left, A2 ordinary-up, B2 ordinary-up, B3 ordinary-up
+
+A2 and B3 match. The two mismatches are not random: the drive puts **ordinary-left in A1**
+where the frame puts **ordinary-left in B1**, and the frame's A1 is **ordinary-down**. So the
+"left" pulse has landed one cell short of where the frame puts it, and the "down" pulse has
+been lost rather than delivered. That is a placement fault, not a wrong sequence: the right
+symbols are being delivered to the wrong cells.
+
+Two candidate causes, both testable, neither settled:
+
+1. The port is one cell too far from the head. The o port was driven at (2,0), directly below
+   A2. If the train enters one cell further along, "left" lands on B1 and "down" on A1, which
+   is exactly frame (b).
+2. The leading U pulse is consumed by the port cell itself rather than reaching the head, so
+   the whole train is delivered one pulse early, which has the same effect.
+
+The two are distinguishable: cause 2 predicts that adding one leading pulse fixes it without
+moving the port; cause 1 predicts that moving the port fixes it and adding a pulse does not.
+
+## What this is, in the ledger's terms
+
+The vertical advance is a **reconstruction**: the sequence is determined by p.275's table and
+the requirement that the operation work, not by a drawing that executes. Two of its five
+cells are reproduced; three are not; the disagreement is one symbol wide and the placement
+fault is localised to one cell. Nothing here is claimed as reproduced.
+
+## Finding 4, and it is the big one: the port placement was the fault
+
+The two candidate causes were tested against each other (arm9.py, arm10.py, arm11.py).
+
+Cause 2 (the leading pulse eaten by the port cell) is dead: prepending 1, 11, or 10001 all
+made the score worse, 1 of 5 instead of 2 of 5.
+
+Cause 1 (the port is one cell too far from the head) is right, and it is a specific cell:
+the o port belongs **below B2 at (2,1)**, not below A2 at (2,0).
+
+| drive | vs frame (b) |
+|---|---|
+| as printed, port (2,0) below A2 | 2 of 5, missed A1, B1, B2 |
+| port (2,1), below B2 | **4 of 5**, missed A2 |
+| port (3,0) | 1 of 5 |
+| port (1,0) | 2 of 5 |
+| port (2,-1) | 1 of 5 |
+
+and the same correction applies to stage (c): its s port belongs **left of A1 at (0,-1)**,
+not left of A2 at (1,-1).
+
+| stage (c) port | vs frame (c) |
+|---|---|
+| (1,-1), left of A2, as arm4.py drove it | 1 of 5 |
+| **(0,-1), left of A1** | **4 of 5**, missed A2 |
+| (1,0) | 1 of 5 |
+| (2,0) | 1 of 5 |
+
+So the vertical advance is now 4 of 5 on both stages, from 2 of 5, and the two ports were
+both off by one cell in the same direction: the drive was entering the arm one cell nearer
+the head than the figure puts the input. arm4.py had read the ports off the labels in frame
+(a), which sit on the cell row below the head rather than on the cell the figure actually
+feeds.
+
+## The residual, named: A2 in both stages
+
+A2 lands in ordinary-right (T000) where frame (b) and frame (c) both want ordinary-up
+(T010). It is the same cell, the same wrong state, in both stages, and no single-symbol
+substitution in the string fixes it: all ten substitutions at each of the five positions were
+tried and none moves A2.
+
+That is not a symbol error, it is a delivery error at one cell, and it is the next thing to
+work out. A2 sits between A1 above and B2 to its right, and in the final state both are
+live: A1 is ordinary-down, pointing straight at A2. Frame (b) draws exactly that, and draws
+A2 as ordinary-up, which is stable under the rule because an ordinary stimulus cannot kill an
+ordinary cell. So the figure's final state is a resting state, and the drive is failing to
+reach it, which points at the timing of the last pulse rather than at the sequence.
+
+## Where this leaves the vertical advance
+
+- No printed sequence exists; this is a reconstruction, and the file says so.
+- The staging is forced and now implemented: (b) then (c).
+- Both ports corrected by one cell, which is a finding about how the figure labels its inputs.
+- 4 of 5 cells reproduced on both stages, one residual cell, mechanism localised to A2's
+  last-pulse timing.
+- Nothing claimed as reproduced. The row in the ledger reads: reconstructed, 4 of 5, residual
+  named.
+
+## Finding 5: the residual is not a drive fault, the frame is a crop
+
+arm12.py closed the two remaining mechanisms off:
+
+- **Inter-symbol gaps do not matter.** Gaps of 0, 1, 2, 3, 4, 5 and 6 zeros between the five
+  symbols all give 4 of 5, always missing A2. So it is not phasing.
+- **No trailing pulse helps.** Every tail tried (1, 10001, 1001, 1010, 11, 101010) drops the
+  score to 3 of 5 or worse. So the sequence is not short.
+
+What A2 needs, measured directly. Driving A2 from below, at (2,0), from its frame (a) state
+T100:
+
+| drive into (2,0) | A2 ends as |
+|---|---|
+| 1 | U |
+| 10001 | T000 ordinary-right |
+| 1001 | T000 |
+| 1010 | T000 |
+| 10000 | U |
+| **1100011001** | **T010 ordinary-up**, which is what frame (b) wants |
+
+So A2 is reachable and the train that sets it correctly exists: it needs to be killed first
+and then given an up pulse, which is the shape the horizontal advance uses for B2 on p.274
+(kill, then reconstruct).
+
+The problem is who delivers it. In frame (a) the cells that can point at A2 are A1 (above)
+and B2 (to its right). Both are U in frame (a), and B2 ends up pointing up, away from A2. So
+**no cell drawn in the frame can kill A2**, and only a special can kill a special.
+
+Therefore A2 is fed from outside the printed frame: the constructing arm continues below row
+3 in column A, and the frame is a crop of it. That is why no port placement, no gap and no
+symbol substitution fixes A2 - the feed is not in the picture.
+
+This is the third figure with the same defect, and the worst kind of it: not a wrong cell and
+not a mid-operation start, but **a crop that omits the part of the machine which feeds the
+one cell that will not reproduce**. The ledger's obstacle class for it is "figure incomplete
+for its own test".
+
+## The vertical advance, final state
+
+- Reconstructed, not transcribed. No printed sequence exists anywhere in Part II.
+- Staging forced and implemented: (b) then (c).
+- Ports corrected by one cell each: o below B2 at (2,1), s left of A1 at (0,-1).
+- **4 of 5 cells reproduced on both stages**, from 2 of 5.
+- The fifth cell, A2, is not reachable from any cell the frame draws; the frame is a crop.
+  The correct train for A2 is known (1100011001 into its lower neighbour gives exactly the
+  wanted T010), so the reconstruction is complete apart from a feed the book does not draw.

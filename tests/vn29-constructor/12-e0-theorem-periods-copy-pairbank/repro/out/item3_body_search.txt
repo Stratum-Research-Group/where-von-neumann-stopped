@@ -1,0 +1,5 @@
+box: 24 x 48, entry: (0,5) E, input pair: [(8,0),(9,0)], maxlen: 60, budget: 5000000
+walks_enumerated: 5000000
+walks_visited_input_pair: 4999976
+wrote_two_pairs_sep22_v01: 8050
+wrote_two_pairs_sep22_all4: 0

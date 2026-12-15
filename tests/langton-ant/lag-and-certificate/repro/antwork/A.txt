@@ -1,0 +1,61 @@
+==============================================================================
+STUDY A: the lag, onset minus first exit
+==============================================================================
+k=128    file=V2S_k128.jsonl               n=100 cens=0 oob=0  median onset=       63284  median fe=       12035  median lag=    53412 [    36807,    74918]  diffmed=     51249
+k=256    file=V2S_k256.jsonl               n=100 cens=0 oob=0  median onset=      179036  median fe=       50246  median lag=   106690 [    84598,   132114]  diffmed=    128790
+k=384    file=V2S_k384.jsonl               n=100 cens=0 oob=0  median onset=      274300  median fe=      100422  median lag=   140769 [   101427,   168387]  diffmed=    173878
+k=512    file=V2S_k512.jsonl               n=100 cens=0 oob=0  median onset=      422396  median fe=      197170  median lag=   189472 [   145642,   292950]  diffmed=    225226
+k=768    file=V2S_k768.jsonl               n=100 cens=0 oob=0  median onset=      708968  median fe=      394274  median lag=   174028 [    98111,   305970]  diffmed=    314694
+k=1024   file=V2S_k1024.jsonl              n=100 cens=0 oob=0  median onset=     1227304  median fe=      679974  median lag=   255615 [   210122,   496132]  diffmed=    547330
+k=2048   file=V2S_k2048.jsonl              n=100 cens=0 oob=0  median onset=     4092764  median fe=     2814531  median lag=   259504 [   187747,   957075]  diffmed=   1278233
+k=4096   file=V2S_k4096.jsonl              n=120 cens=0 oob=0  median onset=    12121512  median fe=     9349874  median lag=   323570 [   133071,   590110]  diffmed=   2771638
+k=4096   file=L4096.jsonl                  n=120 cens=0 oob=0  median onset=    13182104  median fe=    11251826  median lag=   233858 [   109831,   445749]  diffmed=   1930278
+k=8192   file=L8192.jsonl                  n=160 cens=0 oob=0  median onset=    48005984  median fe=    44349205  median lag=   352497 [   236186,   573130]  diffmed=   3656779
+k=16384  file=L16384.jsonl                 n= 50 cens=0 oob=0  median onset=   165050600  median fe=   158833212  median lag=   339200 [   101730,   853438]  diffmed=   6217388
+
+lag deciles by k (pooled across files at the same k)
+     k        n       q10       q20       q30       q40       q50       q60       q80       q90
+   128      100      5198     12093     20935     36152     53412     75152    107084    162347
+   256      100     13834     28283     55186     84737    106690    134000    242955    358440
+   384      100      5797     20124     68960    100379    140769    168507    327123    494636
+   512      100     10191     33160     77297    145635    189472    291364    637667   1044104
+   768      100     13421     22248     45973     97317    174028    307970    664868   1000241
+  1024      100     22121     42062     92035    208412    255615    491742   1299654   1724021
+  2048      100     15578     31444     71411    190338    259504   1026998   2524405   4130891
+  4096      240      5211     26900     55435    118734    244788    600973   3064431   6739856
+  8192      160     10411     34600     59859    214178    352497    756672   3845214  19573994
+ 16384       50      6407     32031     57349    139431    339200    599215   1975800   3713426
+
+fraction of runs whose lag is under a fixed threshold (better determined than the median)
+     k      n P(lag<=10k)             95% CI P(lag<=50k)             95% CI P(lag<=100k)             95% CI
+   128    100      0.200        0.133-0.289      0.490        0.394-0.587      0.780        0.689-0.850
+   256    100      0.080        0.041-0.150      0.270        0.193-0.364      0.480        0.385-0.577
+   384    100      0.150        0.093-0.233      0.260        0.184-0.354      0.400        0.309-0.498
+   512    100      0.100        0.055-0.174      0.260        0.184-0.354      0.340        0.255-0.437
+   768    100      0.060        0.028-0.125      0.310        0.228-0.406      0.410        0.319-0.508
+  1024    100      0.050        0.022-0.112      0.220        0.150-0.311      0.310        0.228-0.406
+  2048    100      0.100        0.055-0.174      0.250        0.175-0.343      0.330        0.246-0.427
+  4096    240      0.142        0.103-0.191      0.275        0.222-0.335      0.388        0.328-0.450
+  8192    160      0.100        0.062-0.156      0.269        0.206-0.342      0.331        0.263-0.407
+ 16384     50      0.140        0.070-0.262      0.280        0.175-0.417      0.360        0.241-0.499
+
+growth test: ratio of median lag, independent bootstrap
+  median lag k=8192 / k=4096 = 1.44  [0.72, 2.50]
+  median lag k=16384 / k=8192 = 0.96  [0.26, 2.45]
+  median lag k=16384 / k=2048 = 1.31  [0.24, 3.07]
+
+distribution shift test (two sample KS)
+  KS k=4096 vs k=8192: D=0.0979  critical(5%)=0.1388  not distinguishable
+  KS k=8192 vs k=16384: D=0.1238  critical(5%)=0.2203  not distinguishable
+
+onset medians and the additive form
+  k=128    n=100  median lag=53412      mean lag=69685       
+  k=256    n=100  median lag=106690     mean lag=153005      
+  k=384    n=100  median lag=140769     mean lag=201261      
+  k=512    n=100  median lag=189472     mean lag=382106      
+  k=768    n=100  median lag=174028     mean lag=390668      
+  k=1024   n=100  median lag=255615     mean lag=687630      
+  k=2048   n=100  median lag=259504     mean lag=1547144     
+  k=4096   n=240  median lag=244788     mean lag=2051027     
+  k=8192   n=160  median lag=352497     mean lag=6189372     
+  k=16384  n=50   median lag=339200     mean lag=4909649     

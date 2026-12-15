@@ -1,0 +1,80 @@
+SOBOL, EXACT FROM THE FULL FACTORIAL
+------------------------------------------------------------------------------
+  outcome     factor   S1       ST
+  esc1        N        0.2500   0.2500
+  esc1        S        0.2500   0.2500
+  esc1        E        0.2500   0.2500
+  esc1        W        0.2500   0.2500
+
+  esc2        N        0.2500   0.2500
+  esc2        S        0.2500   0.2500
+  esc2        E        0.2500   0.2500
+  esc2        W        0.2500   0.2500
+
+  n_escape    N        0.2500   0.2500
+  n_escape    S        0.2500   0.2500
+  n_escape    E        0.2500   0.2500
+  n_escape    W        0.2500   0.2500
+
+  identify    N        0.0000   0.0000
+  identify    S        0.0000   0.0000
+  identify    E        0.0000   0.0000
+  identify    W        0.0000   0.0000
+
+  clean       N        0.0000   0.0000
+  clean       S        0.0000   0.0000
+  clean       E        0.0000   0.0000
+  clean       W        0.0000   0.0000
+
+  usable      N        0.2143   0.2143
+  usable      S        0.2143   0.2143
+  usable      E        0.2143   0.2143
+  usable      W        0.2143   0.2143
+
+  On a balanced full factorial the four cells are orthogonal by construction, so
+  each single-factor share is the same number and the interesting part is what is
+  left for the interactions. Share of the variance held by each PAIR of cells:
+
+  outcome     N,S     N,E     N,W     S,E     S,W     E,W
+  esc1        0.500   0.500   0.500   0.500   0.500   0.500
+  esc2        0.500   0.500   0.500   0.500   0.500   0.500
+  n_escape    0.500   0.500   0.500   0.500   0.500   0.500
+  identify    0.444   0.000   0.000   0.000   0.000   0.444
+  clean       0.444   0.000   0.000   0.000   0.000   0.444
+  usable      0.452   0.452   0.452   0.452   0.452   0.452
+
+------------------------------------------------------------------------------
+MORRIS, ELEMENTARY EFFECTS, r = 10, seed 12345
+------------------------------------------------------------------------------
+  outcome     factor   mu        mu*       sigma
+  esc1        N        +0.2500    0.2500    0.0000
+  esc1        S        +0.2500    0.2500    0.0000
+  esc1        E        +0.2500    0.2500    0.0000
+  esc1        W        +0.2500    0.2500    0.0000
+
+  esc2        N        +0.2500    0.2500    0.0000
+  esc2        S        +0.2500    0.2500    0.0000
+  esc2        E        +0.2500    0.2500    0.0000
+  esc2        W        +0.2500    0.2500    0.0000
+
+  n_escape    N        +0.5000    0.5000    0.0000
+  n_escape    S        +0.5000    0.5000    0.0000
+  n_escape    E        +0.5000    0.5000    0.0000
+  n_escape    W        +0.5000    0.5000    0.0000
+
+  identify    N        +0.0000    0.5500    0.6021
+  identify    S        -0.0500    0.5000    0.5568
+  identify    E        +0.0500    0.5000    0.5568
+  identify    W        +0.0000    0.5500    0.6021
+
+  clean       N        +0.0000    0.2250    0.2562
+  clean       S        +0.0250    0.2500    0.2784
+  clean       E        -0.0250    0.2500    0.2784
+  clean       W        +0.0000    0.2250    0.2562
+
+  usable      N        +0.1875    0.1875    0.1505
+  usable      S        +0.2250    0.2250    0.1225
+  usable      E        +0.1500    0.1500    0.1225
+  usable      W        +0.1875    0.1875    0.1505
+
+------------------------------------------------------------------------------

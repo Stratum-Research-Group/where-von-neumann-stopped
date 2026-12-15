@@ -1,0 +1,49 @@
+==============================================================================
+THE ANALYTIC TOOLKIT OVER THE PAIR-READ DESIGN SPACE
+==============================================================================
+  design: 2^4 = 16 register neighbourhoods x 16 ordered heading pairs x 2 values
+          = 512 configurations, balanced in the four cells
+  factors: N, S, E, W (each free or blocked)
+  outcomes: esc1, esc2, n_escape, identify, clean, usable
+  seed 12345; numpy 2.2.6
+
+  counts over the design space:
+    identify   true in  320 of 512
+    clean      true in   96 of 512
+    clean_pair true in    0 of 512
+    usable     true in   96 of 512
+
+  clean is the static map's exactly-one form over every heading pair; clean_pair
+  is the same over the pairs two ants can actually use, which needs two different
+  approach cells. The gap between them is the whole result: the form exists in the
+  geometry and is unreachable with two ants.
+    n_escape mean 1.000
+
+------------------------------------------------------------------------------
+PCA
+------------------------------------------------------------------------------
+  eigenvalues of the correlation matrix and the share of variance:
+    PC1  eigenvalue   2.3266   38.70 per cent
+    PC2  eigenvalue   1.4128   23.50 per cent
+    PC3  eigenvalue   0.9865   16.41 per cent
+    PC4  eigenvalue   0.7515   12.50 per cent
+    PC5  eigenvalue   0.5344    8.89 per cent
+    PC6  eigenvalue   0.0000    0.00 per cent
+
+  loadings on the leading component:
+    n_escape    +0.6481
+    esc2        +0.5124
+    esc1        +0.5124
+    usable      +0.2305
+    clean       -0.0415
+    identify    -0.0045
+
+  loadings on the second component:
+    clean       +0.7226
+    identify    +0.6284
+    usable      -0.2707
+    n_escape    +0.0653
+    esc1        +0.0516
+    esc2        +0.0516
+
+------------------------------------------------------------------------------

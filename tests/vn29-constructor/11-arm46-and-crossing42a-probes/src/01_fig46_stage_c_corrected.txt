@@ -1,0 +1,70 @@
+01  Figure 46, stage (c): reachable, with the feed corrected
+
+1. What this item is.
+   Frame (c) of Figure 46, five cells A1 B1 A2 B2 B3, from frame (b). Frame (b) is closed:
+   5 of 5, reached by the printed string into s'/o with one pulse into s. Frame (c) is the
+   half that was open.
+
+2. What was wrong, and it was ours.
+   2.1 Every cell of frame (b) is ordinary, and under vn29 an ordinary pulse never kills an
+       ordinary cell. A feed that stays in the ordinary class through s, s'/o or o' therefore
+       cannot change A1 to B3 at all, and a sweep of that shape scores 3 of 5 for a reason
+       fixed before the first run. The earlier tier 3 was such a sweep: ordinary class only,
+       and it did not include o'.
+   2.2 The same tier 3 also started its drive from a grid that still held the quiescent port
+       cells drive2 had set at (1,-1) and (2,0), instead of the five frame (b) cells.
+   2.3 Both are fixed in the script that ships here. Tier 3 now sweeps both classes at all
+       three ports, and starts from the five frame (b) cells.
+
+3. The corrected feed, and what it measures.
+   3.1 Feed: 1101111011, that is U, sright, U, sright, driven as a special pulse.
+   3.2 Entry: (-1,0) pointing down, into A1, or (0,-1) pointing right, into A1. Both are
+       outside the cropped three-port model, which is why the three printed ports cannot
+       reach frame (c).
+   3.3 Result, run here: 5 of 5 on frame (c), from both entry cells, with the same end state:
+       A1 T100, B1 T100, A2 T010, B2 T010, B3 T010. Driven as ordinary the same string gives
+       3 of 5, A1 and B1 unchanged, so the class is load-bearing.
+   3.4 The string is ten bits. 1 1011 1 1011 is 1101111011: ten bits, with four adjacent
+       ones at the middle boundary. A nine-bit form, 110111011, drops one of those four and
+       gives 4 of 5: B1 ends T110, quiescent special-up, where the frame draws the quiescent
+       special-right T100. T101 would be the excited special-right; T110 is not. So the tenth
+       bit is what lets B1's construction complete and settle.
+   3.5 Trace, cell by cell, from frame (b), feed into (-1,0) as special. Row n is the grid
+       state after bit n+1 has been driven and one step taken, so row 0 is after bit 1 and
+       row 9 is after bit 10. The last row is the settle: sixteen further steps with the port
+       held quiescent.
+
+         after bit    A1      B1      A2     B2     B3
+         1  (row 0)   U       T020    T010   T010   T010
+         2  (row 1)   S_eps   T020    T010   T010   T010
+         3  (row 2)   S_0     T020    T010   T010   T010
+         4  (row 3)   S_01    T020    T010   T010   T010
+         5  (row 4)   T100    T020    T010   T010   T010
+         6  (row 5)   T101    T020    T010   T010   T010
+         7  (row 6)   T101    U       T010   T010   T010
+         8  (row 7)   T100    S_eps   T010   T010   T010
+         9  (row 8)   T101    S_0     T010   T010   T010
+         10 (row 9)   T101    S_01    T010   T010   T010
+         settle       T100    T100    T010   T010   T010
+
+       A1 is killed to U by bit 1 and rebuilt to T100 by bit 5. B1 is killed to U by bit 7
+       and rebuilt, reaching T100 after the settle.
+
+4. The command.
+     python3 probe01_arm46_schedule.py --pkg DIR --tier 1     about a second
+     python3 probe01_arm46_schedule.py --pkg DIR --tier 3     about 90 seconds
+   Tier 1 prints the corrected feed block on its own; tier 3 prints the full two-class sweep
+   at all three ports, which is the negative that shows the printed ports cannot do it.
+
+5. What a pass looks like.
+   "(c) feed 1101111011 into (-1, 0) as spc    5 of 5   all five match" and the same for
+   (0,-1); and, in tier 3, every port and class row reporting 3 of 5 with A1 and B1 named as
+   the cells that do not move.
+
+6. What to send back.
+   Nothing on this item. It is closed here; the script and results/ reproduce it.
+
+7. What the paper should say.
+   Frame (c) is reachable. The feed is a special pulse entering at row 0 or column 0, outside
+   the cropped three-port model, and it is ten bits rather than nine. The three printed ports
+   cannot reach it, and the fixed-class sweep that said so was a no-op by construction.

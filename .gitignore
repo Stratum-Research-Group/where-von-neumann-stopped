@@ -1,0 +1,22 @@
+# Bytecode & editor caches
+__pycache__/
+*.py[cod]
+.DS_Store
+
+# Raw unpacked 5.45 GB k=6 chunk text files (remained on disk locally;
+# tracked in Git as 10 byte-exact lossless .k6pack.xz archives in data/k6_100M_compressed/
+# and restored byte-for-byte via `python3 scripts/k6_archive.py unpack`)
+tests/langton-ant/k6-100m-sampler/repro/chunks/c*_onsets.txt
+tests/langton-ant/k6-100m-sampler/repro/py_chunk0/c*_onsets.txt
+
+# Transient matplotlib cache during k=6 figure rendering
+.k6_cache.npz
+
+# Compiled campaign binaries (built with gcc; see tests/README.md)
+/tests/langton-ant/lag-and-certificate/repro/antwork/antx
+/tests/langton-ant/extra-battery-and-cloud/repro/antbattery/src/ant
+/tests/langton-ant/extra-battery-and-cloud/repro/antbattery/src/antwave
+/tests/langton-ant/k6-100m-sampler/c-fast-path/onset_s
+/tests/langton-ant/clearance-campaign/repro/clearance/src/antsim
+/tests/vn29-constructor/12-e0-theorem-periods-copy-pairbank/repro/print_first_hit
+/tests/vn29-constructor/12-e0-theorem-periods-copy-pairbank/repro/search_two_write_copy

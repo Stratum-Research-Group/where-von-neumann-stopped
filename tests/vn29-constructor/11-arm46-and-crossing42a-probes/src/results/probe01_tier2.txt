@@ -1,0 +1,9 @@
+probe 01, Figure 46 vertical advance, tier 2
+package: /downloads/pkg
+
+frame (a), 60 steps, no stimulus                         5 of 5   all five match
+port s'/o held quiescent for 19 steps                    5 of 5   all five match
+best over 7770 runs (13 s)                               5 of 5   all five match
+5 of 5 variants: 1142 of 7770
+shortest second feed that reaches 5 of 5: 1 at phase 0
+phases that reach 5 of 5: [0, 1, 2, 3, 4, 5, 6]

@@ -1,0 +1,54 @@
+Copy body: 22 by 22 cells
+first Copy: in1 [(8, 0), (9, 0)], out [(9, 21), (10, 21)], entry (0, 5), exit (21, 5)
+
+input plus (1,42)
+  second Copy: in1 [(9, 42), (10, 42)], out [(10, 63), (11, 63)], entry (1, 47), exit (22, 47)
+  closest distance between the two output pairs: 42
+  (a) ant path, first exit to second entry: 42 cells
+  (b) value path, first output pair to second input pair: [((10, 21), (9, 42), 21)]
+
+input plus (23,21)
+  second Copy: in1 [(31, 21), (32, 21)], out [(32, 42), (33, 42)], entry (23, 26), exit (44, 26)
+  closest distance between the two output pairs: 22
+  (a) ant path, first exit to second entry: none
+  (b) value path, first output pair to second input pair: [((9, 21), (31, 21), 22)]
+
+placement sweep over a stated grid: copies at (dx,dy), dx -24..24 step 8, dy 24..56 step 8,
+  output pairs at least 22 apart. This bounds placements of two drawn Copy bodies;
+  it is not a search over new bodies.
+  (-24,24): ant path no, value path yes
+  (-24,32): ant path no, value path yes
+  (-24,40): ant path no, value path yes
+  (-24,48): ant path no, value path yes
+  (-24,56): ant path no, value path yes
+  (-16,24): ant path no, value path yes
+  (-16,32): ant path no, value path yes
+  (-16,40): ant path no, value path yes
+  (-16,48): ant path no, value path yes
+  (-16,56): ant path no, value path yes
+  (-8,24): ant path no, value path yes
+  (-8,32): ant path no, value path yes
+  (-8,40): ant path no, value path yes
+  (-8,48): ant path no, value path yes
+  (-8,56): ant path no, value path yes
+  (0,24): ant path no, value path yes
+  (0,32): ant path no, value path yes
+  (0,40): ant path no, value path yes
+  (0,48): ant path no, value path yes
+  (0,56): ant path no, value path yes
+  (8,24): ant path no, value path yes
+  (8,32): ant path no, value path yes
+  (8,40): ant path no, value path yes
+  (8,48): ant path no, value path yes
+  (8,56): ant path no, value path yes
+  (16,24): ant path no, value path yes
+  (16,32): ant path no, value path yes
+  (16,40): ant path no, value path yes
+  (16,48): ant path no, value path yes
+  (16,56): ant path no, value path yes
+  (24,24): ant path no, value path yes
+  (24,32): ant path no, value path yes
+  (24,40): ant path no, value path yes
+  (24,48): ant path no, value path yes
+  (24,56): ant path no, value path yes
+  placements tested: 35, admitting both paths: 0

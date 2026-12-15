@@ -1,0 +1,13 @@
+E0 = ['T001', 'T011', 'T021', 'T031', 'C01', 'C10', 'C11'] (7 states)
+E0-free states: 22 of 29
+pairs checked: 5153632 (self state and all four neighbours drawn from the 22 E0-free states)
+results in E0: 0
+10 s
+
+the other direction, ordinary to special, as the constructive witness:
+  t=0 [((0, 0), 'T001'), ((0, 1), 'C00'), ((0, 2), 'T100')]
+  t=1 [((0, 0), 'T000'), ((0, 1), 'C01'), ((0, 2), 'T100')]
+  t=2 [((0, 0), 'T000'), ((0, 1), 'C10'), ((0, 2), 'T100')]
+  t=3 [((0, 0), 'T000'), ((0, 1), 'C00'), ((0, 2), 'T101')]
+  t=4 [((0, 0), 'T000'), ((0, 1), 'C00'), ((0, 2), 'T100'), ((0, 3), 'S_eps')]
+  t=5 [((0, 0), 'T000'), ((0, 1), 'C00'), ((0, 2), 'T100'), ((0, 3), 'S_0')]

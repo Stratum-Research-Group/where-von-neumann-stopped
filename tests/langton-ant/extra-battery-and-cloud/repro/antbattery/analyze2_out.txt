@@ -1,0 +1,34 @@
+=== cage exponent against cloud half-width k (T6 runs, 60 per size)
+ k   runs  maxR  pooled_slope  se     r2
+  8    60    61         2.996  0.018  0.925
+ 16    60    75         2.940  0.020  0.891
+ 24    60    68         2.795  0.020  0.869
+ 32    60    79         2.758  0.018  0.864
+ 48    60    93         2.423  0.016  0.844
+ 64    60   112         2.309  0.013  0.848
+same, for the T2 runs: k=512 (30 runs), k=1024 (15 runs), radii to 1065 -> 1.965
+
+=== T6 held-out prediction, symmetric multiplicative error
+held-out n=120  spearman=0.204  median symmetric mult error=1.75  (baseline 1.85)
+  fraction of held-out runs predicted within a factor 2: 0.57
+  fraction of held-out runs predicted within a factor 3: 0.72
+
+=== T10 with the larger samples
+   k    n  cens   median_onset (95% CI)          median_first_exit  lag_med (95% CI)                onset/blackcells
+ 1024   15     0     1012544 [   836992,  1831856]        685162      192675 [    92186,  1146694]  0.482
+ 2048   60     0     4063280 [  3334760,  5677672]       2925822      197942 [    99095,   399610]  0.484
+ 4096   90     0    11686376 [ 10318568, 13980096]      11143998      415910 [   151898,   639012]  0.348
+ 8192   30     0    45048016 [ 35198228, 60378864]      43668103      325197 [    31697,  1188342]  0.336
+
+two-parameter fit onset = a*k^2 + L on k=1024,2048,4096:
+  a=0.6578  L=758940  r2=0.992
+   k= 1024  predicted      1448720  measured      1012544  ratio 1.431
+   k= 2048  predicted      3518060  measured      4063280  ratio 0.866
+   k= 4096  predicted     11795420  measured     11686376  ratio 1.009
+   k= 8192  predicted     44904860  measured     45048016  ratio 0.997
+
+lag medians across sizes, and the ratio of consecutive sizes:
+   k= 1024  lag_median     192675  ci [    92186,  1146694]
+   k= 2048  lag_median     197942  ci [    99095,   399610]  x1.03
+   k= 4096  lag_median     415910  ci [   151898,   639012]  x2.10
+   k= 8192  lag_median     325197  ci [    31697,  1188342]  x0.78

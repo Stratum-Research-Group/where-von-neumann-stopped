@@ -1,0 +1,308 @@
+==============================================================================
+TWO CARRY ANTS AT ONE REGISTER: THE PAIR READ
+==============================================================================
+  Machines: the k=2 and k=3 NAND-fold machines, routed as in the main package,
+  each run for one pass on the all-zero input row. The lattice the carriers work
+  on is the post-pass state, so the register values are the ones a pass leaves.
+    k=2: 4 gates, 1061 lattice cells, 322 body cells, 7 distinct register cells
+    k=3: 6 gates, 2051 lattice cells, 483 body cells, 10 distinct register cells
+
+------------------------------------------------------------------------------
+1. THE STATIC MAP: WHICH HEADINGS ARE ARRIVAL HEADINGS AT ALL
+------------------------------------------------------------------------------
+  N E S W = the four cells around the register; 1 means free of gate body and of
+  live registers. approach = the cell one step behind the arrival heading, which
+  the ant has to have come from. escape0 / escape1 = the cell the ant steps into
+  for each value, a dot when that cell is blocked.
+
+  k=2
+  register     N E S W   heading  approach  escape0  escape1
+  (8, 0)       1..1   N        body      W        .
+  (8, 0)       1..1   E        free      N        .
+  (8, 0)       1..1   S        free      .        W
+  (8, 0)       1..1   W        body      .        N
+  (16, 0)      1..1   N        body      W        .
+  (16, 0)      1..1   E        free      N        .
+  (16, 0)      1..1   S        free      .        W
+  (16, 0)      1..1   W        body      .        N
+  (9, 21)      ...1   N        body      W        .
+  (9, 21)      ...1   E        free      .        .
+  (9, 21)      ...1   S        body      .        W
+  (9, 21)      ...1   W        body      .        .
+  (9, 33)      ...1   N        body      W        .
+  (9, 33)      ...1   E        free      .        .
+  (9, 33)      ...1   S        body      .        W
+  (9, 33)      ...1   W        body      .        .
+  (17, 33)     1..1   N        body      W        .
+  (17, 33)     1..1   E        free      N        .
+  (17, 33)     1..1   S        free      .        W
+  (17, 33)     1..1   W        body      .        N
+  (10, 54)     ...1   N        body      W        .
+  (10, 54)     ...1   E        free      .        .
+  (10, 54)     ...1   S        body      .        W
+  (10, 54)     ...1   W        body      .        .
+  (10, 66)     ..11   N        free      W        .
+  (10, 66)     ..11   E        free      .        S
+  (10, 66)     ..11   S        body      .        W
+  (10, 66)     ..11   W        body      S        .
+
+  k=3
+  register     N E S W   heading  approach  escape0  escape1
+  (8, 0)       1..1   N        body      W        .
+  (8, 0)       1..1   E        free      N        .
+  (8, 0)       1..1   S        free      .        W
+  (8, 0)       1..1   W        body      .        N
+  (16, 0)      1..1   N        body      W        .
+  (16, 0)      1..1   E        free      N        .
+  (16, 0)      1..1   S        free      .        W
+  (16, 0)      1..1   W        body      .        N
+  (9, 21)      ...1   N        body      W        .
+  (9, 21)      ...1   E        free      .        .
+  (9, 21)      ...1   S        body      .        W
+  (9, 21)      ...1   W        body      .        .
+  (9, 33)      ...1   N        body      W        .
+  (9, 33)      ...1   E        free      .        .
+  (9, 33)      ...1   S        body      .        W
+  (9, 33)      ...1   W        body      .        .
+  (17, 33)     1..1   N        body      W        .
+  (17, 33)     1..1   E        free      N        .
+  (17, 33)     1..1   S        free      .        W
+  (17, 33)     1..1   W        body      .        N
+  (10, 54)     ...1   N        body      W        .
+  (10, 54)     ...1   E        free      .        .
+  (10, 54)     ...1   S        body      .        W
+  (10, 54)     ...1   W        body      .        .
+  (10, 66)     ...1   N        body      W        .
+  (10, 66)     ...1   E        free      .        .
+  (10, 66)     ...1   S        body      .        W
+  (10, 66)     ...1   W        body      .        .
+  (18, 66)     1..1   N        body      W        .
+  (18, 66)     1..1   E        free      N        .
+  (18, 66)     1..1   S        free      .        W
+  (18, 66)     1..1   W        body      .        N
+  (11, 87)     ...1   N        body      W        .
+  (11, 87)     ...1   E        free      .        .
+  (11, 87)     ...1   S        body      .        W
+  (11, 87)     ...1   W        body      .        .
+  (11, 99)     ..11   N        free      W        .
+  (11, 99)     ..11   E        free      .        S
+  (11, 99)     ..11   S        body      .        W
+  (11, 99)     ..11   W        body      S        .
+
+  (register, heading) pairs that are arrival headings at all: 26 of 68 over both machines
+
+------------------------------------------------------------------------------
+2. WHAT THE PAIR CAN DO, FROM THE STATIC MAP
+------------------------------------------------------------------------------
+  For an ordered heading pair (h1, h2) the outcome for value v is
+  (esc(h1,v), esc(h2,1-v)): the second ant reads the complement because the first
+  ant's visit flipped the cell. A pair is usable only if both approach cells are
+  free and distinct, because two ants cannot share an approach cell.
+
+  k   register     usable pairs  identifies  exactly-one  both-out  neither
+  2   (8, 0)             2           2            0         2        2
+  2   (16, 0)            2           2            0         2        2
+  2   (9, 21)            0           0            0         0        0
+  2   (9, 33)            0           0            0         0        0
+  2   (17, 33)           2           2            0         2        2
+  2   (10, 54)           0           0            0         0        0
+  2   (10, 66)           2           2            0         2        2
+  3   (8, 0)             2           2            0         2        2
+  3   (16, 0)            2           2            0         2        2
+  3   (9, 21)            0           0            0         0        0
+  3   (9, 33)            0           0            0         0        0
+  3   (17, 33)           2           2            0         2        2
+  3   (10, 54)           0           0            0         0        0
+  3   (10, 66)           0           0            0         0        0
+  3   (18, 66)           2           2            0         2        2
+  3   (11, 87)           0           0            0         0        0
+  3   (11, 99)           2           2            0         2        2
+
+  total usable ordered heading pairs: 18
+    identifies v:        18 of 18
+    exactly one escapes: 0 of 36 value-cases
+    both escape:         18
+    neither escapes:     18
+  clean pair reads, meaning identify v and exactly one carrier for both values: 0
+
+------------------------------------------------------------------------------
+3. WHY THE EXACTLY-ONE FORM CANNOT BE BUILT
+------------------------------------------------------------------------------
+  At arrival heading h the escape depends on the bit alone, so only one bit escapes.
+  Write em[h] = [esc for 0, esc for 1], read off the two cells perpendicular to h.
+  For two headings h1 and h2 the pair outcome for value v is (em[h1][v], em[h2][1-v]).
+
+  The two maps are either equal or complementary:
+    equal maps [a,b] and [a,b]   v=0 -> (a,b), v=1 -> (b,a)
+                                 identifies iff a!=b, exactly one iff a+b=1, so the
+                                 two conditions come as one package
+    complementary maps           em[h2] = 1-em[h1], so the second ant escapes
+                                 exactly when the first does: (x,x) or nothing
+
+  Two headings have the same perpendicular pair only when they are the same heading
+  or opposite ones, and opposite headings give the pair in swapped order, which is
+  equal only when the two cells are equal, and then a=b and nothing is identified.
+  So equal maps with a!=b require h1 = h2: the exactly-one form needs the same
+  arrival heading twice, and that needs the same approach cell twice. The first ant
+  flips that cell, so the second ant turns the other way there and loses the
+  heading. Section 6 runs it and counts it.
+
+  What is left is the complementary pair: both ants escape for one value, neither
+  for the other. That identifies v, by how many carriers leave rather than by what
+  they carry, and it delivers carriers only for the one value.
+
+------------------------------------------------------------------------------
+4. THE RUNS: TWO REAL ANTS, ONE TICK APART
+------------------------------------------------------------------------------
+  Both ants are placed on their approach cells with the heading and cell state that
+  turn them in. Ant 1 steps at tick 0, ant 2 at tick 1, so ant 2 reads the cell one
+  tick after ant 1 flipped it. That is the immediate-successor schedule the
+  rendezvous enumeration found necessary, and it is the tightest there is.
+
+  k  cell        h1 h2 v | read1 read2 | out1 out2 | model | ok | rev1 rev2 | out
+  2  (8, 0)      E  S  0 | 0     1     | N    W    | (1,1) | ok | 0    1    | (1,1)
+  2  (8, 0)      E  S  1 | 1     0     | S    E    | (0,0) | ok | 1    2    | (0,0)
+  2  (8, 0)      S  E  0 | 0     1     | E    S    | (0,0) | ok | 10    11    | (0,0)
+  2  (8, 0)      S  E  1 | 1     0     | W    N    | (1,1) | ok | 4    0    | (1,1)
+  2  (16, 0)     E  S  0 | 0     1     | N    W    | (1,1) | ok | 149    149    | (1,1)
+  2  (16, 0)     E  S  1 | 1     0     | S    E    | (0,0) | ok | 111    112    | (0,0)
+  2  (16, 0)     S  E  0 | 0     1     | E    S    | (0,0) | ok | 34    33    | (0,0)
+  2  (16, 0)     S  E  1 | 1     0     | W    N    | (1,1) | ok | 11    11    | (1,1)
+  2  (17, 33)    E  S  0 | 0     1     | N    W    | (1,1) | ok | 10    11    | (1,1)
+  2  (17, 33)    E  S  1 | 1     0     | S    E    | (0,0) | ok | 4    5    | (0,0)
+  2  (17, 33)    S  E  0 | 0     1     | E    S    | (0,0) | ok | 5    4    | (0,0)
+  2  (17, 33)    S  E  1 | 1     0     | W    N    | (1,1) | ok | 5    4    | (1,1)
+  2  (10, 66)    N  E  0 | 0     1     | W    S    | (1,1) | ok | 21    21    | (1,1)
+  2  (10, 66)    N  E  1 | 1     0     | E    N    | (0,0) | ok | 3    0    | (0,0)
+  2  (10, 66)    E  N  0 | 0     1     | N    E    | (0,0) | ok | 0    4    | (0,0)
+  2  (10, 66)    E  N  1 | 1     0     | S    W    | (1,1) | ok | 23    23    | (1,1)
+  3  (8, 0)      E  S  0 | 0     1     | N    W    | (1,1) | ok | 4    5    | (1,1)
+  3  (8, 0)      E  S  1 | 1     0     | S    E    | (0,0) | ok | 0    2    | (0,0)
+  3  (8, 0)      S  E  0 | 0     1     | E    S    | (0,0) | ok | 7    6    | (0,0)
+  3  (8, 0)      S  E  1 | 1     0     | W    N    | (1,1) | ok | 4    0    | (1,1)
+  3  (16, 0)     E  S  0 | 0     1     | N    W    | (1,1) | ok | 149    149    | (1,1)
+  3  (16, 0)     E  S  1 | 1     0     | S    E    | (0,0) | ok | 111    112    | (0,0)
+  3  (16, 0)     S  E  0 | 0     1     | E    S    | (0,0) | ok | 34    33    | (0,0)
+  3  (16, 0)     S  E  1 | 1     0     | W    N    | (1,1) | ok | 11    11    | (1,1)
+  3  (17, 33)    E  S  0 | 0     1     | N    W    | (1,1) | ok | 10    11    | (1,1)
+  3  (17, 33)    E  S  1 | 1     0     | S    E    | (0,0) | ok | 4    5    | (0,0)
+  3  (17, 33)    S  E  0 | 0     1     | E    S    | (0,0) | ok | 2    1    | (0,0)
+  3  (17, 33)    S  E  1 | 1     0     | W    N    | (1,1) | ok | 5    4    | (1,1)
+  3  (18, 66)    E  S  0 | 0     1     | N    W    | (1,1) | ok | 10    11    | (1,1)
+  3  (18, 66)    E  S  1 | 1     0     | S    E    | (0,0) | ok | 4    5    | (0,0)
+  3  (18, 66)    S  E  0 | 0     1     | E    S    | (0,0) | ok | 2    1    | (0,0)
+  3  (18, 66)    S  E  1 | 1     0     | W    N    | (1,1) | ok | 5    4    | (1,1)
+  3  (11, 99)    N  E  0 | 0     1     | W    S    | (1,1) | ok | 21    21    | (1,1)
+  3  (11, 99)    N  E  1 | 1     0     | E    N    | (0,0) | ok | 3    0    | (0,0)
+  3  (11, 99)    E  N  0 | 0     1     | N    E    | (0,0) | ok | 0    4    | (0,0)
+  3  (11, 99)    E  N  1 | 1     0     | S    W    | (1,1) | ok | 23    23    | (1,1)
+
+  runs: 36
+  first-step verdict matching the static map, both ants: 36 of 36
+  configurations whose escape pattern identifies v: 18 of 18
+  ant 2 read exactly the complement of v: 36 of 36
+  ant 1 came back to the register within 1200 steps: 32 of 36
+  earliest return of ant 1 to the register: step 5, so the second ant has that many ticks of margin
+
+------------------------------------------------------------------------------
+5. WHAT THE ESCAPING ANTS CARRY
+------------------------------------------------------------------------------
+  k  cell        h1 h2 | value 0: escaped ants and what they read | value 1
+  2  (8, 0)      E  S |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  2  (8, 0)      S  E |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+  2  (10, 66)    E  N |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+  2  (10, 66)    N  E |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  2  (16, 0)     E  S |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  2  (16, 0)     S  E |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+  2  (17, 33)    E  S |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  2  (17, 33)    S  E |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+  3  (8, 0)      E  S |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  3  (8, 0)      S  E |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+  3  (11, 99)    E  N |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+  3  (11, 99)    N  E |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  3  (16, 0)     E  S |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  3  (16, 0)     S  E |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+  3  (17, 33)    E  S |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  3  (17, 33)    S  E |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+  3  (18, 66)    E  S |  v=0: [0, 1] (1,1) |  v=1: [] (0,0) |
+  3  (18, 66)    S  E |  v=0: [] (0,0) |  v=1: [1, 0] (1,1) |
+
+  Reading: for the value that escapes, the first ant carries the register's own
+  value and the second carries its complement, so one value leaves twice, once in
+  each polarity. For the other value nothing leaves. The value asymmetry of the
+  single carry ant is unchanged, and the pair doubles the carriers of the value
+  that does escape.
+
+------------------------------------------------------------------------------
+6. THE EXACTLY-ONE FORM, RUN: TWO ANTS ON THE SAME HEADING
+------------------------------------------------------------------------------
+  The static map says the only exactly-one form is h1 = h2, which means one
+  approach cell shared by both ants. Run it, one tick apart.
+
+  runs: 52
+    second ant reached the register at all:            31
+    second ant read the complement of v:               27
+    pair produced the exactly-one escape pattern:      21
+    second ant turned the wrong way at its first cell: 21
+      k=2 (8, 0)     heading E value 0: first cell (7, 0)
+      k=2 (8, 0)     heading E value 1: first cell (7, 0)
+      k=2 (8, 0)     heading S value 0: first cell (8, -1)
+      k=2 (8, 0)     heading S value 1: first cell (8, -1)
+      k=2 (16, 0)    heading E value 0: first cell (15, 0)
+      k=2 (9, 33)    heading E value 1: first cell (8, 33)
+
+  The second ant does not arrive on the heading: it is turned away at the shared
+  approach cell and only reaches the register, when it reaches it at all, by
+  wandering in from another side. The exactly-one pattern does appear, in 21 of 52
+  runs, but it is a by-product of the wandering: whether the second ant arrives,
+  from which side, and what it reads are not fixed by the geometry, so it cannot
+  be designed against.
+
+------------------------------------------------------------------------------
+7. THE LOOSE SCHEDULE: ANT 1 RUNS TO A STOP FIRST
+------------------------------------------------------------------------------
+  Same k=2 pairs, but ant 1 runs the full budget before ant 2 is placed. This is
+  what happens when the two carriers are not synchronised.
+
+  (8, 0)     E  S  0 | read2 1 | complement yes | ant1 back at step    5 | revisits 6
+  (8, 0)     E  S  1 | read2 0 | complement yes | ant1 back at step   53 | revisits 4
+  (8, 0)     S  E  0 | read2 0 | complement no  | ant1 back at step    5 | revisits 1
+  (8, 0)     S  E  1 | read2 0 | complement yes | ant1 back at step  161 | revisits 4
+  (16, 0)    E  S  0 | read2 0 | complement no  | ant1 back at step    5 | revisits 3
+  (16, 0)    E  S  1 | read2 1 | complement no  | ant1 back at step   17 | revisits 7
+  (16, 0)    S  E  0 | read2 1 | complement yes | ant1 back at step    5 | revisits 2
+  (16, 0)    S  E  1 | read2 1 | complement no  | ant1 back at step  217 | revisits 1
+  (17, 33)   E  S  0 | read2 1 | complement yes | ant1 back at step    5 | revisits 4
+  (17, 33)   E  S  1 | read2 0 | complement yes | ant1 back at step   53 | revisits 4
+  (17, 33)   S  E  0 | read2 1 | complement yes | ant1 back at step    5 | revisits 2
+  (17, 33)   S  E  1 | read2 1 | complement no  | ant1 back at step   21 | revisits 3
+  (10, 66)   N  E  0 | read2 1 | complement yes | ant1 back at step    5 | revisits 12
+  (10, 66)   N  E  1 | read2 0 | complement yes | ant1 back at step   13 | revisits 4
+  (10, 66)   E  N  0 | read2 1 | complement yes | ant1 back at step    - | revisits 0
+  (10, 66)   E  N  1 | read2 0 | complement yes | ant1 back at step    - | revisits 0
+
+  ant 2 read the complement after the loose schedule: 11 of 16
+
+------------------------------------------------------------------------------
+8. THE LOCAL LAUNCH AGAINST A FULL CORRIDOR
+------------------------------------------------------------------------------
+  The launch is only legitimate if it reproduces what an ant that walked a corridor
+  from outside does at the register.
+
+  register  heading  corridor cells  value | corridor read/stepfree | launch | same
+  (8, 0)    E           132        0    | 0/1                    | 0/1      | yes
+  (8, 0)    E           132        1    | 1/0                    | 1/0      | yes
+  (16, 0)   E           148        0    | 0/1                    | 0/1      | yes
+  (16, 0)   E           148        1    | 1/0                    | 1/0      | yes
+  (9, 21)   E           134        0    | 0/0                    | 0/0      | yes
+  (9, 21)   E           134        1    | 1/0                    | 1/0      | yes
+  (9, 33)   E           150        0    | 0/0                    | 0/0      | yes
+  (9, 33)   E           150        1    | 1/0                    | 1/0      | yes
+  (17, 33)  E           182        0    | 0/1                    | 0/1      | yes
+  (17, 33)  E           182        1    | 1/0                    | 1/0      | yes
+  (10, 54)  E           184        0    | 0/0                    | 0/0      | yes
+  (10, 54)  E           184        1    | 1/0                    | 1/0      | yes
+  (10, 66)  E           216        0    | 0/0                    | 0/0      | yes
+  (10, 66)  E           216        1    | 1/1                    | 1/1      | yes
+
+  identical read and first-step verdict: 14 of 14
