@@ -510,7 +510,7 @@ confluent. [proven] from the notation and [measured] as a run.
 
 The decode is what makes the arm's operations reproducible rather than readable. Chapter 24
 reproduces the horizontal advance from the book's own printed sequence using exactly this
-decode; without it the strings in Fig.s 44 to 50 are notation, not instructions.
+decode; without it the strings in Fig.s 44 to 50 are notation, not a schedule.
 
 ## What this chapter does not establish
 
@@ -1638,7 +1638,7 @@ cost at k = 6), section 4 (the design space and the analytic toolkit).
   <img src="../assets/chapters/ch13.jpg" alt="Chapter 13: The programmable fold — Stratum Research Group" width="720" />
 </p>
 
-This chapter establishes that the machine can be programmed rather than wired. Each stage's NOT is
+This chapter establishes that the fold's function can be chosen when it is built, rather than fixed to a single wiring (the title's "programmable" means choosing the function at build time, not loading instructions onto a tape). Each stage's NOT is
 present or absent, so a stage computes NAND of the running value with its fresh input, or AND. A
 program of length k therefore gives one of 2^k read-once formulas over k+1 inputs in a fixed input
 order, and six programs were built, routed and run.
