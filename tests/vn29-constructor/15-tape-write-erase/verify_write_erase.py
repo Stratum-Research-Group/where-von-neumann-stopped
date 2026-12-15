@@ -102,9 +102,12 @@ def arm_erase_5cells(existing_cells):
     for j in range(5):
         col = 12 - 2 * j
         cur = existing_cells.get((-8, col), U)
-        tip = ActiveGrid({(0, 0): cur, (1, 0): OU})
-        drive_arm(tip, (1, 0), OU + 1, OU, "1", settle=20)
-        erased[(-8, col)] = tip.get(0, 0)
+        if cur != U:
+            tip = ActiveGrid({(0, 0): cur, (1, 0): OU})
+            drive_arm(tip, (1, 0), OU + 1, OU, "1", settle=20)
+            erased[(-8, col)] = tip.get(0, 0)
+        else:
+            erased[(-8, col)] = U
     return erased
 
 

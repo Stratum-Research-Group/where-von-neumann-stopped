@@ -1,7 +1,7 @@
 {
   "suite": "15-tape-write-erase",
   "verdict": "FAIL",
-  "elapsed_s": 0.009,
+  "elapsed_s": 0.008,
   "checks": [
     {
       "check": "WE-0 14-char alphabet covered",
