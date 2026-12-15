@@ -2851,7 +2851,7 @@ One row per organ, split by what transcribing it actually requires. [measured]
 | cell-level fixed configuration, counted separately | direct-process configuration (12) | type in the eight frames and run |
 | hybrid: cell periphery with sub-blocks inside | state organ (43) | draw the periphery at cell level, then instantiate the two Alternate PP(1) blocks inside |
 | cell-level parametric | pulser (15-16), periodic pulsers (17-20), decoder (21-22), counter (23-24), discriminator (25), recognizer (26), coded channel (27-30) | instantiate at stated k and u, and record the choice; all seven are now instantiated and run at cell level, at recorded parameters |
-| organ-level schematic | tape unit (31-37; now has a behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40), RWEC (41), static-dynamic converter (53) | design it |
+| organ-level schematic | tape unit (31-37; behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40; function is ours, Fig. 41(a) prints four labels and no cells), RWEC (41), static-dynamic converter (53) | designed (all five designed and gated; `OURS` reconstructions) |
 | block diagram | the constructor (50, 54, 55, 56) | design it |
 
 The three that transcribe as printed are the arm head from 44(b) and 44(c), the arm's horizontal
@@ -3696,9 +3696,11 @@ Four steps, as printed. [measured] transcription.
 
 1. Extend the arm to the upper left corner of the secondary area: x1 + 2 horizontal advances, then
    y1 + beta vertical advances.
-2. Repeat alpha times: alpha - 2 horizontal advances, then alpha - 2 horizontal retreats with gamma
-   and delta, then two vertical retreats.
-3. Inject the starting stimulus from below into the cell at (x1 + 1/2, y1 + 1/2).
+2. Repeat beta / 2 times (the book presupposes beta is even, with the odd case needing a row of U's):
+   alpha - 2 horizontal advances, then alpha - 2 horizontal retreats with gamma and delta, then two
+   vertical retreats.
+3. Inject the starting stimulus from below into the cell at (x1 + 1/2, y1 + 1/2) (the book
+   presupposes injection from below at that cell).
 4. Withdraw: y1 vertical retreats, then x1 + 2 horizontal retreats, with gamma and delta always U.
 
 The parameters x1, y1, alpha and beta come off the tape in the book's own format, five cells per
@@ -3812,10 +3814,12 @@ Both engines were benchmarked on the Fig. 12 channel. [measured]
 | dense stepper | 1.0e5 to 3.9e5 |
 | memoising block stepper | 5.7e5 to 3.1e6, best case 3.13e6 |
 
-At the best measured rate, a machine the size of the nearest working constructor, Nobili and
-Pesavento's 6,329 cells at period 6.34e10, is 4.0e14 cell-steps, which is 4.1 years of wall clock.
-That is an upper bound on what this implementation needs and not a verdict: time doubling collapses
-exactly the empty space the offspring grows into, and that is where most of the work goes.
+At the best measured rate, a machine the size of Nobili and Pesavento's 6,329-cell body (a 32-state
+extension, not von Neumann's 29-state rule) at period 6.34e10 is 4.0e14 cell-steps (body-only
+arithmetic), which is 4.1 years of wall clock. (For comparison, Pesavento's tape is 23 times its
+body, whereas our tape unit is 15 times the constructor body — about a third smaller for the same
+body.) That is an upper bound on what this implementation needs and not a verdict: time doubling
+collapses exactly the empty space the offspring grows into, and that is where most of the work goes.
 
 The implementation benchmark is 18 runs, channels replicated by steps by block size, with the
 outcome as log10 cell-steps per second. It is a small descriptive set and the report says so; the
