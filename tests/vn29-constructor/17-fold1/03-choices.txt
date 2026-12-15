@@ -1,0 +1,28 @@
+THE CHOICES FOR FOLD-1.
+
+E1. THE FOLD IS A RETURN PATH, NOT A SERPENTINE.
+    OURS. A serpentine needs mirrored slots, which is a second builder; the return path is one turn and
+    it exercises the same failure. The cost is the return path's length, which is counted in F-0's 13
+    rows per block.
+
+E2. TWO BLOCKS OF EIGHT CHARACTERS, NOT 102 BLOCKS OF 64.
+    OURS, because the organ is what needs proving and two blocks prove a boundary. The full-scale
+    numbers are arithmetic and are labelled as arithmetic.
+
+E3. THE ORGAN IS DRIVEN DIRECTLY FOR ITS OWN GATE, AND BY THE WALK FOR THE CROSSING GATE.
+    OURS, because those are different questions: F-2 asks whether the turn carries an excitation at
+    all, F-4 asks whether the walk arrives at the turn. Both are needed and neither substitutes for the
+    other.
+
+E4. THE JOIN CONTROL SHIFTS THE BLOCK, NOT THE TRANSFER.
+    OURS, because shifting the transfer's turn column leaves the join unchanged, which is what my first
+    version of the control did and it passed a control it should have failed. Shifting the block moves
+    the character under the join, which is the fault the control is for.
+
+E5. THE 18,304 IS CORRECTED IN THE PACKAGE THAT FOUND IT AND IN THE NEXT ONE HE OPENS.
+    OURS: a wrong figure should be corrected where the reader will meet it.
+
+WHAT THIS DOES NOT SETTLE
+The full-scale fold, which is not worth building on the measured numbers; the addressed read's
+selector, which is DEMUX-1; and whether a fold is wanted at all now that the area and walk both measure
+worse than flat.

@@ -1,0 +1,43 @@
+GATES FOR FOLD-1. Expected result stated before the run. One command for all ten.
+RUN:  WVNS_REPO=/path/to/where-von-neumann-stopped python3 fold1.py
+
+F-0  THE BOUNDING BOX, FLAT AGAINST FOLDED.  The area arithmetic at 6,499 characters and 64 a row.
+     Expected: the folded area is not smaller than the flat one. Measured 1,867,008 against 1,572,758,
+     1.19 times worse.
+
+F-1  THE FLOOR.  The tape is a 142,978-cell path; a bounding box cannot be smaller than its length.
+     Expected: the floor exceeds 18,304, so the TAPE-C projection was impossible. It does, by 8 times.
+
+F-2  THE ROW-TRANSFER ORGAN ON ITS OWN.  Two blocks of eight characters, the transfer turning the walk
+     wire at the row end, driven directly at the row end.
+     Expected: the far side is excited. Measured at step 217.
+
+F-3  THE ORGAN'S CONTROLS.  One cell removed from the return path; one cell pointing the wrong way.
+     Expected: neither delivers. If either still delivered, the return path would not be load bearing.
+
+F-4  THE WALK CROSSES THE BOUNDARY.  Eight characters written in block 0 and two in block 1, block 0
+     read to exhaustion, then the next trigger.
+     Expected: block 1's character 0 reads '1' through the transfer.
+
+F-5  THE WALK CONTINUES IN BLOCK 1.  The trigger after that.
+     Expected: block 1's character 1 reads '0'. This is what makes F-4 a crossing and not a one-off.
+
+F-6  THE JOIN ONE CHARACTER OFF.  Block 1 shifted one character east and one west under the same
+     transfer.
+     Expected: neither reads '1'. If a shifted join still read, the address at the boundary would not
+     be character-exact.
+
+F-7  FOLDED AGAINST FLAT ON THE SAME TAPE.  Eight characters written, read flat and read in the fold's
+     first row.
+     Expected: identical output, and equal to the tape: 1 0 C00 . T000 1 C00 0.
+
+F-8  THE WALK COST, FOLDED AGAINST FLAT.  The steps to character 8 in each.
+     Expected: the fold is not cheaper. Measured 425 flat, 471 folded.
+
+F-9  THE CHECKPOINT AT THE FOLDED SIZE.  Dense binary over the folded bounding box against JSON.
+     Expected: binary smaller. Measured 1.8 MB against 8.7 MB.
+
+COMPUTE.  All ten in under a second.
+
+PACKAGING.  Imports the repo's tape builder, arm drives and stepper from WVNS_REPO. A missing repo
+exits 2 and is a packaging fault, not a gate failure.

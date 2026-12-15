@@ -1,0 +1,57 @@
+FOLD-1: THE FOLDED TAPE AND ITS ROW-TRANSFER ORGAN
+What the fold buys, what it does not, the organ, and two corrections.
+
+1. WHAT THE FOLD DOES NOT BUY, WITH THE ARITHMETIC
+A character's scaffolding is 11 rows tall and 22 columns wide. The bounding box of any layout is
+therefore about (characters) x 22 x (rows per block), and the flat unit already has the minimum rows
+per block, 11. Measured:
+
+  flat, 6,499 characters, one row          11 x 142,984 = 1,572,758 cells of area
+  folded, 64 characters a row, 102 blocks
+    of 13 rows (11 of scaffolding, 2 for
+    the transfer and its return)           102 x 13 x 1,408 = 1,867,008 cells of area
+
+Folding is 1.19 times WORSE, not 86 times better.
+
+The floor for any layout is the tape's own path length: 6,499 characters at 22 cells each is a
+142,978-cell path, and no layout can have a bounding box smaller than its own length. So TAPE-C's
+18,304-cell projection was impossible by a factor of 8, and that figure was my error: I divided the
+path length by 64 twice, as if the tape were one cell wide instead of 11 rows tall.
+
+2. WHAT THE FOLD DOES NOT BUY ON COMPUTE EITHER
+The walk to character 8, measured: flat 425 steps, folded 471. The fold is 11 per cent worse, because
+the transfer adds its own length to the walk and removes nothing. Folding does not shorten the path.
+
+3. WHAT THE FOLD DOES BUY: IT WORKS
+The row-transfer organ is a plain turn of ordinary cells: down at the row end, west along a return row,
+down again, and east into the next row's entry. Built and gated:
+
+  driven directly at the row end, the far side is excited at step 217;
+  a single cell removed from the return path delivers nothing;
+  a cell pointing the wrong way in the return path delivers nothing;
+  with block 0 exhausted, the walk crosses the boundary and reads block 1's character 0 as '1' and its
+  character 1 as '0', which are the values written there;
+  with the join one character east or west, nothing is read;
+  the same eight-character tape read flat and read in the fold's first row gives the same output, cell
+  for cell: 1 0 C00 . T000 1 C00 0.
+
+So a fold is not blocked on a missing organ, and the fold reads correctly beyond its first row.
+
+4. TWO CORRECTIONS, BOTH MINE
+  a) The 18,304-cell bounding box in TAPE-C was wrong; the floor is 142,978. Corrected here and in
+     ADDR-1.
+  b) I had a working hypothesis that the walk pulse is consumed by each character it reads, so a row
+     end could never be reached and the fold would need a one-shot repeater. That was wrong, and the
+     measurement that killed it is F-4: the walk crosses and reads. The hypothesis came from a missing
+     cell in my first version of the transfer, which is exactly the kind of fault the gap control in
+     F-3 exists to catch.
+
+5. THE CHECKPOINT AT THE FOLDED SIZE
+Folded bounding box 1,867,008 cells: 1.8 MB as a dense binary array, against 8.7 MB as JSON. Binary is
+still the answer, and the fold makes it slightly more so.
+
+6. WHAT THIS DOES NOT SETTLE
+The fold at full scale is arithmetic, not a build: 102 blocks of 64 characters. The reduced-scale unit
+here is 2 blocks of 8, which is what proves the organ. And the fold is not worth building on the
+measured numbers: it costs 19 per cent more area and 11 per cent more walk than the flat unit. The
+lever that is worth building is the addressed read in ADDR-1, at 3,317 times.

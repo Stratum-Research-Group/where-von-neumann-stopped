@@ -1,0 +1,23 @@
+check                                                      expected                                             measured                                 verdict
+F-0 the bounding box, flat against folded at 64 a row      folded not smaller than flat                         flat 1572758, folded 1867008, ratio 1.19 ok
+F-1 the floor for any layout                               floor > 18,304, so the TAPE-C projection was impossible path 142978 cells, floor 142978, TAPE-C  ok
+F-2 the row-transfer organ, driven at the row end          the far side is excited                              arrived at [217]                         ok
+F-3 a gap, and a wrong-direction cell, in the return path  neither delivers                                     gap never, wrong direction never         ok
+F-4 the walk crosses the boundary, block 1 character 0     reads '1' through the transfer                       1                                        ok
+F-5 the walk continues in block 1, character 1             reads '0'                                            0                                        ok
+F-6 the join one character off                             neither reads '1'                                    east:EMPTY west:EMPTY                    ok
+F-7 the same tape flat and in the fold's first row         identical, and equal to the tape                     10C00.T0001C000 / 10C00.T0001C000        ok
+F-8 the walk to character 8, flat against folded           folded not cheaper than flat                         flat 425, folded 471                     ok
+F-9 the checkpoint at the folded size                      binary still smaller than JSON                       dense binary 1.8 MB against JSON 8.7 MB  ok
+GATE FOLD-1: PASS (10 of 10)
+
+THE ARITHMETIC. Flat 1572758 cells of bounding box. Folded at 64 characters a row, 102 blocks of
+  13 rows: 1867008 cells, 1.19 times the flat unit. The tape is a 142978-cell path and no layout can
+  have a bounding box smaller than its own length, so 18,304 was impossible: it is 8 times
+  below the floor. That figure in TAPE-C was my error and it is corrected here.
+THE ORGAN. The row-transfer is a plain turn and it works: the walk crosses the boundary and
+  reads block 1's first two characters correctly (1 then 0). A fold is not blocked on a
+  new organ. An earlier suspicion of mine, that the walk pulse is consumed at every character
+  and cannot reach a row end, was wrong: it was a missing cell in my first transfer, and
+  F-4 measures the crossing working.
+THE CHECKPOINT. Folded bounding box 1.8 MB dense binary against 8.7 MB JSON: binary still.
