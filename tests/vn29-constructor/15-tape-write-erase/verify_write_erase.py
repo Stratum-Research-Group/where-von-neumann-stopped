@@ -80,44 +80,30 @@ def build_blank_scanner_slot():
     return c
 
 
-def arm_write_5cells(bits5, existing=None):
-    """Use the 29-state arm's own growth/kill sequences to write 5 cells on row -8."""
-    written_row = {}
+def arm_write_in_place(ag, bits5):
+    """Write 5 bits directly into row -8 of the live scanner grid `ag` from (-8, col+1)."""
     for j, bit in enumerate(bits5):
         col = 12 - 2 * j
-        cur = existing.get((-8, col), U) if existing else U
-        tip = ActiveGrid({(0, 0): cur, (1, 0): OU})
+        cur = ag.get(-8, col)
+        head = (-8, col + 1)
         if bit == 1:
-            seq = ("1" + GROW_CODE["T010"]) if cur != U else GROW_CODE["T010"]
-            drive_arm(tip, (1, 0), OU + 1, OU, seq, settle=20)
+            if cur != U:
+                drive_arm(ag, head, SL + 1, SL, "1", settle=20)
+            drive_arm(ag, head, OL + 1, OL, GROW_CODE["T010"], settle=20)
         elif cur != U:
-            drive_arm(tip, (1, 0), OU + 1, OU, "1", settle=20)
-        written_row[(-8, col)] = tip.get(0, 0)
-    return written_row
+            drive_arm(ag, head, SL + 1, SL, "1", settle=20)
 
 
-def arm_erase_5cells(existing_cells):
-    """Kill all 5 tape cells (t0..t4) to U using a special kill pulse (ordinary cannot kill ordinary)."""
-    erased = {}
+def arm_erase_in_place(ag):
+    """Erase all 5 tape cells (t0..t4) to U directly on the live scanner grid `ag`."""
     for j in range(5):
         col = 12 - 2 * j
-        cur = existing_cells.get((-8, col), U)
-        if cur != U:
-            tip = ActiveGrid({(0, 0): cur, (1, 0): SU})
-            drive_arm(tip, (1, 0), SU + 1, SU, "1", settle=20)
-            erased[(-8, col)] = tip.get(0, 0)
-        else:
-            erased[(-8, col)] = U
-    return erased
+        if ag.get(-8, col) != U:
+            drive_arm(ag, (-8, col + 1), SL + 1, SL, "1", settle=20)
 
 
-def scan_slot(tape_row_cells):
-    """Run the self-marking C00+T000 scanner on a 1-char slot."""
-    c = build_blank_scanner_slot()
-    for pos, st in tape_row_cells.items():
-        if st != U:
-            c[pos] = st
-    ag = ActiveGrid(c)
+def scan_in_place(ag):
+    """Run the self-marking C00+T000 scanner directly on `ag` (no copy/transplant)."""
     ag.set(0, -4, T(0, R, 1))
     fires = []
     for t in range(70):
@@ -142,42 +128,47 @@ def main():
     print("WE-0..WE-4  29-state arm write and erase on physical tape L")
     print("=" * 78)
 
-    # WE-1: all 14 characters written by the arm and read back by the scanner
+    # WE-1: all 14 characters written in-place on live scanner grid and read back
     ok_14 = 0
     for ch in cu0_tape.ALPHABET:
-        bits5 = cu0_tape.encode_char(ch)
-        written = arm_write_5cells(bits5)
-        got = scan_slot(written)
-        if got == ch:
+        ag = ActiveGrid(build_blank_scanner_slot())
+        arm_write_in_place(ag, cu0_tape.encode_char(ch))
+        if scan_in_place(ag) == ch:
             ok_14 += 1
 
-    # WE-2: write '0' vs erase
-    w0 = arm_write_5cells(cu0_tape.encode_char("0"))
-    r0 = scan_slot(w0)
-    erased = arm_erase_5cells(w0)
-    r_erased = scan_slot(erased)
-    erased_all_u = all(erased.get((-8, 12 - 2 * j), U) == U for j in range(5))
+    # WE-2: write '0' vs erase in place
+    ag2 = ActiveGrid(build_blank_scanner_slot())
+    arm_write_in_place(ag2, cu0_tape.encode_char("0"))
+    r0 = scan_in_place(ag2)
+    ag2b = ActiveGrid(build_blank_scanner_slot())
+    arm_write_in_place(ag2b, cu0_tape.encode_char("0"))
+    arm_erase_in_place(ag2b)
+    erased_all_u = all(ag2b.get(-8, 12 - 2 * j) == U for j in range(5))
+    r_erased = scan_in_place(ag2b)
 
-    # WE-3: overwrite ('1' -> erase -> 'C00')
-    w1 = arm_write_5cells(cu0_tape.encode_char("1"))
-    e1 = arm_erase_5cells(w1)
-    w_c00 = arm_write_5cells(cu0_tape.encode_char("C00"))
-    r_over = scan_slot({**e1, **w_c00})
+    # WE-3: in-place overwrite ('1' -> erase -> 'C00') on one grid
+    ag3 = ActiveGrid(build_blank_scanner_slot())
+    arm_write_in_place(ag3, cu0_tape.encode_char("1"))
+    arm_erase_in_place(ag3)
+    arm_write_in_place(ag3, cu0_tape.encode_char("C00"))
+    r_over = scan_in_place(ag3)
 
-    # WE-4: negative control (corrupt 1 written data bit -> scanner mismatches)
+    # WE-4: negative control (flip 1 data bit of 'C00' [1,1,1,1,0] -> [1,0,1,1,0] = 'T010')
     bad_bits = list(cu0_tape.encode_char("C00"))
     bad_bits[1] ^= 1
-    w_bad = arm_write_5cells(bad_bits)
-    r_bad = scan_slot(w_bad)
+    expected_flipped = cu0_tape.decode_char(bad_bits)
+    ag4 = ActiveGrid(build_blank_scanner_slot())
+    arm_write_in_place(ag4, bad_bits)
+    r_bad = scan_in_place(ag4)
 
     checks = [
         ("WE-0 14-char alphabet covered", 14, len(cu0_tape.ALPHABET), len(cu0_tape.ALPHABET) == 14),
-        ("WE-1 arm write -> scanner read (14 chars)", 14, ok_14, ok_14 == 14),
+        ("WE-1 in-place write -> scanner read (14)", 14, ok_14, ok_14 == 14),
         ("WE-2a write '0' -> scanner reads '0'", "0", r0, r0 == "0"),
         ("WE-2b erase -> all 5 cells U & EMPTY read", True, erased_all_u and r_erased == "EMPTY",
          erased_all_u and r_erased == "EMPTY"),
-        ("WE-3 overwrite '1'->erase->'C00' reads 'C00'", "C00", r_over, r_over == "C00"),
-        ("WE-4 1-bit write corruption detected", True, r_bad != "C00", r_bad != "C00"),
+        ("WE-3 in-place overwrite '1'->'C00' reads 'C00'", "C00", r_over, r_over == "C00"),
+        ("WE-4 1-bit flip decodes to flipped char", expected_flipped, r_bad, r_bad == expected_flipped),
     ]
 
     print()
