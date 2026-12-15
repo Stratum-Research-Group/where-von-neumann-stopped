@@ -1,0 +1,25 @@
+{
+  "suite": "16-rwe-co-rwec",
+  "verdict": "PASS",
+  "elapsed_s": 0.007,
+  "checks": [
+    {
+      "check": "RWE-1 old='1' read, new='C00' written",
+      "expected": "True",
+      "measured": "True",
+      "ok": true
+    },
+    {
+      "check": "RWE-2 west guard cells remain U",
+      "expected": "True",
+      "measured": "True",
+      "ok": true
+    },
+    {
+      "check": "RWE-3 14/14 chars survive RWE write->read",
+      "expected": "14",
+      "measured": "14",
+      "ok": true
+    }
+  ]
+}
