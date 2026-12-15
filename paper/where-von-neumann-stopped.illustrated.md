@@ -122,12 +122,15 @@ number with no qualifier is either exact or a count over everything in its state
 
 Chapters are written so that each can be checked on its own. Each ends with a reproduction
 block: the message ids that carried the work, the archive, the scripts, the command, and the
-section of the package report where the number appears. The archives are the emails named in
-that block, sent from nick-gmail to nick-gmail on 13 and 14 December 2026.
+section of the package report where the number appears. The archives are the emails named in that block, sent from nick-gmail to nick-gmail on 13 and
+14 December 2026, or, where a chapter cites `tests/langton-ant/open-problems/`, that directory in
+the repository, added 15 December 2026.
 
 ## The record
 
-The paper rests on the cellular-automata record of two days. On 13 December that is the
+The paper rests on the cellular-automata record of three days. On 15 December it is the
+open-problems suite that closed seven of them, in `tests/langton-ant/open-problems/`. On 13 December
+that is the
 highway programme: seventeen emails carrying the conjecture attack, the onset distribution,
 the size study, the clearance measurement and its proof, the lag and the certificate, and the
 paper versions rebuilt as each battery broke something. On 14 December it is the machine and
@@ -167,7 +170,7 @@ agreement confirms it rather than supplying it (chapters 27 and 33).
 
 **What was pushed.** Seven directions came out of the two days that were not in any of those
 sources. Dimension: the sweep is complete over its whole range, d = 3 to d = 100, all 98 dimensions
-and 19,600 rules, with the mechanism correction exact over all of them (chapter 5). Colour count: the ladder runs to five colours, exhaustively to k = 3, where thirty of the thirty-two
+and 19,600 rules, with the mechanism correction exact over all of them (chapter 5). Colour count: the ladder runs to five colours, exhaustively to k = 3 and now exhaustively at k = 5 as well, where thirty of the thirty-two
 rules never settle at all, and the cyclic negative is proved for every k (chapters 4 and 33). What a direct read costs, and the four closures that bound it, three by counting and one by a bounded
 search, together with the book's own answer to the read-once question, the static-to-dynamic converter
 that reads a character once and holds it in a pulser (chapters 14, 19 and 23). The clearance bound, and what it actually measures as against what it
@@ -1080,7 +1083,7 @@ which is why consecutive rows alternate direction in the 2002 paper's own Figure
 
 ## The gates
 
-AND, Figure 6. Computes on all four input pairs, in 124, 124, 132 and 224 steps to its exit for
+AND, the 2002 paper's Figure 6. Computes on all four input pairs, in 124, 124, 132 and 224 steps to its exit for
 00, 01, 10 and 11. [measured] Entry (0,5) east; output register (9,21) and (10,21); 616 lattice
 cells in the bounding box.
 
@@ -1092,24 +1095,24 @@ is one step less: the AND's arrivals are 123, 123, 131 and 223, its exits 124, 1
 124 + 92 + 76 = 292 is the NAND figure of chapter 9. Where a number below comes from an archive
 rather than from a run, it is the exit count.
 
-Copy, Figure 8. Copies. Input 00 gives 00 in 108 steps, leaving east at (21,5); input 11 gives
+Copy, the 2002 paper's Figure 8. Copies. Input 00 gives 00 in 108 steps, leaving east at (21,5); input 11 gives
 11 in 144 steps; mixed pairs read the left cell of the pair, 10 giving 11 in 148 steps and 01
 giving 00 in 108. [measured] Registers (8,0),(9,0) in and (9,22),(10,22) out. The figure is
-drawn at a different scale from Figure 6: 5.778 by 5.244 points, against the AND's 5.621 by
+drawn at a different scale from the 2002 paper's Figure 6: 5.778 by 5.244 points, against the AND's 5.621 by
 5.333, and at the correct pitch the Copy's input strip is 2.006 by 1.037 cells and its output
 strip 1.924 by 1.083, so both are two cells by one, which is the register convention.
 
-Cross, Figure 7. 289 to-right cells on a 50 by 37 lattice, pitch 3.5973 by 3.5921 points.
+Cross, the 2002 paper's Figure 7. 289 to-right cells on a 50 by 37 lattice, pitch 3.5973 by 3.5921 points.
 out1 equals in1 and out2 equals in2, and the wires swap sides: input 1 at columns 8 and 9
 arrives at output 1 at columns 36 and 37, input 2 at 36 and 37 arrives at output 2 back at 8 and
 9. Steps 252, 900, 1324 and 1860 for 00, 01, 10 and 11. [measured] With both inputs set the ant
 visits all four output cells in one 1,860-step trajectory, and the two crossings share 112 steps
 where the separate costs would sum to 1,972. The ten lettered boxes on the drawing are labels,
-not hidden gate cells: stamping the Figure 5 sub-gate patterns into them breaks the gate, with 3
+not hidden gate cells: stamping the 2002 paper's Figure 5 sub-gate patterns into them breaks the gate, with 3
 of the 4 input pairs reaching the exit and the outputs wrong, while the drawn cells alone pass
 all four.
 
-Duplicate, Figure 8. Transcribed from the vector preprint alongside Copy (`tests/langton-ant/open-problems/`):
+Duplicate, the 2002 paper's Figure 8. Transcribed from the vector preprint alongside Copy (`tests/langton-ant/open-problems/`):
 a 24 by 16 lattice with dashed break row 13 closed to 24 by 15, 69 drawn cells from entry (2,6)
 east (70 drawn cells from entry (0,6) east once the left stub cell (0,6) masked by the black entry
 arrow is restored), input register (7,0),(8,0), and two output registers (13,14),(14,14) and
@@ -1269,8 +1272,9 @@ corridor 92, the NOT 76, 76, 76, 48. The corridor is 48 to-right cells and 92 st
 the AND, a descending staircase at x 28 to 29, a west run below the second gate at rows 35 to 36,
 a climb at x -1 to -2, and a final east run into the entry. [measured]
 
-So the cost of not drawing a right-to-left gate is a 48-cell, 92-step corridor wrapping the left
-side, against zero corridor for a gate fed from the right.
+So the cost of the left-wrap chain is a 48-cell, 92-step corridor wrapping the left side, against
+zero corridor for a gate fed from the right; the redrawn right-to-left body at the end of this
+chapter replaces it with a 44-step descent.
 
 ## The entry is not ours to choose
 
@@ -2331,8 +2335,8 @@ it could.
 ## What this chapter does not establish
 
 It does not establish a reusable tape cheaper than 2^N cells in this geometry, and the injection
-floor is the reason to doubt one exists here; what geometry would allow it is open. It does not
-close the five-colour space, which was sampled at 20,000 of 3,200,000 rules.
+floor is the reason to doubt one exists here; what geometry would allow it is open. It does not close six colours and above: the five-colour space is closed exhaustively in chapter 4,
+and six colours is 191,102,976 rules and unsearched.
 
 
 
@@ -2348,9 +2352,10 @@ Archives: the attachments of both messages, with the shared engine and its valid
 published numbers: 14 of 14 checks, the LLLR trace word of arXiv:2506.10482 symbol for symbol (52
 symbols, exact match at offset 105), the period-52 highway, the 105-step onset, and cells-visited
 counts at 10^6 steps for RLR (29,524), LLRR (6,654) and LRRRRRLLR (238,136).
-Commands: `sh run_all.sh` in each package regenerates the tables. The five-colour census is the
-sampled run, seed 12345, 20,000 of the 3,200,000 rules of that space; the mark and restore search
-enumerates all 3,200,000. Both are invoked from the package's run_all.sh, which is the record of the
+Commands: `sh run_all.sh` in each package regenerates the tables. The five-colour general space was first sampled at seed 12345 (20,000 of the 3,200,000 rules) and is
+now closed exhaustively across all 3,200,000 on both the unbounded plane and the uncapped 3 by 3
+torus, in `tests/langton-ant/open-problems/` (`k5census_openplane.c`, `k5census_exact.c`); the mark
+and restore search enumerates all 3,200,000. Both are invoked from the package's run_all.sh, which is the record of the
 exact flags.
 Where the numbers appear: the reports attached to those two messages, sections 1.3 to 1.7.
 
@@ -2970,8 +2975,9 @@ with the lead T101 at t = 1, the cell reading U, S_eps, S_0, S_00, S_000 and T00
 second special pulse killing it to U at t = 37, after that package's audit found and fixed the
 set-after-step fault. Its theorem note is checked here exhaustively against the transition function
 rather than sampled: every self state against all four neighbours drawn from the 22 E0-free states,
-5,153,632 combinations, none producing E0. So an ordinary cell cannot excite a special cell, and that
-is a theorem about this transition function rather than a measurement still to be taken. [measured]
+5,153,632 combinations, none producing E0. So no arrangement of special states can produce an ordinary-capable excitation, and the reverse
+converter does not exist; that is a theorem about this transition function rather than a measurement
+still to be taken. [measured]
 
 The arithmetic of the cost is worth stating once, because the obvious prediction gets it wrong. A
 confluent element costs three steps input to output and a transmission cell costs one, so
@@ -4852,10 +4858,8 @@ uncapped 3 by 3 torus (`censored = 0`, max first-repeat `7,803,260` at rule `227
 
 ## The substrate in higher dimensions
 
-Dimensions 77 to 100, which the sweep has not reached. The saved files resume it and the tables
-regenerate over the full range.
-
-The cause of the decline with dimension: log d fits at r squared 0.846 and nothing here says why.
+The cause of the decline with dimension: log d fits at r squared 0.817 over the full range and
+nothing here says why.
 A predictor that beats dimension itself would be the start.
 
 ## The road
@@ -4903,9 +4907,6 @@ transcription.
 Time doubling, which gates any large run and has two formulations that blow up.
 
 ## The multi-ant lattice
-
-The second cause of the pair-bank failure: running each pair alone inside the bank also failed and it
-is not isolated.
 
 A schedule that holds the complement without a tight margin: with a loose schedule it held 11 of 16.
 
@@ -5078,8 +5079,8 @@ memoising block stepper that is exact against a dense stepper on 12 random confi
 The two-state work uses no randomness except in the analyses, where the seed is 20261214. The
 dimension sweep uses seed 20261214 keyed on d, 200 rules per dimension, 20,000 steps, period cap
 2,000, with the budget runs at 60,000 and 200,000 steps and cap 5,000. The 29-state batteries use
-seed 20261214 and no random configuration generation. The only sampled spaces in the paper are the
-five-colour rule census, 20,000 of 3,200,000, and the 4D rule sample, 400 rules.
+seed 20261214 and no random configuration generation. The only sampled space in the paper is the 4D rule sample, 400 rules; the five-colour rule space is
+now closed exhaustively on both protocols (chapter 4).
 
 Step caps are quoted with their numbers wherever they matter: 20,000,000 for the onset distribution
 and the size study, 1,500,000,000 for the lag campaign, 100,000 for the 3D census and 30,000 for the
@@ -5089,6 +5090,7 @@ fair-budget comparison, 200,000 for the 4D extension.
 
 | archive | what it carries | message id |
 |---|---|---|
+| `tests/langton-ant/open-problems/`: `k5census_openplane.c`, `k5census_exact.c`, `search_sideways_copy.c`, `verify_all_open_items.py`, `results/` | the five-colour census, the Duplicate and right-to-left NOT bodies, the sideways Copy search, the spare-layer staircase, the boarding residual and the mixing weight | none: repository, 15 December 2026 |
 | langton.py, ant_census.py, ant_report.py, census.log, ant_results.png | the rule-space census and the damage test | 1a274c58e7a76e8e |
 | r2l-gates zip, results.json | the symmetry variants and the register hand-off | 1a274e6aa6693135 |
 | ant_gate.py.txt, the gate zip | the AND and NOT rebuilt from the vector preprint | 1a2708d4aa0246eb |
@@ -5157,6 +5159,7 @@ and gives the final T10 medians 11,686,376 and 45,048,016.
 30: 1a26fea88c0850ca. 31: 1a26f4f566dfd4e3, 1a26f509dbbc6217, 1a26f4cf1598c925, 1a26fea88c0850ca.
 32: 1a2703f69cabdd56, 1a2703e70717b44e, 1a2707b2c330eacc. 33: 1a26f9630f1908d8, 1a26fb27ac518398, 1a2708d4aa0246eb, 1a2707b2c330eacc, 1a27616fc29660c3,
 1a2761be477cfd69, 1a27636feff2f019. 34 and 35: the union of the above. 36: this chapter.
+4, 8, 9, 11, 16, 21, 32, 34: the 15 December open-problems suite, `tests/langton-ant/open-problems/`, repository only, no message id.
 
 ## What a checker should do first
 

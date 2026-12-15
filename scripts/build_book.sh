@@ -8,4 +8,8 @@ set -e
 cd "$(dirname "$0")/.."
 python3 scripts/place_plates.py
 python3 scripts/build_pdf.py
-python3 scripts/build_ant_walk.py
+if python3 -c "import pypdf, reportlab" >/dev/null 2>&1; then
+  python3 scripts/build_ant_walk.py
+else
+  uv run --with pypdf --with reportlab python3 scripts/build_ant_walk.py
+fi
