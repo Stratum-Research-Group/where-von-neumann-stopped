@@ -1,7 +1,7 @@
 {
   "suite": "15-tape-write-erase",
-  "verdict": "FAIL",
-  "elapsed_s": 0.008,
+  "verdict": "PASS",
+  "elapsed_s": 0.009,
   "checks": [
     {
       "check": "WE-0 14-char alphabet covered",
@@ -24,8 +24,8 @@
     {
       "check": "WE-2b erase -> all 5 cells U & EMPTY read",
       "expected": "True",
-      "measured": "False",
-      "ok": false
+      "measured": "True",
+      "ok": true
     },
     {
       "check": "WE-3 overwrite '1'->erase->'C00' reads 'C00'",
