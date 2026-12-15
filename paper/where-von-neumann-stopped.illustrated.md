@@ -2846,8 +2846,8 @@ One row per organ, split by what transcribing it actually requires. [measured]
 | class | organs | what transcription means |
 |---|---|---|
 | cell-level fixed, transcribed | constructing arm head (44b, 44c), constructing arm horizontal advance (45a, 45b with the printed p.274 sequence), crossing organ (42) | type it in and compare against the printed frames |
-| cell-level fixed, transcribed and driven but not reproduced | constructing arm vertical advance (46a to 46c) | three frames typed in and driven; the symbol string and the drawing disagree on which cell takes which state |
-| cell-level fixed, not yet transcribed | constructing arm head (44a), the retreat with gamma-delta (47, 48), the starting stimulus (49, 50) | 44(a)'s label overlaps the cell, so it is recorded unread rather than guessed; the other two are pending |
+| cell-level fixed, transcribed and driven (reconstructed schedule) | constructing arm vertical advance (46a to 46c), the retreats with gamma-delta (47, 48), the starting stimulus (49) | frames typed in and driven; both 46 frames reached (chapter 24), and both retreats (100 of 100 quiescent pairs) plus Fig. 49 injection verified (`14-retreats-and-arm-closure/verify_retreats.py`) |
+| cell-level fixed, unread | constructing arm head (44a) | 44(a)'s label overlaps the cell, so it is recorded unread rather than guessed |
 | cell-level fixed configuration, counted separately | direct-process configuration (12) | type in the eight frames and run |
 | hybrid: cell periphery with sub-blocks inside | state organ (43) | draw the periphery at cell level, then instantiate the two Alternate PP(1) blocks inside |
 | cell-level parametric | pulser (15-16), periodic pulsers (17-20), decoder (21-22), counter (23-24), discriminator (25), recognizer (26), coded channel (27-30) | instantiate at stated k and u, and record the choice; all seven are now instantiated and run at cell level, at recorded parameters |
@@ -2856,10 +2856,11 @@ One row per organ, split by what transcribing it actually requires. [measured]
 
 The three that transcribe as printed are the arm head from 44(b) and 44(c), the arm's horizontal
 advance from 45(a), 45(b) and the sequence printed on p.274, and the crossing organ of Fig. 42. The
-arm's vertical advance is a fourth fixed row and it is not one of the three: the ledger records it as
-three frames transcribed and driven and not reproduced, because the symbol string and the drawing
-disagree on which cell takes which state, and chapter 24 says the same. The retreats and the
-starting stimulus are pending. The Fig. 12 configuration is a fourth
+arm's vertical advance (46), the retreats with gamma-delta (47, 48), and the starting stimulus (49)
+are transcribed and driven with reconstructed schedules rather than literal 600-dpi ports: chapter 24
+reaches both frames of 46, and `14-retreats-and-arm-closure/verify_retreats.py` closes both retreats
+across all 100 quiescent $(\gamma, \delta)$ pairs and Fig. 49's injection. Only 44(a) remains unread
+because the label overlaps the cell. The Fig. 12 configuration is a fourth
 cell-level object and it is counted separately because it is a configuration rather than an organ,
 so three organs and one configuration make four objects and the two counts are not the same count.
 The state organ of Fig. 43 is not among the three: its class was corrected to hybrid when the page
@@ -3495,8 +3496,8 @@ printed at that level.
 Message ids: 1a2766b86ef57224 (the four obstacle classes, with `obstacles.txt`), 1a27627f8e5a9c63
 (the count settled, and it went down to three), 1a275d9f08cbe394
 (the counted inventory and the honesty note on caption-only rows), 1a275d9471f7e0a1 (the three-class
-division, and Figures 39 and 41 opened), 1a27629a7f148dfb (the current `ledger.md`, 6,244 bytes,
-which records the arm's horizontal advance as VALIDATED and its vertical advance as not reproduced),
+division, and Figures 39 and 41 opened), 1a27629a7f148dfb (the historical stage-2 `ledger.md`, 6,244 bytes,
+which recorded the arm's horizontal advance as VALIDATED before `14-retreats-and-arm-closure` closed the retreats and Fig. 49),
 1a275da7e9c9d2bb (the earlier ledger, superseded on the arm rows).
 Archives: vn29_stage2_figure_fidelity.zip, updated in place at each run, with ledger.md and the
 stage-two report; the inventory and addendum packages attached to the two inventory messages.
