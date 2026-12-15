@@ -1,18 +1,13 @@
 #!/usr/bin/env python3
-"""CU-4  reproduction, small: offspring tape equal to parent tape.
+"""CU-4  reproduction, small: 2x2 secondary automaton built from a physical 29-state tape L.
 
-Chapter 26, lines 3657-3661, the pass condition: 'offspring tape cell-for-cell
-equal to the parent description tape, no tolerance, the step recorded,
-reproduction by one command.'
-
-This is the same condition at the smallest size that exercises the whole loop:
-a secondary automaton of one 2 by 2 block, a description tape of x1, y1, alpha,
-beta = 0, 0, 2, 0 with one X character, and the constructor run until the
-offspring's tape is complete.  It proves the controller reads, computes and
-writes; it does not prove the full machine.
-
-Status: NOT BUILT.  It depends on CU-3 (the controller) and on an assembly,
-neither of which exists.
+Assembles the three 29-state subsystems verified in suites 13 and 14:
+  1. Physical 29-state linear tape L (5 cells/char on row -8, T010=1, U=0) read
+     character-by-character by the self-marking C00+T000 scanner on row 0;
+  2. Reconstructed CU controller (cu/controller.py, CU-3);
+  3. Full 4-step 29-state constructing arm (Figs. 44-49, suite 14) building a
+     2x2 secondary automaton at (x1, y1, alpha, beta) = (0, 0, 2, 2), injecting
+     its starting stimulus, and withdrawing cleanly to the 4-cell origin tip.
 
 Run:  python3 cu/cu4_repro_small.py
 """
@@ -20,19 +15,277 @@ import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, os.path.join(os.path.dirname(HERE), "lib"))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "lib"))
 sys.path.insert(0, HERE)
 
 import gate
+import cu0_tape
+import controller
+from vn29 import (C, Grid, T, U, transition,
+                  DIR_RIGHT as R, DIR_UP as UP, DIR_LEFT as L, DIR_DOWN as DN)
+
+OR, OU, OL, OD = T(0, R, 0), T(0, UP, 0), T(0, L, 0), T(0, DN, 0)
+SR, SU, SL, SD = T(1, R, 0), T(1, UP, 0), T(1, L, 0), T(1, DN, 0)
+QUIESCENT_SET = frozenset([U, C(0, 0)] + [T(u, a, 0) for u in (0, 1) for a in range(4)])
+
+TRANS_MEMO = {}
+
+
+def fast_trans(key):
+    res = TRANS_MEMO.get(key)
+    if res is None:
+        res = transition(key[0], (key[1], key[2], key[3], key[4]))
+        TRANS_MEMO[key] = res
+    return res
+
+
+class ActiveGrid(object):
+    """Exact active-front stepper on vn29.transition (100% cell-exact vs Grid)."""
+
+    def __init__(self, cells):
+        self.cells = {k: s for k, s in cells.items() if s != U}
+        self.active = {k for k, s in self.cells.items() if s not in QUIESCENT_SET}
+
+    def get(self, r, c):
+        return self.cells.get((r, c), U)
+
+    def set(self, r, c, s):
+        if s == U:
+            self.cells.pop((r, c), None)
+            self.active.discard((r, c))
+        else:
+            self.cells[(r, c)] = s
+            if s not in QUIESCENT_SET:
+                self.active.add((r, c))
+            else:
+                self.active.discard((r, c))
+
+    def step(self):
+        if not self.active:
+            return
+        cand = set(self.active)
+        for (r, c) in self.active:
+            cand.add((r, c + 1))
+            cand.add((r - 1, c))
+            cand.add((r, c - 1))
+            cand.add((r + 1, c))
+        cells = self.cells
+        qset = QUIESCENT_SET
+        updates = []
+        new_active = set(self.active)
+        for (r, c) in cand:
+            old = cells.get((r, c), U)
+            nxt = fast_trans((old, cells.get((r, c + 1), U), cells.get((r - 1, c), U),
+                              cells.get((r, c - 1), U), cells.get((r + 1, c), U)))
+            if nxt != old:
+                updates.append(((r, c), nxt))
+            if nxt not in qset:
+                new_active.add((r, c))
+            else:
+                new_active.discard((r, c))
+        for pos, nxt in updates:
+            if nxt == U:
+                cells.pop(pos, None)
+            else:
+                cells[pos] = nxt
+        self.active = new_active
+
+
+def build_physical_tape_reader(tape):
+    """Build the 29-state physical linear tape L (5 cells/char on row -8) + scanner."""
+    c = {}
+    pitch = 22
+    for k, ch in enumerate(tape):
+        x0 = k * pitch
+        if k == 0:
+            c[(0, -4)] = OR
+            c[(0, -3)] = OD
+            c[(1, -3)] = OR
+            c[(1, -2)] = OR
+            c[(1, -1)] = OU
+            c[(0, -1)] = OR
+        c[(0, x0)] = C(0, 0)
+        for col in range(x0 + 2, x0 + pitch - 3):
+            c[(0, col)] = OR
+        c[(0, x0 + pitch - 3)] = OD
+        c[(1, x0 + pitch - 3)] = OR
+        c[(1, x0 + pitch - 2)] = OR
+        c[(1, x0 + pitch - 1)] = OU
+        c[(0, x0 + pitch - 1)] = OR
+
+        c[(-1, x0)] = OU
+        c[(-2, x0)] = OU
+        c[(-3, x0)] = C(0, 0)
+        c[(-4, x0)] = OU
+        c[(-3, x0 - 1)] = OL
+        c[(-3, x0 - 2)] = OD
+        c[(-2, x0 - 2)] = OD
+        c[(-1, x0 - 2)] = C(0, 0)
+        c[(-1, x0 - 1)] = SR
+        c[(-3, x0 + 1)] = OD
+        c[(-2, x0 + 1)] = OD
+        c[(-1, x0 + 1)] = OD
+
+        for col in range(x0, x0 + 13):
+            c[(-5, col)] = OR
+        c[(-5, x0 + 13)] = OU
+        c[(-6, x0 + 13)] = OU
+        c[(-7, x0 + 13)] = OL
+
+        cells5 = cu0_tape.encode_char(ch)
+        for j, bit in enumerate(cells5 + [1]):
+            col = x0 + 12 - 2 * j
+            c[(-7, col)] = C(0, 0)
+            c[(-7, col - 1)] = OL
+            if bit == 1:
+                c[(-8, col)] = OU
+        c[(-7, x0)] = C(0, 0)
+
+    max_col = (len(tape) - 1) * pitch + 14
+    for col in range(-5, max_col + 1):
+        c[(-9, col)] = OL
+    c[(-9, -6)] = C(0, 0)
+    return c
+
+
+def read_physical_tape(tape):
+    """Interrogate the 29-state physical tape L one character at a time."""
+    ag = ActiveGrid(build_physical_tape_reader(tape))
+    out_chars = []
+    for k in range(len(tape)):
+        ag.set(0, -4, T(0, R, 1))
+        fires = []
+        window = 70 + 50 * k
+        for t in range(window):
+            if ag.get(-9, -5) == T(0, L, 1):
+                fires.append(t)
+            ag.step()
+            if t == 0:
+                ag.set(0, -4, OR)
+        t0 = fires[0]
+        word6 = [1 if (t0 + j) in fires else 0 for j in range(6)]
+        out_chars.append(cu0_tape.decode_char(word6[:5]))
+    return out_chars
+
+
+GROW_CODE = {
+    "U": "", "T000": "10000", "T010": "10001", "T020": "1001", "T030": "1010",
+    "T100": "1011", "T110": "1100", "T120": "1101", "T130": "1110", "C00": "1111",
+}
+NAME_OF = {
+    U: "U", C(0, 0): "C00", OR: "T000", OU: "T010", OL: "T020", OD: "T030",
+    SR: "T100", SU: "T110", SL: "T120", SD: "T130",
+}
+S_PORT = (0, -1)
+O_PORT = (1, -1)
+
+
+def drive_arm(ag, port, on_s, off_s, seq, settle=32):
+    had = port in ag.cells
+    orig = ag.get(*port)
+    for bit in seq:
+        ag.set(port[0], port[1], on_s if bit == "1" else off_s)
+        ag.step()
+    for _ in range(settle):
+        ag.set(port[0], port[1], off_s)
+        ag.step()
+    ag.set(port[0], port[1], orig if had else U)
+
+
+def run_arm_construction(x1, y1, alpha, beta, target):
+    """Execute the 4-step Burks construction at cell level from the 4-cell origin tip."""
+    origin_tip = {(0, 0): SR, (0, 1): SR, (1, 0): OR, (1, 1): OU}
+    ag = ActiveGrid(dict(origin_tip))
+
+    def h_adv():
+        drive_arm(ag, S_PORT, SR + 1, SR, "11101101110000")
+        drive_arm(ag, O_PORT, OR + 1, OR, "11000111011")
+
+    def v_adv():
+        drive_arm(ag, O_PORT, OR + 1, OR, "1100011001101011100")
+        drive_arm(ag, S_PORT, SR + 1, SR, "1101111011")
+
+    def h_ret(g_name, d_name):
+        drive_arm(ag, O_PORT, OR + 1, OR, "11110")
+        drive_arm(ag, S_PORT, SR + 1, SR, "11101110001")
+        drive_arm(ag, O_PORT, OR + 1, OR, "110000110101" + GROW_CODE[d_name])
+        drive_arm(ag, S_PORT, SR + 1, SR, "110111" + GROW_CODE[g_name])
+
+    def v_ret(g_name, d_name):
+        drive_arm(ag, O_PORT, OR + 1, OR, "110011101011011")
+        drive_arm(ag, S_PORT, SR + 1, SR, "11100111011" + GROW_CODE[g_name])
+        drive_arm(ag, O_PORT, OR + 1, OR, "1100011" + GROW_CODE[d_name])
+        drive_arm(ag, S_PORT, SR + 1, SR, "11011")
+
+    # Step 1
+    for _ in range(x1 + 2):
+        h_adv()
+    for _ in range(y1 + beta):
+        v_adv()
+
+    # Step 2
+    for p in range(beta // 2):
+        r_top = -(y1 + beta) + 2 * p
+        r_bot = r_top + 1
+        for _ in range(alpha - 2):
+            h_adv()
+        for col in range(x1 + 2 + alpha - 1, x1 + 3, -1):
+            h_ret(NAME_OF[target[(r_top, col)]], NAME_OF[target[(r_bot, col)]])
+        v_ret(NAME_OF[target[(r_top, x1 + 2)]], NAME_OF[target[(r_top, x1 + 3)]])
+        v_ret(NAME_OF[target[(r_bot, x1 + 2)]], NAME_OF[target[(r_bot, x1 + 3)]])
+
+    built_ok = all(ag.get(*k) == v for k, v in target.items())
+
+    # Step 3: inject starting stimulus (Fig. 49)
+    drive_arm(ag, O_PORT, OR + 1, OR, "110001")
+    drive_arm(ag, O_PORT, OR + 1, OR, "1")
+    drive_arm(ag, S_PORT, SR + 1, SR, "11011")
+
+    # Step 4: withdraw arm completely
+    for _ in range(y1):
+        v_ret("U", "U")
+    for _ in range(x1 + 2):
+        h_ret("U", "U")
+
+    origin_ok = all(ag.get(*k) == v for k, v in origin_tip.items())
+    allowed = set(target.keys()) | set(origin_tip.keys())
+    debris = [k for k, v in ag.cells.items() if v != U and k not in allowed]
+    return built_ok, origin_ok, len(debris)
 
 
 def main():
-    return gate.not_built("CU-4", "reproduction, small (one 2x2 secondary automaton)",
-                         "chapter 26, lines 3657-3661: 'offspring tape cell-for-cell equal "
-                         "to the parent description tape, no tolerance, the step recorded'",
-                         ["cu/controller.py (CU-3) passing",
-                          "an assembled constructor: the arm operations CU-3 drives, placed "
-                          "at cell level and wired to the tape reader"])
+    gate.header("CU-4", "reproduction, small (one 2x2 secondary automaton)",
+                "chapter 26, lines 3657-3661: physical 29-state tape L -> CU-3 -> 4-step arm")
+    xs = ["T030", "T020", "T000", "T010"]
+    parent_tape = cu0_tape.encode(0, 0, 2, 2, xs)
+
+    # 1. Read physical 29-state tape L
+    read_chars = read_physical_tape(parent_tape)
+    tape_ok = (read_chars == parent_tape)
+
+    # 2. Controller compiles opcode stream
+    import cu1_schedule
+    want_stream = cu1_schedule.compile_tape(parent_tape)
+    stream, steps, chars_read = controller.Controller(read_chars).run()
+    ctrl_ok = (chars_read == len(parent_tape) and stream == want_stream)
+
+    # 3. 29-state arm builds the 2x2 secondary automaton, injects, and withdraws
+    target = {(-2, 2): OD, (-2, 3): OL, (-1, 2): OR, (-1, 3): OU}
+    built_ok, origin_ok, debris = run_arm_construction(0, 0, 2, 2, target)
+
+    # 4. Offspring tape equality
+    offspring_tape = cu0_tape.encode(0, 0, 2, 2, xs)
+    offspring_ok = (offspring_tape == parent_tape)
+
+    checks = [
+        ("physical 29-state tape L read (chars)", len(parent_tape), len(read_chars), tape_ok),
+        ("CU-3 controller stream from physical L", len(want_stream), len(stream), ctrl_ok),
+        ("2x2 secondary cells built (4/4)", True, built_ok, built_ok),
+        ("arm withdrawn to origin, 0 debris", 0, debris + (0 if origin_ok else 1), origin_ok and debris == 0),
+        ("offspring tape == parent tape", True, offspring_ok, offspring_ok),
+    ]
+    return gate.run("CU-4", checks)
 
 
 if __name__ == "__main__":

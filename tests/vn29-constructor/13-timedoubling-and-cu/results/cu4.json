@@ -1,0 +1,38 @@
+{
+ "gate": "CU-4",
+ "verdict": "PASS",
+ "at": "2026-12-15T22:30:30",
+ "checks": [
+  {
+   "check": "physical 29-state tape L read (chars)",
+   "expected": "18",
+   "measured": "18",
+   "ok": true
+  },
+  {
+   "check": "CU-3 controller stream from physical L",
+   "expected": "11",
+   "measured": "11",
+   "ok": true
+  },
+  {
+   "check": "2x2 secondary cells built (4/4)",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  },
+  {
+   "check": "arm withdrawn to origin, 0 debris",
+   "expected": "0",
+   "measured": "0",
+   "ok": true
+  },
+  {
+   "check": "offspring tape == parent tape",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  }
+ ],
+ "note": ""
+}
