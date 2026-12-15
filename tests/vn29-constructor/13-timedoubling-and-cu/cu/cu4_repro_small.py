@@ -155,9 +155,9 @@ def build_physical_tape_reader(tape):
     return c
 
 
-def read_physical_tape(tape):
+def read_physical_tape(tape, cells=None):
     """Interrogate the 29-state physical tape L one character at a time."""
-    ag = ActiveGrid(build_physical_tape_reader(tape))
+    ag = ActiveGrid(build_physical_tape_reader(tape) if cells is None else cells)
     out_chars = []
     for k in range(len(tape)):
         ag.set(0, -4, T(0, R, 1))
@@ -171,7 +171,10 @@ def read_physical_tape(tape):
                 ag.set(0, -4, OR)
         t0 = fires[0]
         word6 = [1 if (t0 + j) in fires else 0 for j in range(6)]
-        out_chars.append(cu0_tape.decode_char(word6[:5]))
+        try:
+            out_chars.append(cu0_tape.decode_char(word6[:5]))
+        except ValueError:
+            out_chars.append("ERR")
     return out_chars
 
 
@@ -287,28 +290,13 @@ def main():
     offspring_read = read_physical_tape(offspring_tape)
     offspring_ok = (offspring_read == parent_tape)
 
-    # 5. 1-cell mutation negative control on the physical offspring tape
+    # 5. 1-cell mutation negative control via the SAME read_physical_tape function
     mut_cells = build_physical_tape_reader(offspring_tape)
     mut_pos = next(k for k, v in sorted(mut_cells.items()) if k[0] == -8 and 4 <= k[1] <= 10 and v == OU)
     mut_cells[mut_pos] = U
-    ag_mut = ActiveGrid(mut_cells)
-    mut_chars = []
-    for k in range(len(offspring_tape)):
-        ag_mut.set(0, -4, T(0, R, 1))
-        fires = []
-        for t in range(70 + 50 * k):
-            if ag_mut.get(-9, -5) == T(0, L, 1):
-                fires.append(t)
-            ag_mut.step()
-            if t == 0:
-                ag_mut.set(0, -4, OR)
-        t0 = fires[0]
-        word6 = [1 if (t0 + j) in fires else 0 for j in range(6)]
-        try:
-            mut_chars.append(cu0_tape.decode_char(word6[:5]))
-        except ValueError:
-            mut_chars.append("ERR")
-    mut_detected = (mut_chars != parent_tape)
+    mut_chars = read_physical_tape(offspring_tape, cells=mut_cells)
+    diff_count = sum(1 for a, b in zip(mut_chars, parent_tape) if a != b)
+    mut_detected = (diff_count == 1)
 
     checks = [
         ("physical 29-state tape L read (chars)", len(parent_tape), len(read_chars), tape_ok),
@@ -316,7 +304,7 @@ def main():
         ("2x2 secondary cells built (4/4)", True, built_ok, built_ok),
         ("arm withdrawn to origin, 0 debris", 0, debris + (0 if origin_ok else 1), origin_ok and debris == 0),
         ("offspring physical tape read-back == parent", True, offspring_ok, offspring_ok),
-        ("1-cell mutation on offspring L detected", True, mut_detected, mut_detected),
+        ("1-cell mutation differs at 1 of 18 chars", 1, diff_count, mut_detected),
     ]
     return gate.run("CU-4", checks)
 

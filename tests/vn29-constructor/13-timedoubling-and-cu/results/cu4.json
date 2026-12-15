@@ -1,7 +1,7 @@
 {
  "gate": "CU-4",
  "verdict": "PASS",
- "at": "2026-12-15T22:34:45",
+ "at": "2026-12-15T22:38:00",
  "checks": [
   {
    "check": "physical 29-state tape L read (chars)",
@@ -34,9 +34,9 @@
    "ok": true
   },
   {
-   "check": "1-cell mutation on offspring L detected",
-   "expected": "True",
-   "measured": "True",
+   "check": "1-cell mutation differs at 1 of 18 chars",
+   "expected": "1",
+   "measured": "1",
    "ok": true
   }
  ],
