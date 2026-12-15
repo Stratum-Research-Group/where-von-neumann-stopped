@@ -3694,7 +3694,7 @@ thousand steps, losing only on the smallest. [measured]
 
 ## Time doubling
 
-First attempted in two formulations that both blew up, and the reason was a design obstruction rather than a missing afternoon (`### The law behind it`, below). Time doubling was bounded engineering with the dense stepper as an oracle, to be finished before any large run: it gates the 4.1-year figure, not the design. [measured]
+First attempted in two formulations that both blew up, and the reason was a design obstruction rather than a missing afternoon (`### The law behind it`, below). A sliding-window recursion needs a window that grows with the number of doublings, so the sub-problem count is exponential; an aligned-tree recursion needs the node's parent for context, which means restructuring the engine around a tree with parents. Time doubling was bounded engineering with the dense stepper as an oracle, to be finished before any large run: it gates the 4.1-year figure, not the design. [measured]
 
 Finishing it is four conditions (`tests/vn29-constructor/13-timedoubling-and-cu/`, `lib/hashdouble.py`). A claim that time doubling is finished names which of them it rests on.
 
