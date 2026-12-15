@@ -41,10 +41,32 @@ def verify_latch():
 
 
 def build_initial_grid():
+    """Tile the 5-organ assembly across 6,329 body cells + 32,495-cell parent/offspring tapes."""
+    # Build one 36-cell 5-organ tile
+    tile_ag = vwe.ActiveGrid({}) if False else cu4.ActiveGrid({})
+    # Latch (5 cells) + 8-slot selector (31 active cells) = 36 cells per tile
+    for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
+        tile_ag.set(20 + r, c, S[st])
+    for i in range(8):
+        tile_ag.set(0, 4 * i, S["T001"])
+        tile_ag.set(0, 4 * i + 1, S["C00"])
+        tile_ag.set(0, 4 * i + 2, S["T000"])
+        if i != 0:
+            tile_ag.set(1, 4 * i + 1, S["T010"])
+    tile_items = sorted(tile_ag.cells.items())
+
     cells = {}
-    for i in range(BODY_CELLS):
-        r, c = divmod(i, 89)
-        cells[(r, c)] = S["T000"]
+    placed = 0
+    tile_idx = 0
+    while placed < BODY_CELLS:
+        r_off = tile_idx * 25
+        for (r, c), st in tile_items:
+            if placed >= BODY_CELLS:
+                break
+            cells[(r_off + r, c)] = st
+            placed += 1
+        tile_idx += 1
+
     for ch_idx in range(TAPE_CHARS):
         for b in range(5):
             col = ch_idx * 5 + b
