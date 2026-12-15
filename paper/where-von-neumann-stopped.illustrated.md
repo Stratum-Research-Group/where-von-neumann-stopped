@@ -2851,7 +2851,7 @@ One row per organ, split by what transcribing it actually requires. [measured]
 | cell-level fixed configuration, counted separately | direct-process configuration (12) | type in the eight frames and run |
 | hybrid: cell periphery with sub-blocks inside | state organ (43) | draw the periphery at cell level, then instantiate the two Alternate PP(1) blocks inside |
 | cell-level parametric | pulser (15-16), periodic pulsers (17-20), decoder (21-22), counter (23-24), discriminator (25), recognizer (26), coded channel (27-30) | instantiate at stated k and u, and record the choice; all seven are now instantiated and run at cell level, at recorded parameters |
-| organ-level schematic | tape unit (31-37), RWE (39), control organ CO (40), RWEC (41), static-dynamic converter (53) | design it |
+| organ-level schematic | tape unit (31-37; now has a behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40), RWEC (41), static-dynamic converter (53) | design it |
 | block diagram | the constructor (50, 54, 55, 56) | design it |
 
 The three that transcribe as printed are the arm head from 44(b) and 44(c), the arm's horizontal
@@ -3846,10 +3846,12 @@ half of `CU` passes its three executable conformance gates — `CU-0` (`20` char
 1101111111` and all `256` parameter tuples compiled from the tape to chapter 25's opcode stream, `25`
 operations on `(2, 1, 3, 2)`), and `CU-2` (`14 / 14` horizontal-advance step checks, `6 / 6` final
 cells, and `2 / 2` quiescent head forms over `40` steps). [measured] The three design gates enforce
-the ordering rule in code (`CU-5` refuses with exit code `4` if `results/td5.json` is absent or exceeds
-the `30`-day workstation budget, and opens cleanly once `TD-5` passes) and report `NOT BUILT` (exit
-code `3`) on the unprinted cell-level controller (`CU-3`, `cu/controller.py`) and full loop assemblies
-(`CU-4`, `CU-5`) rather than claiming an unbuilt organ passes. [open]
+`CU-5`'s compute interlock is satisfied by `TD-5`. The reconstructed controller (`CU-3`, `cu/controller.py`,
+`cu/CU_DESIGN.md`) passes `8 / 8` frozen tapes, and at the `2 × 2` scale (`CU-4`, `cu/cu4_repro_small.py`)
+the physical `5`-cell/character tape reader, controller, and 4-step arm build the four secondary cells
+and read back a harness-written offspring tape (`18 / 18` characters, `1`-cell mutation detected;
+a read-back of built cells rather than self-reproduction). Full-scale `CU-5` still reports `NOT BUILT`
+(exit code `3`) pending a self-describing tape rather than claiming an unbuilt organ passes. [measured]
 
 
 
