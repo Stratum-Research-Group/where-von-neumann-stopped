@@ -1,0 +1,90 @@
+Where von Neumann Stopped - plates through the paper, and the reader as the ant
+15 December 2026
+
+THE BUILD
+Your 102-page build is 116 pages with the plates and the ant. Same engine: markdown-it into
+paper/style.css, headless Chromium to A4. This sits on top of your latest commit (the seven
+open problems closed), rebased so nothing of yours was rewritten: your text is taken whole,
+and the plate blocks are re-inserted immediately before the chapter headings they belong to.
+Your 21 figures are still 21, still numbered 1 to 21, and no prose was changed.
+
+THE PLATES
+Ten of the sixteen textless drawings, each on a page of its own at a chapter boundary.
+No caption, no number, no running head, no folio. They are not figures: they are not
+numbered and they appear in neither the Figures list nor the Contents.
+
+They are rendered on white, not on the cover paper. The ground of a light plate is now
+the ground of the page, so no panel edge shows inside the white page. Same drawings, same
+ink, same geometry, 2480x3508 at 300 dpi. The zip holds all sixteen on white, including
+the ones not used.
+
+  plate                                  before    why there
+  cover-01 pulse on a wire               ch 2      the pulse is the transmission state in motion,
+                                                   and ch 2 is where a state has to carry a direction
+  cover-09 two-colour descent            ch 4      ch 4 is the colour count: two grounds, and what a
+                                                   read costs on them
+  cover-03 Langton's ant, 200 steps      ch 7      Part II opens on the rule; the ant's own run is
+                                                   the first thing the part should show
+  cover-13 impossible crossing           ch 11     the Cross gate chapter closes the sideways tape
+                                                   that does not exist: an object that cannot be built
+  cover-11 the grid as a room            ch 16     the machine lifted into three dimensions: the
+                                                   lattice read as a space you could stand in
+  cover-05 tape and highway              ch 20     the highway chapter, and the staircase leaving the
+                                                   tape it restores
+  cover-02 29-state specimen             ch 22     Part IV opens on the 29-state machine: the whole
+                                                   alphabet as a specimen sheet
+  cover-12 the constructor draws itself  ch 25     the construction algorithm printed in full: the
+                                                   machine building the copy that feeds it
+  cover-15 constellation                 ch 29     the slope wave and the infinite cloud: the states
+                                                   as a sky rather than a grid
+  cover-16 door in the grid              ch 34     the back matter opens; a door standing open, and
+                                                   the tape running through it
+
+Three of the ten fall on part openings (II, IV, back matter), so they read as frontispieces
+for the part as well as breaks between chapters. Spacing runs 2, 3, 4, 5, 4, 2, 3, 4, 5
+chapters apart, driven by where the argument changes gear rather than by an interval.
+
+Held back, and why:
+  10 statement of extent   a framed colophon of numerals. It is the one plate that reads as
+                           running text, and it is the emptiest of the set.
+  14 type dissolving       it carries the word "Stopped" set in type. If you want it, it sits
+                           best immediately before ch 26, where the construction unit stops.
+  04 crossing organ        ch 11 and 23 already carry the crossing organ as Figure 17; a
+                           full-page version beside it would repeat the figure.
+  06 three-stage counter   same reason: Figure 15 is that drawing.
+  07, 08                   the pulse again, and a measure of ticks with almost nothing on it.
+
+The plates print inside the text block (174 mm wide, 246 mm tall), not full bleed, so
+nothing is lost to a printer's unprintable edge.
+
+THE ANT
+In the back matter only, from the first page of chapter 34 to the last page of the book
+(pp. 107-116). Langton's rule exactly as chapter 7 states it: read the colour of the cell
+you are on, turn right on white and left on black, flip the cell, step forward. One page
+turn is one step, so the board on any page is the state after that many steps. Nothing is
+drawn by hand and nothing is invented.
+
+The board is 7 by 7 cells at 2 mm, in the foot margin bottom right, clear of the centred
+folio and below the text block. No labels, no step numerals, no caption. The cell flipped
+on that page is outlined in the accent so the step is visible; the ant is the small square
+with the arrow. Nine steps in all, and the walk finishes on the last page of the book,
+small enough to see whole.
+
+If you want the walk longer, change START_ANCHOR in scripts/build_ant_walk.py to the first
+line of chapter 27 and it starts at the top of Part V instead: 31 steps, and the figure by
+the end is a 5 by 5 clump rather than a 3 by 3 one. Two plate pages fall inside that range
+(pp. 91 and 106); the boards skip them and the step count follows the page, not the board.
+
+HOW TO REBUILD
+  sh scripts/build_book.sh
+
+That runs place_plates.py (idempotent, anchored to chapter headings), build_pdf.py, then
+build_ant_walk.py. To change the map, edit PLACEMENTS in scripts/place_plates.py and run
+the same command.
+
+THE COMMIT
+bcd288b on top of b5fa6c6, in a clone of the published repo. Apply with:
+
+  git am 0001-Ten-textless-plates-as-full-page-breaks-and-the-read.patch
+
+The patch carries the plates, the scripts, the CSS, the markdown and the rebuilt PDF.

@@ -375,3 +375,34 @@ figcaption .src {
   color: #64748b;
   font-size: 7.3pt;
 }
+
+/* ---------------------------------------------------------------------------
+   Full-page plates: the textless cover drawings, set as visual breaks through
+   the paper. Each one is a page of its own, the drawing alone. No caption, no
+   figure number, no running head and no folio. They are not figures: they are
+   not numbered and they appear in neither the Figures list nor the Contents.
+   --------------------------------------------------------------------------- */
+@page plate {
+  @top-left { content: none; }
+  @top-right { content: none; }
+  @bottom-center { content: none; }
+}
+
+div.plate {
+  page: plate;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  break-before: page;
+  break-after: page;
+  page-break-before: always;
+  page-break-after: always;
+}
+
+div.plate img {
+  display: block;
+  width: 100%;
+  max-width: 174mm;
+  height: auto;
+  margin: 0 auto;
+}

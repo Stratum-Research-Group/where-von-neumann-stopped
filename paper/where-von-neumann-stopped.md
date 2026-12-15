@@ -291,6 +291,12 @@ validations); stage-two report section 1.7 and ledger.md (arm head, ten quiescen
 forty steps).
 
 
+
+
+<!-- plate cover-01-pulse-on-a-wire-textless-white-b3d4e97f.png -->
+<div class="plate"><img src="plates/cover-01-pulse-on-a-wire-textless-white-b3d4e97f.png" alt=""></div>
+<!-- /plate -->
+
 # 2 Transmission states, ordinary and special, and why they exist
 
 This chapter explains the part of von Neumann's alphabet with no analogue in Langton's ant, and
@@ -510,6 +516,12 @@ Where the numbers appear: the stage-two report, which each run rewrites in place
 message that carried the run: nine for nine in 1a27628e9d8ee0b6, the five sub-sequences in
 1a27629a7f148dfb, the decode and the arm advance in 1a276288e103440f.
 
+
+
+
+<!-- plate cover-09-two-colour-descent-textless-white-0ce97fd3.png -->
+<div class="plate"><img src="plates/cover-09-two-colour-descent-textless-white-0ce97fd3.png" alt=""></div>
+<!-- /plate -->
 
 # 4 Colour count, and what a read costs
 
@@ -892,6 +904,12 @@ No new measurement. Each row names its chapter, and each chapter names its messa
 scripts and command in its own reproduction block. The proven rows are arguments in chapters 4 and
 5; the measured rows are counts over the full class named beside them.
 
+
+
+
+<!-- plate cover-03-langtons-ant-textless-white-b7504afa.png -->
+<div class="plate"><img src="plates/cover-03-langtons-ant-textless-white-b7504afa.png" alt=""></div>
+<!-- /plate -->
 
 # 7 The rule, the ant, and the conventions
 
@@ -1384,6 +1402,12 @@ Where the numbers appear: report.txt (513 cells and their split, 834 and 978 ste
 per hop), analysis.txt (the measurement sweep from two to six positions), layout.txt (the ASCII
 layout) and lattice.json (the drawn cells).
 
+
+
+
+<!-- plate cover-13-impossible-crossing-textless-white-243a7f33.png -->
+<div class="plate"><img src="plates/cover-13-impossible-crossing-textless-white-243a7f33.png" alt=""></div>
+<!-- /plate -->
 
 # 11 The Cross gate, and the sideways tape that does not exist
 
@@ -1895,6 +1919,12 @@ Where the numbers appear: report.txt, the loose attachment of 1a275ba6c85021bd, 
 the 14 trials and the table of endpoints.
 
 
+
+
+<!-- plate cover-11-the-grid-as-a-room-textless-white-09bc212f.png -->
+<div class="plate"><img src="plates/cover-11-the-grid-as-a-room-textless-white-09bc212f.png" alt=""></div>
+<!-- /plate -->
+
 # 16 The machine lifted: three dimensions
 
 This chapter establishes what happens to the machine when the lattice gains a dimension. The short
@@ -2322,6 +2352,12 @@ Archives, scripts and commands: see the reproduction blocks of chapters 4, 10, 1
 this chapter summarises. No new run is reported here.
 
 
+
+
+<!-- plate cover-05-tape-and-highway-textless-white-96c9ebc7.png -->
+<div class="plate"><img src="plates/cover-05-tape-and-highway-textless-white-96c9ebc7.png" alt=""></div>
+<!-- /plate -->
+
 # 20 The highway as the one self-restoring tape
 
 This chapter establishes the structure the title turns on. The highway reads a fixed set of cells
@@ -2568,6 +2604,12 @@ Where the numbers appear: clearance report sections 1 and 2 (the theorem, the 40
 slope); the certificate email for 0 of 500 and the RRLL/RLLR result; the census report for the 415
 to more than 8,000 step recovery.
 
+
+
+
+<!-- plate cover-02-29-state-specimen-textless-white-e86883e6.png -->
+<div class="plate"><img src="plates/cover-02-29-state-specimen-textless-white-e86883e6.png" alt=""></div>
+<!-- /plate -->
 
 # 22 The 29-state machine
 
@@ -3525,6 +3567,12 @@ arm and its frame B mismatch are in `arm_from_machine.py`, whose status is recor
 `provenance_audit.txt`, message 1a278aeda89b7a9a.
 
 
+
+
+<!-- plate cover-12-the-constructor-draws-itself-textless-white-65be5d8e.png -->
+<div class="plate"><img src="plates/cover-12-the-constructor-draws-itself-textless-white-65be5d8e.png" alt=""></div>
+<!-- /plate -->
+
 # 25 The construction algorithm, printed in full
 
 This chapter establishes what the book does specify about construction, and it corrects the
@@ -3847,6 +3895,12 @@ repeat counts by up to 6 per window.
 Where the numbers appear: the onset report's distribution table and its prelude section; version 3
 section 5 for the distribution and section 10 for the prelude.
 
+
+
+
+<!-- plate cover-15-constellation-textless-white-66fad69f.png -->
+<div class="plate"><img src="plates/cover-15-constellation-textless-white-66fad69f.png" alt=""></div>
+<!-- /plate -->
 
 # 29 The slope wave, and the infinite cloud
 
@@ -4580,6 +4634,12 @@ Where the numbers appear: the 10,000-run table and the prelude table in section 
 the gate truth tables in `results.json`; the small-end regression and the Sobol and Morris tables in
 `tables_sobol_morris.txt` and `summary_all.txt`.
 
+
+
+
+<!-- plate cover-16-door-in-the-grid-textless-white-ef9397cc.png -->
+<div class="plate"><img src="plates/cover-16-door-in-the-grid-textless-white-ef9397cc.png" alt=""></div>
+<!-- /plate -->
 
 # 34 Open problems
 
