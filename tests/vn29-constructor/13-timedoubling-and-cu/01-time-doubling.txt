@@ -1,0 +1,238 @@
+01  STEP 1 OF 2: TIME DOUBLING
+All line numbers are lines of paper/where-von-neumann-stopped.md at 6d113f8.
+
+
+1. WHAT THE PAPER SAYS TIME DOUBLING REQUIRES
+
+The paper does not define time doubling as a method. It states three things
+about it and nothing else: the obstruction, the relation that settles it, and
+where it sits in the order of work.
+
+Chapter 26, lines 3689-3698, section "Time doubling", quoted in full:
+
+  "Attempted, not finished, and the reason is worth recording because it is a
+   design obstruction rather than a missing afternoon. Two formulations were
+   worked through and both blow up. [measured]
+
+   A sliding-window recursion needs a window that grows with the number of
+   doublings, so the sub-problem count is exponential. An aligned-tree
+   recursion needs the node's parent for context, which means restructuring the
+   engine around a tree with parents, and a half-finished version would be a
+   fast simulator whose results could not be trusted."
+
+Chapter 26, lines 3699-3700, the position:
+
+  "So the position is: time doubling is bounded engineering with the dense
+   stepper as an oracle, and it should be finished before any large run. It
+   gates the 4.1-year figure, not the design."
+
+Chapter 26, lines 3678-3679, what it is for:
+
+  "That is an upper bound on what this implementation needs and not a verdict:
+   time doubling collapses exactly the empty space the offspring grows into, and
+   that is where most of the work goes."
+
+Chapter 34, line 4765, the open item itself:
+
+  "Time doubling, which gates any large run and has two formulations that blow
+   up."
+
+So the paper states exactly three requirements and no more:
+  (a) the dense stepper is the oracle -- agreement with it is what "correct"
+      means for a faster stepper;
+  (b) the two named obstructions must be gone: no window that grows with the
+      doubling count, no node that needs its parent;
+  (c) it must be finished before any large run, because it gates the 4.1-year
+      figure (4.0e14 cell-steps at chapter 26, line 3677).
+
+
+2. WHAT THE PAPER DOES NOT SAY, AND WHAT THIS PACKAGE HAD TO DECIDE
+
+Flagged, not resolved silently. Four things are missing and each one changes
+what "finished" means:
+
+  (i)   No acceptance threshold. The paper says "bounded engineering" and
+        "finished" and gives no speedup, no step count, no memory bound, and no
+        statement of what a finished stepper must beat. The only stated
+        acceptance relation is agreement with the dense oracle.
+  (ii)  No corpus. Nothing says which patterns the oracle comparison runs on, or
+        how many steps it must reach.
+  (iii) No statement of which of the two blown-up formulations to pursue. The
+        paper reports that both blew up and stops there.
+  (iv)  No statement whether the memoising block stepper already in the
+        repository counts. tests/vn29-constructor/02-standalone-crossing-arm-
+        timedoubling/timedoubling.py is a memoising block stepper with a
+        doubling schedule, and its own docstring says the recursion is "NOT
+        implemented here". The paper's benchmark table (chapter 26, lines
+        3671-3674) measures that engine at 5.7e5 to 3.1e6 cell-steps/s. Whether
+        that engine is time doubling, or only its floor, is not stated.
+
+What this package did about it, stated as the package's choice and not as the
+paper's reading:
+
+  - (i) and (ii): the gates test the oracle relation on a frozen corpus at every
+    step count the dense stepper can still reach on a workstation, and report
+    the speedup rather than passing or failing on it. A speedup threshold would
+    be invented, so there is none. TD-5's 30-day budget is the package's, and it
+    is labelled as such in the gate's own output.
+  - (iii): the package implements the aligned-tree recursion, because it is the
+    one whose obstruction can be tested structurally (branching factor, no
+    parent argument) rather than by a timing. The sliding-window formulation is
+    not attempted. If the recursion fails its structural gates, the paper's
+    other formulation is still open and this package does not close it.
+  - (iv): the package treats the memoising block stepper as a floor, not as
+    time doubling, because the paper's own sentence names the recursive
+    transition function as the thing that is not finished. That is a reading and
+    it is flagged here for you to overrule.
+
+If you disagree with any of the four, the gates still run; what changes is which
+ones you treat as the acceptance test.
+
+
+3. THE PROTOCOL, FIXED BEFORE ANY RUN
+
+P1. Oracle. lib/vn29.py is the dense stepper and the only definition of correct.
+    It is the repository's own engine at 6d113f8, unmodified.
+P2. Corpus. Four patterns, all frozen and digested in TD-0: the crossing organ
+    of Fig. 42(a) (chapter 23's three transcribed organs include it; 56 cells),
+    the Fig. 12 direct-process configuration at time 0 (5 cells, chapter 23),
+    the arm's Fig. 45(a) block with its s port (chapter 24), and a seeded 16x16
+    quiescent pattern. Two of the four are the paper's own; the seeded one is
+    there so exactness does not rest on transcriptions alone.
+P3. Exactness. For every pattern and every step count 2^m the dense stepper can
+    reach inside the workstation budget, the doubling stepper's grid must equal
+    the dense grid cell for cell. No tolerance, no sampled comparison: full grid
+    equality.
+P4. Structure. The recursion must show a branching factor of at most 13 at every
+    level (the fixed cost of the 3x3-overlap recursion), and res() must take no
+    parent or context argument, and give the same result at five offsets and
+    from six tree depths.
+P5. Self-consistency past the oracle. At step counts the dense stepper cannot
+    reach, doubling once by 2^(m+1) must equal doubling twice by 2^m.
+P6. Rate and projection. Measure effective cell-steps/s on a steady pattern and
+    on a growing one, take the slowest rung as the bound, and project the
+    paper's 4.0e14 cell-steps onto it.
+P7. Nothing is claimed that a gate did not measure. Every gate prints expected
+    and measured side by side and its own verdict.
+
+
+4. THE GATES
+
+  gate   what it proves                                      command
+  TD-0   the corpus and the oracle are the ones shipped       python3 td/td0_corpus.py
+  TD-1   doubling == dense, cell for cell                     python3 td/td1_exact.py
+  TD-2   empty space collapses                                python3 td/td2_empty.py
+  TD-3   no window that grows with the doubling count         python3 td/td3_window.py
+  TD-4   no node that needs its parent                        python3 td/td4_context.py
+  TD-5   the rate, and the projection it gives                python3 td/td5_throughput.py
+  TD-6   consistency past the reach of the oracle             python3 td/td6_composition.py
+
+Each gate, its expected result, and what it costs:
+
+TD-0  frozen corpus and oracle digests.
+  Expected: 40 entries digested, 0 mismatches against expected/td0-digests.txt.
+  Pass = both. Fail = the engine, the patterns or the serialisation differ from
+  the ones the rest of the package was built against, and no later gate means
+  anything.  0.3 s, 14 MB.  Fits any machine.
+  Small version: this is the small version.
+
+TD-1  doubling stepper == dense stepper.
+  Expected: 42 comparisons (4 patterns x 7 to 11 rungs, 2^2 to 2^12), 0 differ.
+  Pass = 0 differ. There is no partial pass: one differing cell is a FAIL.
+  9.6 s, 15 MB.  Fits any machine.
+  The dense side is capped at 2^12 because the dense stepper's cost grows with
+  the live box and the Fig. 12 channel grows one cell every five steps; the cap
+  is a workstation limit, not a limit of the claim, and TD-6 covers beyond it.
+  Small version: run TD-1 alone. It is the whole exactness claim at small scale,
+  and it is the gate to run first after TD-0.
+
+TD-2  empty space collapses.
+  Expected: doubling == dense at all four gaps (8, 64, 256, 512 columns between
+  two copies of the crossing organ); the node count identical to within 1.5x
+  across a 64x gap range; dense wall time up at least 5x over the same range;
+  doubling at least 10x faster than dense at the widest gap.
+  Pass = all four. 8.7 s, 15 MB.  Fits any machine.
+  The 1.5, 5 and 10 factors are the package's; the paper states the collapse and
+  prints no ratio. An area-paying stepper would move the node count by about
+  4000x across this gap range, so 1.5x is a wide bound and still separates the
+  two behaviours.
+  Small version: the gap-8 row on its own is the small version and proves the
+  comparison is set up correctly.
+
+TD-3  no growing window.
+  Expected: branching factor at most 13 at every level, for 2^9 through 2^16;
+  res computations growing at most 1.5x per doubling.
+  Pass = both. 0.02 s, 15 MB.  Fits any machine.
+  Small version: this is the small version; it is a counter, not a timing, so it
+  is exact at any size.
+
+TD-4  no parent context.
+  Expected: res() takes one argument; 5 of 5 offsets agree with the origin run;
+  6 of 6 re-rooted extractions agree with the direct result.
+  Pass = all three. 0.04 s, 15 MB.  Fits any machine.
+  Small version: this is the small version.
+
+TD-5  rate and projection.
+  Expected: exact against dense at 64 steps on a 6,329-cell stand-in; that
+  stand-in unchanged after 2^20 steps (an initially quiescent automaton does not
+  move, chapter 24, lines 3459-3461); 8 rate rungs completed; bound projection
+  at or under 30 days; peak RSS under 2 GB.
+  Pass = all five. 2.4 s, 310 MB.  Fits any machine; it is the only gate that
+  needs more than 50 MB.
+  The projection is a bound, not a promise: it takes the slowest rate measured
+  on one steady and one growing pattern, and the constructor is neither. The
+  gate prints the slowest and the fastest so the spread is visible.
+  Small version: the 2^16 rung on the crossing organ, one line of output, proves
+  the rate measurement is wired correctly before the bigger rungs run.
+
+TD-6  consistency past the oracle.
+  Expected: 16 comparisons (2 patterns x 8 rungs, 2^9 through 2^16), 0 differ.
+  Pass = 0 differ. 0.5 s, 40 MB.  Fits any machine.
+  Small version: this is the small version.
+
+NOTHING IN STEP 1 FAILS TO FIT A NORMAL WORKSTATION. The largest single run is
+TD-2's dense side at 1024 steps, 8.7 s and 15 MB. The full-constructor
+projection that TD-5 computes is not run here; it is step 2's problem and CU-5
+is the gate that would run it.
+
+
+5. WHAT A PASS MEANS, AND WHAT IT DOES NOT
+
+A pass on TD-0 to TD-4 means: a recursive time-doubling stepper exists, agrees
+with the dense oracle cell for cell on the frozen corpus at every step count the
+oracle can reach, collapses empty space, and has neither of the two obstructions
+the paper names. That is the paper's three stated requirements, each measured.
+
+A pass on TD-5 means the 4.1-year figure has been replaced by a measured bound.
+A pass on TD-6 means the agreement is not an accident of small numbers.
+
+It does not mean the constructor will run in the projected time. The projection
+takes the slowest rate measured on two patterns; the constructor is a
+6,329-cell machine whose offspring grows, and its rate is unknown until it is
+run. It does not mean the sliding-window formulation was tried. It does not mean
+the paper's 5.7e5 to 3.1e6 cell-steps/s for the memoising block stepper has been
+beaten at every size: TD-5 prints its own numbers and the comparison is yours to
+make.
+
+
+6. WHAT A PASS LOOKS LIKE HERE
+
+Reference machine, one core, Python 3.11, at 6d113f8:
+
+  TD-1  42 comparisons, 0 differ.
+  TD-2  node count 390 / 400 / 420 / 430 across gaps 8 / 64 / 256 / 512
+        (ratio 1.10); dense 0.45 s to 4.77 s (ratio 10.7); 834x faster at the
+        widest gap.
+  TD-3  branching 1.20 at the worst level, never above 13; res computations 23
+        at every rung from 2^10 to 2^16, growth 1.00 per doubling.
+  TD-4  5 of 5 offsets, 6 of 6 re-rootings.
+  TD-5  slowest rate 8.56e8 cell-steps/s -> 5.4 days for 4.0e14 cell-steps;
+        fastest 1.84e12 -> 0.0025 days. The paper's figure was 4.1 years at
+        1.0e5 to 3.9e5 cell-steps/s. The bound moved between 5.4 and 5.6 days
+        across runs, because the slowest rung is a 7 ms timing; the gate prints
+        its own number and the 30-day budget is what it passes or fails on.
+  TD-6  16 comparisons, 0 differ.
+
+If your numbers differ in the third digit, that is timing. If TD-1, TD-3 or
+TD-4 differ at all, stop: the stepper is wrong and nothing downstream of it
+means anything.

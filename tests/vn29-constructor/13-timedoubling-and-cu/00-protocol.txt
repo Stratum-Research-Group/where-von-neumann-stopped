@@ -1,0 +1,108 @@
+WHERE VON NEUMANN STOPPED -- WORK PACKAGE, LAST TWO STEPS OF THE PAPER'S ORDER OF WORK
+00  PROTOCOL AND RUN SETTINGS.  Read this before running anything.
+Built from github.com/Stratum-Research-Group/where-von-neumann-stopped at 6d113f8.
+
+
+1. WHAT THIS PACKAGE IS
+
+Two steps, in the paper's own order: time doubling, then the construction unit
+(CU). Chapter 26, lines 3702-3708, "Order of work": "... treat the schematic
+organs as design and say so; and finish time doubling before anything assembled
+is run."
+
+Step 1 is 01-time-doubling.txt and the seven gates under td/.
+Step 2 is 02-cu.txt and the six gates under cu/.
+
+Each txt quotes the paper's own statement of what its step requires, with
+chapter and line, and then states the protocol, the gates and the expected
+result of each gate before any run.
+
+
+2. THE ORDER, AND WHY IT CANNOT BE SWAPPED
+
+Chapter 26, lines 3699-3700: "time doubling is bounded engineering with the
+dense stepper as an oracle, and it should be finished before any large run. It
+gates the 4.1-year figure, not the design."
+
+So: TD-5 measures the rate and projects it onto the paper's 4.0e14 cell-steps.
+CU-5, the reproduction at the paper's scale, refuses to start unless TD-5 has
+written results/td5.json with a PASS and a projected wall clock inside the
+workstation budget. That interlock is enforced in code, not in prose
+(cu/cu5_repro_full.py). CU-0 to CU-2 are tape and organ transcription and do
+not depend on step 1; CU-3 and CU-4 are the controller and the small
+reproduction, and they do not depend on the rate either. Nothing in this
+package is run out of order by accident: the only gate that can spend real
+compute refuses without the number that says it fits.
+
+
+3. HOW TO RUN
+
+Unzip anywhere. Nothing is written outside the package's own results/ directory,
+and nothing touches the repository.
+
+  sh run_td.sh        step 1, seven gates, about 25 s on the reference machine
+  sh run_cu.sh        step 2, six gates, about 1 s (three are harnesses)
+  sh run_all.sh       both, in order
+
+One gate on its own, which is what the txt tables give:
+
+  python3 td/td1_exact.py
+
+Every gate prints, for each check, the expected value, the measured value and a
+verdict, then one line:
+
+  GATE TD-1: PASS
+
+Exit codes: 0 PASS, 1 FAIL, 3 NOT BUILT (the organ does not exist yet), 4
+REFUSED (a stated precondition is not met). NOT BUILT and REFUSED are results,
+not failures: chapter 26, lines 3663-3665, "The alternative valid outcome is a
+named step and a named missing organ ... Either outcome is a result; neither is
+a half-finished run."
+
+
+4. FROZEN SETTINGS
+
+Python 3.8 or later, standard library only. No network. No writes outside
+results/. No randomness that is not seeded: corpus.py seeds every generated
+pattern, so a digest is the same on every machine.
+The transition rule is lib/vn29.py, taken unmodified from the repository at
+6d113f8 (tests/vn29-constructor/01-stage2-figure-fidelity/vn29.py), which is the
+engine the paper's own reproduction sections cite. It is the oracle for step 1.
+The doubling stepper is lib/hashdouble.py, written for this package; its
+structure is stated in 01-time-doubling.txt and it is tested, not asserted.
+
+
+5. WORKSTATION BUDGET
+
+The package is built to run on one ordinary machine, no GPU and no cluster.
+Budgets, stated here so a gate that breaks one fails rather than wanders:
+
+  wall clock per gate        under 60 s
+  peak memory per gate       under 2 GB
+  full-constructor run       under 30 days, which is the number CU-5 checks
+
+Measured on the reference machine (one core of a Linux x86-64 container,
+Python 3.11, no tuning):
+
+  gate   wall    peak RSS   gate   wall    peak RSS
+  TD-0   0.3 s    14 MB     CU-0   0.1 s    15 MB
+  TD-1   9.6 s    15 MB     CU-1   0.02 s   15 MB
+  TD-2   8.7 s    15 MB     CU-2   0.02 s   15 MB
+  TD-3   0.02 s   15 MB     CU-3   harness only
+  TD-4   0.04 s   15 MB     CU-4   harness only
+  TD-5   2.4 s   310 MB     CU-5   harness only
+  TD-6   0.5 s    40 MB
+
+Your machine is faster than this one; expect lower. Nothing in the package
+needs more than 310 MB, and that is TD-5's largest rung.
+
+
+6. WHAT THIS PACKAGE DOES NOT DO
+
+It does not edit the repository and does not commit anything. It does not
+reproduce the paper's numbers as a claim: each gate reproduces one stated number
+and says so on its own line. Where the paper is ambiguous, the txt says so and
+the package states which reading it took and marks it as the package's choice,
+not the paper's. Two such places are flagged: what "finishing time doubling"
+consists of (01, section 2) and what machine the CU pass condition is aimed at
+(02, section 5).

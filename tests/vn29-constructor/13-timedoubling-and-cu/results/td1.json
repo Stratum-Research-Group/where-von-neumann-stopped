@@ -1,0 +1,20 @@
+{
+ "gate": "TD-1",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:05",
+ "checks": [
+  {
+   "check": "comparisons against the dense oracle",
+   "expected": "42",
+   "measured": "42",
+   "ok": true
+  },
+  {
+   "check": "comparisons that differ",
+   "expected": "0",
+   "measured": "0",
+   "ok": true
+  }
+ ],
+ "note": "Step counts per pattern (log2): {'crossing': '2..12', 'arm45': '2..12', 'random16': '3..12', 'fig12': '2..11'}.  Largest single dense run: 2.2 s."
+}

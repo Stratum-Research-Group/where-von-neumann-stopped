@@ -1,0 +1,32 @@
+{
+ "gate": "TD-2",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:12",
+ "checks": [
+  {
+   "check": "doubling == dense at every gap",
+   "expected": "4",
+   "measured": "4",
+   "ok": true
+  },
+  {
+   "check": "work counter across a 64x gap range, ratio <= 1.5",
+   "expected": "<= 1.5",
+   "measured": "1.10",
+   "ok": true
+  },
+  {
+   "check": "dense wall time over the same range, ratio >= 5",
+   "expected": ">= 5",
+   "measured": "12.0",
+   "ok": true
+  },
+  {
+   "check": "doubling faster than dense at the widest gap",
+   "expected": ">= 10x",
+   "measured": "1118x",
+   "ok": true
+  }
+ ],
+ "note": "The work counter is the node count, so the collapse is not a timing claim: an area-paying stepper would move it by about 4000x across this gap range.  The 5x and 10x factors on the wall clock are this package's thresholds; the paper states the collapse and prints no ratio."
+}

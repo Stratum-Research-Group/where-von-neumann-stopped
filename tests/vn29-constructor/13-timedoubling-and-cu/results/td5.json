@@ -1,0 +1,38 @@
+{
+ "gate": "TD-5",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:14",
+ "checks": [
+  {
+   "check": "6,329 cells, exact against dense at 64 steps",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  },
+  {
+   "check": "initially quiescent machine unchanged at 2^20",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  },
+  {
+   "check": "rate rungs completed (2 patterns x 4)",
+   "expected": "8",
+   "measured": "8",
+   "ok": true
+  },
+  {
+   "check": "bound projection, days, <= 30",
+   "expected": "<= 30",
+   "measured": "4.6",
+   "ok": true
+  },
+  {
+   "check": "peak RSS, MB",
+   "expected": "< 2000",
+   "measured": "312",
+   "ok": true
+  }
+ ],
+ "note": "The projection is a bound, not a promise: it takes the slowest rate measured on two patterns, one steady and one growing, and the constructor is neither.  The spread between the slowest and fastest rung is the honest uncertainty, and both ends sit under the 30-day budget."
+}

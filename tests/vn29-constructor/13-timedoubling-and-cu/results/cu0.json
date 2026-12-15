@@ -1,0 +1,44 @@
+{
+ "gate": "CU-0",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:15",
+ "checks": [
+  {
+   "check": "worked example: characters",
+   "expected": "20",
+   "measured": "20",
+   "ok": true
+  },
+  {
+   "check": "worked example: cells",
+   "expected": "100",
+   "measured": "100",
+   "ok": true
+  },
+  {
+   "check": "worked example reads back exactly",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  },
+  {
+   "check": "round-trip tapes",
+   "expected": "25600",
+   "measured": "25600",
+   "ok": true
+  },
+  {
+   "check": "round-trip tapes wrong",
+   "expected": "0",
+   "measured": "0",
+   "ok": true
+  },
+  {
+   "check": "characters malformed (5 cells, marker first, non-zero field)",
+   "expected": "0",
+   "measured": "0",
+   "ok": true
+  }
+ ],
+ "note": "The 20 characters are the paper's number and they fix the layout: four tallies of x1+1 = 3, 2, 4, 3 ones plus a period at each end and the two X characters is 16, so the four commas are required by the paper's own count of 20."
+}

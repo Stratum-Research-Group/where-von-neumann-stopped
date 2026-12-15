@@ -1,0 +1,20 @@
+{
+ "gate": "TD-3",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:12",
+ "checks": [
+  {
+   "check": "branching factor, every level, <= 13",
+   "expected": "<= 13",
+   "measured": "1.80",
+   "ok": true
+  },
+  {
+   "check": "res computed, growth per doubling, <= 1.5",
+   "expected": "<= 1.5",
+   "measured": "1.00",
+   "ok": true
+  }
+ ],
+ "note": "Branching is misses at level k-1 over misses at level k.  A window that grew with the doubling count would push this above 13 and climb with m; 13 is the fixed cost of the 3x3-overlap recursion."
+}

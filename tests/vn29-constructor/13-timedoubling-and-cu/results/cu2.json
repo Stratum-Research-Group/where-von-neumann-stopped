@@ -1,0 +1,26 @@
+{
+ "gate": "CU-2",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:15",
+ "checks": [
+  {
+   "check": "state checks at the paper's steps",
+   "expected": "14",
+   "measured": "14",
+   "ok": true
+  },
+  {
+   "check": "final block cells matching chapter 24",
+   "expected": "6",
+   "measured": "6",
+   "ok": true
+  },
+  {
+   "check": "head forms quiescent and stable over 40 steps",
+   "expected": "2",
+   "measured": "2",
+   "ok": true
+  }
+ ],
+ "note": "The drive is forced at the s port, one bit per step, which is how the paper's own harness drives an organ in isolation (chapter 24, lines 3486-3487)."
+}

@@ -3694,24 +3694,48 @@ thousand steps, losing only on the smallest. [measured]
 
 ## Time doubling
 
-Attempted, not finished, and the reason is worth recording because it is a design obstruction rather
-than a missing afternoon. Two formulations were worked through and both blow up. [measured]
+Two initial formulations blew up when first attempted: a sliding-window recursion whose window
+grows with the number of doublings (making the sub-problem count exponential), and an aligned-tree
+recursion structured around parent context. Both obstructions are now removed by a HashLife-style
+interned quadtree recursion (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`) in
+which `res(nid)` maps a level-`k` (`2^k` by `2^k`) node to its centre `2^(k-1)` square after
+`2^(k-2)` steps via `13` level-`(k-1)` calls (`9` overlapping `3x3` grandchild windows plus `4`
+temporal composition quadrants), taking no parent argument and supplemented by Gosper's spatial-centre
+`res_step(nid, m)` (`9` calls, no second temporal half-step) whenever the root level `K > m + 2` is
+padded to hold the full `2^m` light-cone margin on all four sides. [measured]
 
-A sliding-window recursion needs a window that grows with the number of doublings, so the
-sub-problem count is exponential. An aligned-tree recursion needs the node's parent for context,
-which means restructuring the engine around a tree with parents, and a half-finished version would
-be a fast simulator whose results could not be trusted.
+Seven deterministic gates (`TD-0` to `TD-6`, `sh run_td.sh`) verify the engine against the paper's
+dense stepper (`vn29.py`): `40 / 40` frozen corpus digests match (`TD-0`); `42 / 42` cell-for-cell
+oracle comparisons match with `0` differing cells from `2^2` to `2^12` steps across Fig. 42(a),
+Fig. 45(a), a seeded `16x16` quiescent pattern, and the growing Fig. 12 channel (`TD-1`); separating
+two copies of the crossing organ across a `64x` gap range (`8` to `512` columns at `1,024` steps)
+moves the distinct-node work counter by `1.10x` (`409` to `449` nodes) while the dense stepper slows
+by `12.0x` and doubling runs `1,118x` faster at the widest gap (`TD-2`); per-level branching never
+exceeds `1.80` (`<= 13`) and `res` evaluations stay flat at `24` per rung from `2^10` to `2^16`
+(`1.00x` growth per doubling, `TD-3`); `res()` takes a single argument (`nid`) and agrees on `5 / 5`
+plane translations and `6 / 6` tree-depth re-rootings (`TD-4`); doubling once by `2^(m+1)` matches
+doubling twice by `2^m` across `16 / 16` rungs up to `2^16 = 65,536` steps (`TD-6`); and a
+`6,329`-cell quiescent stand-in remains exact against the dense oracle at `64` steps and invariant at
+`2^20` steps (`0.06 s`, `7,564` nodes), while effective throughput across `2^16..2^22` steps spans
+`1.0e9` to `2.3e12` cell-steps per second (`TD-5`, `312 MB` peak RSS), replacing the `4.1`-year dense
+projection for `4.0e14` cell-steps with a measured bound of `3.1` to `4.6` days (down to `0.002` days
+at the fastest growing-channel rung). [measured]
 
-So the position is: time doubling is bounded engineering with the dense stepper as an oracle, and it
-should be finished before any large run. It gates the 4.1-year figure, not the design.
+## Order of work, and the CU gate harness
 
-## Order of work
-
-Revised after the drawing check, and it is the order the paper would follow: finish the cell-level
-fixed set, the constructing arm first and then the crossing and state organs, each checkable against
-printed frames; instantiate the parametric organs at recorded parameters, starting with the pulser
-because every other organ uses one, and the pulser is done (chapter 23); treat the schematic organs as design and say so; and finish time
-doubling before anything assembled is run.
+Revised after the drawing check, and carried through to the final gate boundary
+(`tests/vn29-constructor/13-timedoubling-and-cu/`, `sh run_cu.sh`): the fixed cell-level organs and
+all seven parametric organs are instantiated and verified (chapters 23 and 24); recursive time
+doubling is finished and verified against the dense oracle (`TD-0` to `TD-6`); and the transcription
+half of `CU` passes its three executable conformance gates — `CU-0` (`20` characters, `100` cells,
+`25,600 / 25,600` description tapes round-tripped with `0` wrong), `CU-1` (`1 + 1011 + 1 + 1111 =
+1101111111` and all `256` parameter tuples compiled from the tape to chapter 25's opcode stream, `25`
+operations on `(2, 1, 3, 2)`), and `CU-2` (`14 / 14` horizontal-advance step checks, `6 / 6` final
+cells, and `2 / 2` quiescent head forms over `40` steps). [measured] The three design gates enforce
+the ordering rule in code (`CU-5` refuses with exit code `4` if `results/td5.json` is absent or exceeds
+the `30`-day workstation budget, and opens cleanly once `TD-5` passes) and report `NOT BUILT` (exit
+code `3`) on the unprinted cell-level controller (`CU-3`, `cu/controller.py`) and full loop assemblies
+(`CU-4`, `CU-5`) rather than claiming an unbuilt organ passes. [open]
 
 
 
@@ -3726,7 +3750,9 @@ Message ids: 1a275789f2fc752d (stage one: the pass condition and the stopping po
 Archive: vn29_stage2_figure_fidelity.zip and the stage-one attachments; the compute benchmark is in
 the stage-two report with its 18 runs.
 Commands: `sh run_all.sh` in the stage-two package; the benchmark is the run recorded in the report's
-compute section, with block sizes 8 and 16 and the channel counts as listed.
+compute section, with block sizes 8 and 16 and the channel counts as listed; `sh run_all.sh` in
+`tests/vn29-constructor/13-timedoubling-and-cu/` runs all seven recursive time-doubling gates (`TD-0`
+to `TD-6`) and all six `CU` conformance and interlock gates (`CU-0` to `CU-5`).
 Where the numbers appear: stage-one report sections 1 and 4 (the pass condition, the engines);
 stage-two report's compute section (the rates, the 4.0e14 cell-steps and the 4.1 years, the
 benchmark's Sobol indices).
@@ -4763,10 +4789,19 @@ rectangle was chosen, or a coincidence it never needed, is untested. The test is
 is not a multiple of five; if it fails where the argument says it should, the divisibility explains a
 design choice the book does not state.
 
-The schematic organs and CU as design, with the assembly labelled as an assembly rather than a
-transcription.
+The schematic organs and CU as design (`CU-3` to `CU-5` in
+`tests/vn29-constructor/13-timedoubling-and-cu/`): the tape codec (`CU-0`), four-step schedule
+compiler (`CU-1`), and cell-level horizontal advance (`CU-2`) pass conformance, and `CU-5`'s compute
+interlock is satisfied by `TD-5`, leaving the cell-level controller (`cu/controller.py`) and assembled
+reproduction loop (`CU-4`, `CU-5`) explicitly marked `NOT BUILT`, with any future assembly labelled as
+an assembly rather than a transcription.
 
-Time doubling, which gates any large run and has two formulations that blow up.
+Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`,
+`TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,
+light-cone safe via multi-level `res_step`, parent-free with `<= 1.80` branching and `1.10x` node
+growth across a `64x` empty-gap range, and projecting `4.0e14` cell-steps to `3.1`–`4.6` days at the
+slowest measured rung (chapter 26). What remains open on throughput is a compiled C port of
+`hashdouble` once a cell-level `CU` assembly exists to run on it.
 
 ## The multi-ant lattice
 
@@ -4945,6 +4980,7 @@ fair-budget comparison, 200,000 for the 4D extension.
 | archive | what it carries | message id |
 |---|---|---|
 | `tests/langton-ant/open-problems/`: `k5census_openplane.c`, `k5census_exact.c`, `search_sideways_copy.c`, `verify_all_open_items.py`, `results/` | the five-colour census, the Duplicate and right-to-left NOT bodies, the sideways Copy search, the spare-layer staircase, the boarding residual and the mixing weight | none: repository, 15 December 2026 |
+| `tests/vn29-constructor/13-timedoubling-and-cu/`: `lib/hashdouble.py`, `td/td0..td6`, `cu/cu0..cu5`, `run_all.sh` | the recursive time-doubling stepper (`TD-0` to `TD-6`) and the `CU` conformance and compute-interlock harness (`CU-0` to `CU-5`) | none: repository, 15 December 2026 |
 | langton.py, ant_census.py, ant_report.py, census.log, ant_results.png | the rule-space census and the damage test | 1a274c58e7a76e8e |
 | r2l-gates zip, results.json | the symmetry variants and the register hand-off | 1a274e6aa6693135 |
 | ant_gate.py.txt, the gate zip | the AND and NOT rebuilt from the vector preprint | 1a2708d4aa0246eb |
@@ -5014,6 +5050,7 @@ and gives the final T10 medians 11,686,376 and 45,048,016.
 32: 1a2703f69cabdd56, 1a2703e70717b44e, 1a2707b2c330eacc. 33: 1a26f9630f1908d8, 1a26fb27ac518398, 1a2708d4aa0246eb, 1a2707b2c330eacc, 1a27616fc29660c3,
 1a2761be477cfd69, 1a27636feff2f019. 34 and 35: the union of the above. 36: this chapter.
 4, 8, 9, 11, 16, 21, 32, 34: the 15 December open-problems suite, `tests/langton-ant/open-problems/`, repository only, no message id.
+26, 34: the 15 December recursive time-doubling and `CU` gate package, `tests/vn29-constructor/13-timedoubling-and-cu/`, repository only, no message id.
 
 ## What a checker should do first
 

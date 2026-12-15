@@ -1,0 +1,216 @@
+02  STEP 2 OF 2: THE CONSTRUCTION UNIT (CU)
+All line numbers are lines of paper/where-von-neumann-stopped.md at 6d113f8.
+
+
+1. WHAT THE PAPER SAYS CU REQUIRES
+
+Chapter 26, lines 3645-3652, "The gap":
+
+  "CU is design, not transcription. Section 5.2 of the book specifies
+   behaviour: a coordinate system with an origin, a secondary automaton
+   occupying a rectangle of width a and height b at (x1, y1), and the arm's
+   operations described as sequences of stimuli. The algorithm of chapter 25
+   says what those sequences must be and when. What is not printed is the
+   cell-level machine that reads the description tape, computes x1, y1, alpha
+   and beta, and emits the sequences.
+
+   So the missing organ is a controller, and its specification is unusually
+   good for a design job: it has an input format, an output format, an
+   algorithm in four steps, and two of its operations already running. [open]"
+
+Chapter 26, lines 3657-3661, "The pass condition", quoted in full:
+
+  "Fixed in stage one and unchanged: offspring tape cell-for-cell equal to the
+   parent description tape, no tolerance, the step recorded, reproduction by
+   one command. [measured] as a specification, not yet as a result."
+
+Chapter 26, lines 3663-3665, the alternative that also counts:
+
+  "The alternative valid outcome is a named step and a named missing organ,
+   which is what chapter 23 supplies if the assembly is not attempted. Either
+   outcome is a result; neither is a half-finished run."
+
+Chapter 34, lines 4762-4763, the open item:
+
+  "The schematic organs and CU as design, with the assembly labelled as an
+   assembly rather than a transcription."
+
+So CU's four inputs are all printed:
+  (a) the input format, the description tape, chapter 18, lines 2174-2181;
+  (b) the output format, the five arm operations, chapter 24, lines 3476-3481;
+  (c) the algorithm in four steps, chapter 25, lines 3588-3593;
+  (d) the two operations already running, chapter 24, lines 3449-3491.
+The organ that is missing is the machine that joins them, and the paper says so
+at line 3651.
+
+
+2. WHAT CU DEPENDS ON FROM STEP 1
+
+One thing, and it is a number, not a result: the rate.
+
+Chapter 26, lines 3699-3700: time doubling "should be finished before any large
+run. It gates the 4.1-year figure, not the design." Lines 3678-3679: it
+"collapses exactly the empty space the offspring grows into, and that is where
+most of the work goes."
+
+So the only CU gate that spends real compute, CU-5 (reproduction at the paper's
+scale), is gated on TD-5. cu/cu5_repro_full.py reads results/td5.json and
+refuses with exit code 4 unless:
+  - results/td5.json exists (TD-5 has been run), and
+  - its verdict is PASS, and
+  - its bound projection is at or under the 30-day workstation budget.
+With the reference run's bound of about 5.5 days the interlock opens. Without TD-5 it
+refuses, and the refusal is a printed line, not a silent skip.
+
+What does NOT depend on step 1: CU-0, CU-1 and CU-2 are tape and organ
+transcription. They are arithmetic and cell driving on small patterns and they
+run in under a tenth of a second. CU-3 and CU-4 are the controller and the small
+reproduction; they do not spend compute either. You can run step 2's first three
+gates before step 1 if you want, and nothing will be wrong; what you cannot do
+is run CU-5 first, and the package will not let you.
+
+
+3. THE PROTOCOL, FIXED BEFORE ANY RUN
+
+P1. Every expected value is the paper's, not the package's. CU-0's 20 characters
+    and 100 cells and 25,600 tapes are chapter 18's; CU-1's four steps and its
+    retreat decode are chapter 25's; CU-2's step numbers are chapter 24's table.
+P2. The engine is the same lib/vn29.py step 1 uses, unmodified.
+P3. Where the paper prints a number, the gate reproduces that number and fails
+    if it does not come out. Where the paper prints no number, the gate does not
+    invent one: it says what it would need and stops (CU-3, CU-4, CU-5).
+P4. No gate claims the constructor exists. The three design gates report NOT
+    BUILT, which is the paper's own alternative outcome at lines 3663-3665.
+
+
+4. THE GATES
+
+  gate   what it tests                                          command
+  CU-0   the description tape at the book's specification        python3 cu/cu0_tape.py
+  CU-1   the four printed steps compiled to a schedule           python3 cu/cu1_schedule.py
+  CU-2   the arm operations the paper prints, driven             python3 cu/cu2_ops.py
+  CU-3   the controller against CU-1's stream                    python3 cu/cu3_controller.py
+  CU-4   reproduction, small: offspring tape == parent tape      python3 cu/cu4_repro_small.py
+  CU-5   reproduction at the paper's scale                       python3 cu/cu5_repro_full.py
+
+Each gate, its expected result, and what it costs:
+
+CU-0  the tape. Chapter 18, lines 2174-2181: fourteen characters -- zero, one,
+  comma, period and the ten values of X_ij -- four binary digits each, all-zero
+  avoided, a fifth bit for marking, so five cells per character with the marker
+  first; x1, y1, alpha and beta in unary, x1 as x1 + 1 copies of the character
+  for one; layout period, x1, y1, alpha, beta, X's, period.
+  Expected: the worked example (2, 1, 3, 2 with X sequence T000, C00) is 20
+  characters and 100 cells and reads back exactly; the round trip over 25,600
+  tapes -- all four parameters 0 to 3, every pair of X characters -- has 0 wrong;
+  0 malformed characters.
+  Pass = all six checks. 0.1 s, 15 MB.  Fits any machine.
+  Small version: this is the small version.
+  Note: the paper's 20 characters fix the layout. Four tallies of x1+1 = 3, 2,
+  4, 3 ones, plus a period at each end and the two X characters, is 16; the four
+  commas are what the paper's own count of 20 requires. The gate uses that
+  layout in both directions.
+
+CU-1  the algorithm as a schedule. Chapter 25, lines 3588-3593, the four steps;
+  lines 3602-3607, the retreat decode.
+  Expected: 1 + 1011 + 1 + 1111 = 1101111111, exactly; the opcode stream for
+  x1, y1, alpha, beta = 2, 1, 3, 2 equals a stream written out by hand from the
+  four printed steps (25 operations: 7 advances, 3 vertical advances, 3
+  gamma-delta retreats, 7 vertical retreats, 1 injection, 4 U-retreats); the
+  stream changes when the tape changes and is stable for the same tape; all 256
+  parameter tuples compile to the printed structure.
+  Pass = all six checks. 0.02 s, 15 MB.  Fits any machine.
+  Small version: this is the small version.
+
+CU-2  the arm operations, driven. Chapter 24, lines 3470-3483, the p.274
+  sequence 11101101110000 and its step numbers; lines 3459-3461, the head forms.
+  Expected: all 14 state checks at the paper's own steps (C1 at 3, 4, 5, 6; C2
+  at 8, 9, 10, 11; B2 at 13; B2 at 14 to 18), all 6 cells of the final block
+  (A1 T100, B1 T100, C1 T130, A2 T000, B2 T000, C2 T120), and both head forms
+  quiescent and stable over 40 steps.
+  Pass = all three. 0.02 s, 15 MB.  Fits any machine.
+  Small version: this is the small version.
+  What it does not cover: the vertical advance. The paper records it as 2 of 5
+  frames in (b) and 2 of 5 in (c) (lines 3504-3506) but prints no cell-level
+  frame for Fig. 46, so it cannot be re-run from the paper alone. That is not a
+  gap in this package; it is a gap in what the paper prints, and it is listed in
+  section 5 below.
+
+CU-3  the controller. Chapter 26, line 3651: the missing organ is a controller.
+  Pass condition, stated before the run: for each of eight frozen tapes, the bit
+  stream the cell-level controller emits into the arm's s port is identical to
+  the reference stream CU-1 compiles from the same tape, and the step of the
+  last bit is recorded. Eight of eight, no tolerance.
+  Status: NOT BUILT. cu/controller.py ships as a stub that raises
+  NotImplementedError; the harness is complete and runs the moment that file
+  implements run(). Exit code 3 until then. <0.1 s.
+  Small version: one tape, x1, y1, alpha, beta = 0, 0, 2, 0, is the smallest
+  instance and is in the frozen set.
+
+CU-4  reproduction, small. Chapter 26, lines 3659-3661, the pass condition at
+  the smallest size that exercises the whole loop: one 2x2 secondary automaton,
+  tape 0, 0, 2, 0 with one X character, offspring tape equal to parent tape.
+  Pass condition: cell-for-cell equality, no tolerance, the step recorded.
+  Status: NOT BUILT, and it depends on CU-3 passing plus an assembly. Exit
+  code 3. <0.1 s.
+  This is the gate that would prove the loop reads, computes and writes. It is
+  the small version of CU-5 and it is the one to build first.
+
+CU-5  reproduction at the paper's scale.
+  Pass condition: offspring tape cell-for-cell equal to the parent description
+  tape, no tolerance, the step recorded, reproduction by one command (chapter
+  26, lines 3659-3661).
+  Status: REFUSED (exit code 4) until TD-5 has written a PASS with a bound
+  inside the 30-day budget; NOT BUILT (exit code 3) after that, until the
+  assembly exists. <0.1 s to reach the verdict.
+  DOES NOT FIT A NORMAL WORKSTATION AS A RUN. The paper's figure is 4.0e14
+  cell-steps (chapter 26, line 3677); TD-5's reference bound puts that at about
+  5.5 days, which is the whole reason the interlock exists. If TD-5's bound comes
+  out over 30 days, this gate refuses and says so, and the honest conclusion is
+  that the assembly cannot be run on your machine until the stepper is faster.
+
+
+5. WHAT THE PAPER LEAVES AMBIGUOUS, FLAGGED NOT DECIDED
+
+  (a) What machine the pass condition is aimed at. Lines 3659-3661 say
+      "offspring tape cell-for-cell equal to the parent description tape" and do
+      not say how large the secondary automaton or its tape must be. The 6,329
+      cells at 6.34e10 steps at lines 3676-3677 is "the nearest working
+      constructor, Nobili and Pesavento's", quoted for a compute estimate, and
+      is not a specification of what CU must build. This package does not pick
+      one: CU-4 uses a 2x2 automaton because it is the smallest instance that
+      exercises the loop, and CU-5 states the pass condition and leaves the size
+      to you.
+  (b) The vertical advance cannot be re-run from the paper. Lines 3504-3506
+      record 2 of 5 frames in (b) and 2 of 5 in (c); the frames themselves are
+      Burks Fig. 46 and are not printed in the paper at cell level. CU-2
+      therefore covers the horizontal advance, which is the operation chapter 24
+      records as reproduced, and says so rather than substituting something.
+  (c) The ten X_ij characters' bit codes are not printed. Lines 2174-2176 state
+      that each character is four binary digits with the all-zero sequence
+      avoided, and that there are fourteen characters; which code belongs to
+      which character is Burks p.280. cu/cu0_tape.py fixes one assignment and
+      says so in the file. The round trip is invariant to the assignment, so the
+      gate tests the codec and not the book's table. If you have Burks p.280 to
+      hand, replacing CODE in cu/cu0_tape.py costs one line and changes no
+      expected value.
+  (d) "reproduction by one command" (line 3660) is not defined. This package
+      reads it as: one command line starts the run and the run prints the step
+      at which the offspring tape is complete. That is the package's reading.
+
+
+6. WHAT A PASS MEANS, AND WHAT IT DOES NOT
+
+A pass on CU-0 to CU-2 means the paper's tape, its four-step algorithm and its
+one reproduced arm operation all come out at the numbers the paper prints, on
+this engine, from this package. That is the transcription half of CU, and it is
+the half that can be finished today.
+
+A pass on CU-3 means the controller exists and emits CU-1's stream. A pass on
+CU-4 means the loop closes at the smallest size. A pass on CU-5 is the paper's
+pass condition and nothing less.
+
+NOT BUILT is not a failure. Chapter 26, lines 3663-3665, makes a named missing
+organ a result. What would be a failure is a gate that printed PASS on an organ
+that does not exist, and no gate in this package can do that: each one either
+measures against a printed number or refuses.

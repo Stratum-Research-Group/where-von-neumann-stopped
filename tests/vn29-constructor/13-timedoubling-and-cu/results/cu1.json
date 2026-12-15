@@ -1,0 +1,44 @@
+{
+ "gate": "CU-1",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:15",
+ "checks": [
+  {
+   "check": "printed decode 1 + 1011 + 1 + 1111",
+   "expected": "1101111111",
+   "measured": "1101111111",
+   "ok": true
+  },
+  {
+   "check": "stream for 2,1,3,2 == the hand-written stream",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  },
+  {
+   "check": "operations in that stream",
+   "expected": "25",
+   "measured": "25",
+   "ok": true
+  },
+  {
+   "check": "stream changes when the tape changes",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  },
+  {
+   "check": "stream stable for the same tape",
+   "expected": "True",
+   "measured": "True",
+   "ok": true
+  },
+  {
+   "check": "all 256 parameter tuples compile to the printed structure",
+   "expected": "256",
+   "measured": "256",
+   "ok": true
+  }
+ ],
+ "note": "The expected stream is written out by hand from chapter 25's four steps, not from the compiler: step 1 gives x1+2 and y1+beta, step 2 gives alpha times (alpha-2, alpha-2, 2), step 3 one injection, step 4 y1 and x1+2 retreats."
+}

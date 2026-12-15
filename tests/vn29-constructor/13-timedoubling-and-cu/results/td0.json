@@ -1,0 +1,20 @@
+{
+ "gate": "TD-0",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:05:57",
+ "checks": [
+  {
+   "check": "corpus entries digested",
+   "expected": "40",
+   "measured": "40",
+   "ok": true
+  },
+  {
+   "check": "digests matching the shipped reference",
+   "expected": "0",
+   "measured": "0",
+   "ok": true
+  }
+ ],
+ "note": "The digests cover 4 patterns x 10 step counts = 40 entries."
+}

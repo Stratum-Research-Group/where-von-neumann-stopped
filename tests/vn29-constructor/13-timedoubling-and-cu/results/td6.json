@@ -1,0 +1,20 @@
+{
+ "gate": "TD-6",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:15",
+ "checks": [
+  {
+   "check": "comparisons",
+   "expected": "16",
+   "measured": "16",
+   "ok": true
+  },
+  {
+   "check": "comparisons that differ",
+   "expected": "0",
+   "measured": "0",
+   "ok": true
+  }
+ ],
+ "note": "Step counts reached: 2^16 = 65,536, four rungs past the largest dense run in TD-1."
+}

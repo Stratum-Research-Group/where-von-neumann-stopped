@@ -1,0 +1,26 @@
+{
+ "gate": "TD-4",
+ "verdict": "PASS",
+ "at": "2026-12-15T21:06:12",
+ "checks": [
+  {
+   "check": "res() takes no parent or context argument",
+   "expected": "1",
+   "measured": "1",
+   "ok": true
+  },
+  {
+   "check": "offsets agreeing, of 5",
+   "expected": "5",
+   "measured": "5",
+   "ok": true
+  },
+  {
+   "check": "re-rooted results agreeing, of 6",
+   "expected": "6",
+   "measured": "6",
+   "ok": true
+  }
+ ],
+ "note": ""
+}
