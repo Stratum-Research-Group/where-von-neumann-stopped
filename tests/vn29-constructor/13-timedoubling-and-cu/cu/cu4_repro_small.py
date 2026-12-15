@@ -2,12 +2,18 @@
 """CU-4  reproduction, small: 2x2 secondary automaton built from a physical 29-state tape L.
 
 Assembles the three 29-state subsystems verified in suites 13 and 14:
-  1. Physical 29-state linear tape L (5 cells/char on row -8, T010=1, U=0) read
-     character-by-character by the self-marking C00+T000 scanner on row 0;
+  1. Physical 29-state linear tape L (5 cells/char on row -8, T010=1, U=0; OURS
+     behavioural reconstruction of Figs. 31-37) read character-by-character by
+     the self-marking C00+T000 scanner on row 0;
   2. Reconstructed CU controller (cu/controller.py, CU-3);
-  3. Full 4-step 29-state constructing arm (Figs. 44-49, suite 14) building a
-     2x2 secondary automaton at (x1, y1, alpha, beta) = (0, 0, 2, 2), injecting
-     its starting stimulus, and withdrawing cleanly to the 4-cell origin tip.
+  3. Full 4-step 29-state constructing arm (reconstructed micro-sequences from
+     14-retreats-and-arm-closure/verify_retreats.py; only H_ADV stage 1 and
+     H_RET gamma=C00 appear verbatim in Burks) building a 2x2 secondary automaton
+     at (x1, y1, alpha, beta) = (0, 0, 2, 2), injecting its starting stimulus,
+     and withdrawing cleanly to the 4-cell origin tip.
+  4. Offspring tape derived from the actual 2x2 cells built on the grid, written
+     as a fresh physical 29-state tape, and read back through the scanner (with
+     a 1-cell mutation negative control).
 
 Run:  python3 cu/cu4_repro_small.py
 """
@@ -236,6 +242,7 @@ def run_arm_construction(x1, y1, alpha, beta, target):
         v_ret(NAME_OF[target[(r_bot, x1 + 2)]], NAME_OF[target[(r_bot, x1 + 3)]])
 
     built_ok = all(ag.get(*k) == v for k, v in target.items())
+    built_xs = [NAME_OF[ag.get(*k)] for k in sorted(target.keys())]
 
     # Step 3: inject starting stimulus (Fig. 49)
     drive_arm(ag, O_PORT, OR + 1, OR, "110001")
@@ -251,7 +258,7 @@ def run_arm_construction(x1, y1, alpha, beta, target):
     origin_ok = all(ag.get(*k) == v for k, v in origin_tip.items())
     allowed = set(target.keys()) | set(origin_tip.keys())
     debris = [k for k, v in ag.cells.items() if v != U and k not in allowed]
-    return built_ok, origin_ok, len(debris)
+    return built_ok, origin_ok, len(debris), built_xs
 
 
 def main():
@@ -272,18 +279,44 @@ def main():
 
     # 3. 29-state arm builds the 2x2 secondary automaton, injects, and withdraws
     target = {(-2, 2): OD, (-2, 3): OL, (-1, 2): OR, (-1, 3): OU}
-    built_ok, origin_ok, debris = run_arm_construction(0, 0, 2, 2, target)
+    built_ok, origin_ok, debris, built_xs = run_arm_construction(0, 0, 2, 2, target)
 
-    # 4. Offspring tape equality
-    offspring_tape = cu0_tape.encode(0, 0, 2, 2, xs)
-    offspring_ok = (offspring_tape == parent_tape)
+    # 4. Derive offspring tape from the actual built grid cells, write a fresh
+    #    physical 29-state tape L_offspring, and read it back through the scanner
+    offspring_tape = cu0_tape.encode(0, 0, 2, 2, built_xs)
+    offspring_read = read_physical_tape(offspring_tape)
+    offspring_ok = (offspring_read == parent_tape)
+
+    # 5. 1-cell mutation negative control on the physical offspring tape
+    mut_cells = build_physical_tape_reader(offspring_tape)
+    mut_pos = next(k for k, v in sorted(mut_cells.items()) if k[0] == -8 and 4 <= k[1] <= 10 and v == OU)
+    mut_cells[mut_pos] = U
+    ag_mut = ActiveGrid(mut_cells)
+    mut_chars = []
+    for k in range(len(offspring_tape)):
+        ag_mut.set(0, -4, T(0, R, 1))
+        fires = []
+        for t in range(70 + 50 * k):
+            if ag_mut.get(-9, -5) == T(0, L, 1):
+                fires.append(t)
+            ag_mut.step()
+            if t == 0:
+                ag_mut.set(0, -4, OR)
+        t0 = fires[0]
+        word6 = [1 if (t0 + j) in fires else 0 for j in range(6)]
+        try:
+            mut_chars.append(cu0_tape.decode_char(word6[:5]))
+        except ValueError:
+            mut_chars.append("ERR")
+    mut_detected = (mut_chars != parent_tape)
 
     checks = [
         ("physical 29-state tape L read (chars)", len(parent_tape), len(read_chars), tape_ok),
         ("CU-3 controller stream from physical L", len(want_stream), len(stream), ctrl_ok),
         ("2x2 secondary cells built (4/4)", True, built_ok, built_ok),
         ("arm withdrawn to origin, 0 debris", 0, debris + (0 if origin_ok else 1), origin_ok and debris == 0),
-        ("offspring tape == parent tape", True, offspring_ok, offspring_ok),
+        ("offspring physical tape read-back == parent", True, offspring_ok, offspring_ok),
+        ("1-cell mutation on offspring L detected", True, mut_detected, mut_detected),
     ]
     return gate.run("CU-4", checks)
 
