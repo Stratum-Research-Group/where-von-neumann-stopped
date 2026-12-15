@@ -2757,7 +2757,7 @@ One row per organ, split by what transcribing it actually requires. [measured]
 | cell-level fixed configuration, counted separately | direct-process configuration (12) | type in the eight frames and run |
 | hybrid: cell periphery with sub-blocks inside | state organ (43) | draw the periphery at cell level, then instantiate the two Alternate PP(1) blocks inside |
 | cell-level parametric | pulser (15-16), periodic pulsers (17-20), decoder (21-22), counter (23-24), discriminator (25), recognizer (26), coded channel (27-30) | instantiate at stated k and u, and record the choice; all seven are now instantiated and run at cell level, at recorded parameters |
-| organ-level schematic | tape unit (31-37; behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40; function is ours, Fig. 41(a) prints four labels and no cells), RWEC (41), static-dynamic converter (53) | designed (all five designed and gated; `OURS` reconstructions) |
+| organ-level schematic | tape unit (31-37; behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40; function is ours, Fig. 41(a) prints four labels and no cells), RWEC (41), static-dynamic converter (53) | designed (all five designed; `OURS` reconstructions) |
 | block diagram | the constructor (50, 54, 55, 56) | design it |
 
 The three that transcribe as printed are the arm head from 44(b) and 44(c), the arm's horizontal
@@ -2765,7 +2765,7 @@ advance from 45(a), 45(b) and the sequence printed on p.274, and the crossing or
 arm's vertical advance (46), the retreats with gamma-delta (47, 48), and the starting stimulus (49)
 are transcribed and driven with reconstructed schedules rather than literal 600-dpi ports: chapter 24
 reaches both frames of 46, and `14-retreats-and-arm-closure/verify_retreats.py` closes both retreats
-across all 100 quiescent $(\gamma, \delta)$ pairs and Fig. 49's injection. Only 44(a) remains unread
+across all 100 quiescent (gamma, delta) pairs and Fig. 49's injection. Only 44(a) remains unread
 because the label overlaps the cell. The Fig. 12 configuration is a fourth
 cell-level object and it is counted separately because it is a configuration rather than an organ,
 so three organs and one configuration make four objects and the two counts are not the same count.
@@ -4818,7 +4818,7 @@ elsewhere; the general statement is open, and 820 runs or 41 million say nothing
 
 The vertical advance's schedule: both frames reached (`probe01_arm46_schedule.py`, chapter 24) and reconciled on the continuous `44(c)` vertical stem (`14-retreats-and-arm-closure/verify_retreats.py`).
 
-The retreats of Figures 47 and 48, and the construction of 7 and 8: now verified across all `100 / 100` $(\gamma, \delta)$ quiescent pairs on both retreats, `47`-bit length match against p. 277, Fig. 49 starting-stimulus injection, and a complete 4-step `16`-cell clock construction with `0`-debris withdrawal (`tests/vn29-constructor/14-retreats-and-arm-closure/verify_retreats.py`, `19 / 19` checks). [measured]
+The retreats of Figures 47 and 48, and the construction of 7 and 8: now verified across all `100 / 100` (gamma, delta) quiescent pairs on both retreats, `47`-bit length match against p. 277, Fig. 49 starting-stimulus injection, and a complete 4-step `16`-cell clock construction with `0`-debris withdrawal (`tests/vn29-constructor/14-retreats-and-arm-closure/verify_retreats.py`, `19 / 19` checks). [measured]
 
 The parametric organs at recorded k and u are all seven instantiated and run at cell level (chapter
 23): the pulser as an ordinary loop of our construction rather than the book's special design, and
