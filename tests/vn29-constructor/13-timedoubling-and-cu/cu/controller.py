@@ -27,6 +27,8 @@ class Controller(object):
     def run(self):
         """Return (pulse_stream, steps_taken, tape_characters_read)."""
         x1, y1, alpha, beta, xs = cu0_tape.decode(self.tape)
+        if beta % 2:
+            raise ValueError("chapter 25 presupposes beta even; the odd case needs a row of U's")
         chars_read = len(self.tape)
 
         # Phase 1..4 unary frontier execution (skipping 2 tallies on alpha)
@@ -41,9 +43,9 @@ class Controller(object):
             stream.append(cu1_schedule.V_ADV)
             steps = self._step_arm(cu1_schedule.V_ADV, steps)
 
-        # Step 2: repeat alpha times: alpha-2 H_ADV, alpha-2 H_RET(g,d), 2 V_RET
+        # Step 2: repeat beta / 2 times: alpha-2 H_ADV, alpha-2 H_RET(g,d), 2 V_RET
         # Frontier cursor starts at STORE_ALPHA[2], emitting 0 ops when alpha < 2.
-        for _ in range(alpha):
+        for _ in range(beta // 2):
             for _ in range(max(0, alpha - 2)):
                 stream.append(cu1_schedule.H_ADV)
                 steps = self._step_arm(cu1_schedule.H_ADV, steps)

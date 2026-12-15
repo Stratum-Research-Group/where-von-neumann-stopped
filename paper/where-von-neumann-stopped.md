@@ -2757,7 +2757,7 @@ One row per organ, split by what transcribing it actually requires. [measured]
 | cell-level fixed configuration, counted separately | direct-process configuration (12) | type in the eight frames and run |
 | hybrid: cell periphery with sub-blocks inside | state organ (43) | draw the periphery at cell level, then instantiate the two Alternate PP(1) blocks inside |
 | cell-level parametric | pulser (15-16), periodic pulsers (17-20), decoder (21-22), counter (23-24), discriminator (25), recognizer (26), coded channel (27-30) | instantiate at stated k and u, and record the choice; all seven are now instantiated and run at cell level, at recorded parameters |
-| organ-level schematic | tape unit (31-37; behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40; function is ours, Fig. 41(a) prints four labels and no cells), RWEC (41), static-dynamic converter (53) | designed (all five designed; `OURS` reconstructions) |
+| organ-level schematic | tape unit (31-37; behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40; function is ours, Fig. 41(a) prints four labels and no cells), RWEC (41) | designed (all four designed; `OURS` reconstructions); static-dynamic converter (53) is `HIS` |
 | block diagram | the constructor (50, 54, 55, 56) | design it |
 
 The three that transcribe as printed are the arm head from 44(b) and 44(c), the arm's horizontal
@@ -3712,7 +3712,7 @@ At the best measured rate, a machine the size of Nobili and Pesavento's 6,329-ce
 extension, not von Neumann's 29-state rule) at period 6.34e10 is 4.0e14 cell-steps (body-only
 arithmetic), which is 4.1 years of wall clock. (For comparison, Pesavento's tape as reported in
 Delahaye, *Pour la Science* 411, 2012, is 23 times its body at five cells per character, whereas
-our realised tape unit is 89 cells per character — 565,418 cells, or 89 times the constructor body,
+our realised tape unit is 89 cells per character written — 578,416 cells (87 cells per character, 565,418 cells blank), or about 91 times the constructor body,
 about four times larger, because the 15x figure counts data cells alone and is not a buildable
 unit.) That is an upper bound on what this implementation needs and not a verdict: time doubling
 collapses exactly the empty space the offspring grows into, and that is where most of the work goes.

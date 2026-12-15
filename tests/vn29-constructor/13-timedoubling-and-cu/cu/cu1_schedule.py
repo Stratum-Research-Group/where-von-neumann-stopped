@@ -41,12 +41,14 @@ H_RET_UU = "H_RET(U,U)"
 def compile_tape(chars):
     """The four printed steps, in order, with the parameters read off the tape."""
     x1, y1, alpha, beta, xs = cu0_tape.decode(chars)
+    if beta % 2:
+        raise ValueError("chapter 25 presupposes beta even; the odd case needs a row of U's")
     ops = []
     # step 1
     ops += [H_ADV] * (x1 + 2)
     ops += [V_ADV] * (y1 + beta)
     # step 2
-    for _ in range(alpha):
+    for _ in range(beta // 2):
         ops += [H_ADV] * (alpha - 2)
         ops += [H_RET_GD] * (alpha - 2)
         ops += [V_RET] * 2
@@ -60,12 +62,14 @@ def compile_tape(chars):
 
 def expected_stream(x1, y1, alpha, beta):
     """The same four steps, written out by hand from the paper's text."""
+    if beta % 2:
+        raise ValueError("chapter 25 presupposes beta even; the odd case needs a row of U's")
     ops = []
     for _ in range(x1 + 2):
         ops.append(H_ADV)
     for _ in range(y1 + beta):
         ops.append(V_ADV)
-    for _ in range(alpha):
+    for _ in range(beta // 2):
         for _ in range(alpha - 2):
             ops.append(H_ADV)
         for _ in range(alpha - 2):
