@@ -1,0 +1,59 @@
+Spare-layer staircase: the yaw sign settled, a staircase drawn and run
+======================================================================
+
+WHAT THE ITEM IS
+Chapter 16: the machine reaches the spare layer on every row, but the copy does not compute because
+the ramp's top cell sits in the copy's way; what is missing is a corridor on the spare layer between
+the ramp's top and the copy's entry, and on that layer both colour 0 and colour 1 turn the ant, so
+the corridor has to be a designed staircase rather than empty space.
+
+WHAT IS ALREADY ESTABLISHED (source)
+- The two-cell colour-2 ramp at (28,3,0),(28,3,1) is the smallest that stays off every cell the gate
+  reads, and it delivers the ant to (29,3,1) heading east with the up axis still at +z, which is the
+  gate's own entry pose (chapter 16).
+- The failure is measured: of 400 ramps, none satisfies both placements; every row reaches the
+  spare layer at steps 285 to 385 and the copy's output register stays (0,0) (chapter 16).
+- The successor is 0 to 1, 1 to 0, 2 to 2, so the ramp cells are stable and a gate never writes
+  them (chapter 16).
+
+THE YAW SIGN, SETTLED FROM THE PROSE AND THEN FROM THE RUN
+The chapter says colour 0 rolls the frame about the heading and colour 1 turns the heading, but for
+the two-colour pair it does not state which of colours 0 and 1 is the right turn. It does not have
+to be guessed: the drawn AND's own truth table fixes it. Run on the real ant with the drawn cells
+turning right and the empty plane turning left, the AND gives 124, 124, 132, 224 on its four pairs.
+With the assignment reversed the same body gives 54 steps on every pair and no truth table at all.
+So in the mixed lattice, where the empty plane is colour 0 and the drawn cells are colour 1:
+colour 0 is the left yaw and colour 1 is the right yaw. That is a determined answer, not a choice.
+
+THE STAIRCASE, DRAWN AND RUN
+With that sign, a two-cell staircase on layer 1 carries the ant from the ramp top to a displaced
+entry: (29,3) = colour 1 turns the ant right, it steps to (29,4) = colour 0 which turns it left back
+to east, and it lands on (30,4) heading east with up still +z, which is the gate's entry pose one
+row and one column on. The drawn AND is then translated so its entry is (30,4), which puts its whole
+body at x = 30 and beyond, clear of the ramp at x = 28 and 29.
+
+Run from the ramp top on all four input pairs:
+
+  in 00 -> 126 steps, output 00
+  in 01 -> 126 steps, output 00
+  in 10 -> 134 steps, output 00
+  in 11 -> 392 steps, output 10
+
+Three rows are exact: 126, 126 and 134 are the paper's 124, 124 and 132 plus the two staircase
+steps, the AND table holds, and neither ramp cell is read at any point in any row. The fourth row,
+both inputs true, does not reproduce: 392 steps against the expected 226 and a half-written output
+register. That row is the deep path through the gate, the same row that needed the blank-row
+correction in the two-dimensional case, so the assembly has one open item and it is named here
+rather than rounded off.
+
+WHAT IS STILL HIS
+The fourth row. Everything else is in the package:
+
+  python3 code/gate_harness.py --pdf code/gmj.pdf --gate AND
+
+WHAT A PASS LIKES LIKE
+All four rows at 126, 126, 134, 226 with the AND table and no ramp read, after which the staircase
+is a component and not a proposal.
+
+WHAT TO SEND BACK
+The four rows from the assembled machine on his side, if he builds it there.

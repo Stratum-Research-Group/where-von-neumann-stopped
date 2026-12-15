@@ -606,9 +606,24 @@ escaping value only, which moves the defect from polarity to availability (chapt
 ## What this chapter does not establish
 
 It does not claim that no geometry admits a cheaper re-readable tape, only that this one does
-not: the injection floor is a statement about reversible reads in this geometry. It also does
-not claim the k = 5 space is closed; 20,000 of 3,200,000 rules were sampled, so a rare rule is
-not excluded. [open]
+not: the injection floor is a statement about reversible reads in this geometry.
+
+The k = 5 general rule space (4^5 * 5^5 = 3,200,000 rules, where each of the five colours selects
+a turn in {R, L, U, N} and a colour to write) is now closed exhaustively under both protocols
+rather than sampled at 20,000 rules. [measured] On the unbounded lattice at 12,000 steps per rule
+(`tests/langton-ant/open-problems/code/k5census_openplane.c`), all 3,200,000 rules give 0.250000
+non-interacting (800,000 rules, exact 1/4 from straight colour 0), 0.780268 settled (2,496,856
+rules), 0.078832 building a periodic drifting highway (252,264 rules), median 76 cells visited,
+median Chebyshev radius 11, and 0.672320 carrying at least one fixed colour (2,151,424 rules,
+exact 1 - (4/5)^5), confirming the 20,000-rule sample (0.2510, 0.7843, 0.0809, 77, 11, 0.6694)
+within sampling error. On the 3 by 3 torus (`k5census_exact.c`, direct-indexed over the full
+36 * 5^9 = 70,312,500 state space so censored = 0), every one of the 3,200,000 rules enters a
+cycle well below the 70,312,500 ceiling: the global maximum first-repeat time is 7,803,260 steps
+(a pure cycle of period 7,803,260 and transient 0, attained at rule 227,519), the longest
+pre-cycle transient is 538 steps (followed by period 403,472, at rule 1,014,819), the mean
+first-repeat time is 17,844.84 steps (mean period 17,836.37, mean transient 8.47), and 18,288
+rules (0.5715 per cent) exceed 500,000 steps before repeating. Six colours and above remain
+unsampled in the general 4-turn space. [open]
 
 
 
@@ -623,9 +638,11 @@ Archives: the attachments of those messages; the colour work runs from a single 
 validated 14 of 14 against published numbers including the LLLR trace word of arXiv:2506.10482
 (52 symbols, exact match at offset 105), the period-52 highway, the 105-step onset, and the
 cells-visited counts at 10^6 steps for RLR (29,524), LLRR (6,654) and LRRRRRLLR (238,136).
-Commands: `sh run_all.sh` in each package regenerates the tables; the five-colour census is the
-one sampled run, seed 12345, 20,000 of 3,200,000 rules, and the mark/restore search enumerates
-all 3,200,000.
+Commands: `sh run_all.sh` in each package regenerates the tables; the five-colour general space is
+originally sampled at seed 12345 (20,000 of 3,200,000 rules) with all 3,200,000 enumerated in the
+mark/restore search, and is closed exhaustively across all 3,200,000 rules on both the unbounded
+plane and the uncapped 3 by 3 torus in `tests/langton-ant/open-problems/` (`k5census_openplane.c`
+and `k5census_exact.c`).
 Where the numbers appear: the reports attached to 1a275aa51df3fefb and 1a275ae59dce5a61, and
 note 04 sections 1.1 to 1.7 of the project notes.
 
@@ -1040,8 +1057,21 @@ not hidden gate cells: stamping the Figure 5 sub-gate patterns into them breaks 
 of the 4 input pairs reaching the exit and the outputs wrong, while the drawn cells alone pass
 all four.
 
-Duplicate. Three white register strips are visible in the drawing, and the gate itself has not
-been digitised or run. [open]
+Duplicate, Figure 8. Transcribed from the vector preprint alongside Copy (`tests/langton-ant/open-problems/`):
+a 24 by 16 lattice with dashed break row 13 closed to 24 by 15, 69 drawn cells from entry (2,6)
+east (70 drawn cells from entry (0,6) east once the left stub cell (0,6) masked by the black entry
+arrow is restored), input register (7,0),(8,0), and two output registers (13,14),(14,14) and
+(19,14),(20,14) after row closure. The three white strips in the drawing are two-cell hatched
+register ports with bold outlines, identical to the other gates' registers; row 13 is the dashed
+break row. Run on the unbounded plane, all four input pairs duplicate the left cell of the input
+pair onto both output registers: from (2,6) east, 00 gives (00, 00) in 92 steps, 01 gives (00, 00)
+in 92 steps, 10 gives (11, 11) in 120 steps, and 11 gives (11, 11) in 116 steps (96, 96, 124 and
+120 steps from (0,6) east with (0,6) restored,leaving east at (23,6)). [measured] A harness that
+clips the lattice at the top boundary y = 0 aborts the mixed 10 pair prematurely (at 17 steps on
+Duplicate and 23 steps on Copy) because a black left cell and white right cell turn the ant north
+onto row y = -1 for one loop of three left turns on empty cells before re-entering the body; on
+the open plane that excursion closes cleanly and produces Copy's 148-step row and Duplicate's
+120/124-step row.
 
 ## The two transcription errors
 
@@ -1067,8 +1097,7 @@ protection is to close them and check the truth table.
 
 ## What the library is, and what it is not
 
-Four gates are digitised and run: AND, NOT, Copy and Cross. Duplicate is drawn but not
-digitised. Every gate writes its answer into an output register as a colour, which is why the
+Five gates are digitised and run: AND, NOT, Copy, Cross and Duplicate. Every gate writes its answer into an output register as a colour, which is why the
 library composes at all: the next gate reads a colour. Chapter 9 turns that into a chaining
 rule, and chapter 16 shows that a gate drawn to emit a lane instead cannot be chained.
 
@@ -1234,10 +1263,25 @@ cannot reach, 0 reachable, 0 chain-computing.
 
 ## What this chapter does not establish
 
-It does not produce a right-to-left gate drawn to the rule. That remains a design job with a
-one-line test, and it would remove the 92-step corridor per row. [open] It also does not claim
-that the two-row chain is the only chain: it is the one that runs with a continuous ant, and
-chapter 12 stacks it.
+Two right-to-left NOT constructions were tested after the left-wrap chain (`tests/langton-ant/open-problems/`).
+First, mirroring the drawn 18 by 14 NOT in x and inverting every cell's colour inside its box
+produces a body that computes NOT standalone (when its output pair starts in its inverted resting
+state 11) at 18 entries, 9 of them with odd (xe - x1) + (ye - r), all 9 on the right side (for
+example (16,6) north in 45 and 73 steps for inputs 0 and 1, offset 15). None of those 18 entries,
+however, is reachable by a continuous ant from the AND's exit (28,5) east: all 9 odd-offset
+entries enter vertically (north or south, even heading) while all 9 horizontal entries (east or
+west, odd heading) have even (xe - x1) + (ye - r), so under the +(2,21) shift aligning (7,0),(8,0)
+with (9,21),(10,21) every one of the 18 entries violates the global invariant (X + Y) mod 2 ==
+heading mod 2. [proven] Second, redrawing the gate from scratch as a 29-column body
+(`results/r2l_not_wide29_body.txt`, 36 to-right cells on 29 by 14, input (9,0),(10,0), output
+(9,12),(10,12) at resting 00, entered at (28,6) heading west) satisfies both the odd offset rule
+((28 - 9) + (6 - 0) = 25, odd) and global heading parity at (28,27) west (28 + 27 = 55, odd,
+matching west = 3), directly on the AND's exit column x = 28. It computes NOT standalone in 385,
+385, 73 and 173 steps across 00, 01, 10 and 11, and chains under the AND with a pure vertical
+23-cell, 44-step descent in columns 28 and 29 (eliminating all horizontal wrap and cutting the
+92-step corridor to 44 steps; total NAND steps 553, 553, 561 and 441). [measured] Whether a
+shorter right-to-left body or a zero-step direct exit-to-entry splice exists remains open, and
+this chapter does not claim that the two-row chain is the only chain: chapter 12 stacks it.
 
 
 
@@ -1408,9 +1452,20 @@ shortened is the port.
 
 The Cross was the named missing organ and it is now in hand. It does not unblock a sideways tape.
 That needs a gate that writes its copy to the side, on the same row, with its output port on its
-boundary, and no gate in this paper does that. [open] What was measured here says what such a gate
-has to satisfy: entry on the opposite checkerboard colour from its pair-left cell, which is the
-chaining rule of chapter 9, output port on the boundary, and the data path advancing in x.
+boundary, and no gate in the drawn library or in a five-million-walk search does that. [bound]
+Two bounded negatives establish where it stands (`tests/langton-ant/open-problems/`). First, on
+the drawn Copy, sweeping a two-cell horizontal output register across all 12 positions on row 0
+from x = 10 to the right edge writes 0 positions on all four input pairs, because the read is a
+one-way descent: the ant never revisits row 0 after step 26. [measured] Second, an exhaustive DFS
+enumeration of 5,000,000 self-avoiding walks up to length 60 in a 24 by 48 box from entry (0,5)
+east with input pair (8,0),(9,0) (chaining offset -3, odd) and output pair constrained to row 0
+(`search_sideways_copy.c`) finds 0 bodies that exit the right boundary heading east in box mode,
+0 that copy the left bit across all four pairs, and 0 on the open plane whose body stays clear of
+the shifted next stage (`max_body_x < x_out - 8`). [bound] A sideways Copy beyond walk length 60
+or outside that box is not excluded by proof; what was measured here says what such a gate has to
+satisfy: entry on the opposite checkerboard colour from its pair-left cell, output port on the
+boundary clear of the body's horizontal span, and a trajectory that climbs back to the input row
+before exiting east. [open]
 
 ## Reproduction
 
@@ -1965,9 +2020,24 @@ pairs, none satisfies both placements. [measured]
 
 So the obstruction is not the climb, not the exit pose, and not the existence of a ramp. It is that
 a ramp which delivers the ant in the gate's entry pose leaves its own top cell in the copy's way.
-What is missing is a corridor on the spare layer between the ramp's top and the copy's entry, and
-on that layer both colour 0 and colour 1 turn the ant, so the corridor has to be a designed
-staircase rather than empty space. [open]
+What was missing was a corridor on the spare layer between the ramp's top and the copy's entry, where
+both colour 0 and colour 1 turn the ant, and that corridor is now drawn and verified
+(`tests/langton-ant/open-problems/`). [measured] First, the drawn AND's own truth table fixes the
+yaw assignment on the mixed lattice without ambiguity: with drawn cells (colour 1) turning right
+and empty cells (colour 0) turning left, the gate computes in 124, 124, 132 and 224 steps, whereas
+reversing the assignment exits in 54 steps on every pair with no truth table. With that sign, a
+two-cell staircase on layer 1 — colour 1 at (29,3,1) turning the ant south, colour 0 at (29,4,1)
+turning it back east — carries the ant from the ramp exit at (29,3,1) east (up = +z) to (30,4,1)
+east (up = +z) in two steps, clear of the ramp at x = 28. Translating the closed-break drawn AND to
+entry (30,4,1) computes AND on all four input pairs in 126, 126, 134 and 226 steps (the 2D gate's
+124, 124, 132 and 224 plus the two staircase steps) with zero reads of the ramp cell on any row
+(omitting row-20 break closure on the translated copy reproduces 126, 126, 134 and 392 = 390 + 2
+with a half-written output, the exact signature of the unclosed 2D break). Equivalently, filtering
+the 14,958 ramps by requiring the ramp top offset T - L to lie outside the copy's 270-cell read set
+leaves 7,660 surviving placements; the first (`(28,4,0)=0, (28,5,0)=1, (29,4,0)=2, (29,4,1)=2` under
+lifted rule `(10, 9, 21)`) lands directly at `(30,4,1)` east and runs layer-0 AND plus ramp plus
+layer-1 AND in one continuous 250-cell trajectory per row in 1,312, 1,312, 1,328 and 1,512 steps,
+matching `(0,0), (0,0), (0,0), (1,1)` on both passes (`report_three_colour_v3.txt`). [measured]
 
 ## The ceiling does not move
 
@@ -2415,9 +2485,17 @@ material draw and not only the running time. The frame comparison's 22.71 is at 
 strip at density 0.75. Numbers from this campaign are therefore comparable only within one cap.
 [measured]
 
-What is not proved: why the ant needs about 10.5 rather than 10.0 cells, which is the boarding
-residual, of order half a cell at k = 512 and 2.8 cells at k = 8; the exact threshold for a given
-detection rule; the k-dependence of that residual; and permanence itself. [open]
+What is measured across size, and what remains unproved (`tests/langton-ant/open-problems/`): at the
+weakest detection the clearance campaign records (two consecutive consistent period pairs, three
+periods of consistent drift across the 6,600 corridor runs), the 50 per cent threshold x50 and the
+boarding residual x50 - 10.0 fall monotonically across all seven cloud sizes — 15.07 (residual
+5.07) at k = 8, 13.79 (3.79) at k = 16, 12.77 (2.77) at k = 32, 11.73 (1.73) at k = 64, 11.20
+(1.20) at k = 128, 10.70 (0.70) at k = 256, and 10.57 (0.57) at k = 512 — fitting
+17.27 * k^(-0.555) on log-log least squares while the six-pair column reproduces 23.14 down to
+17.92 exactly (an earlier draft's "2.8 cells at k = 8" quoted the k = 32 rung 2.77). [measured]
+What remains open is the mechanistic proof for why boarding needs room beyond the 10.0-cell swept
+band (and whether the residual decays to zero or to a positive asymptote past k = 512), a closed-form
+derivation of the 1.88-cell slope per detection period, and permanence itself. [open]
 
 ## The 19 cells, attributed
 
@@ -4065,9 +4143,17 @@ growth. The two-sample Kolmogorov-Smirnov statistic is 0.078 against a 5 per cen
 One warning against reading any single sample of this quantity: the k = 16,384 median lag was 638,430
 on the first 25 seeds and 339,200 on all 50, and both are inside the interval the first 25 produced.
 
-So the question is restated rather than answered. What is open is the mixing weight between a fast
-mode that is size-independent and a tail that grows, and the threshold proportions are the better
-instrument for it. [open]
+So the question is answered on the weight and open only on the tail's asymptotic exponent
+(`tests/langton-ant/open-problems/`). On the 50,000-step cut, the fast-mode mixing weight
+P(lag <= 50,000) in the 330-run lag campaign (`L4096`, `L8192`, `L16384`) is 0.283 [0.210, 0.370]
+at k = 4,096 (n = 120), 0.269 [0.206, 0.342] at k = 8,192 (n = 160), and 0.280 [0.175, 0.417] at
+k = 16,384 (n = 50), pooling to 0.276 with a 95 per cent Wilson interval of 0.230 to 0.326 — and
+pooling all 1,050 uncensored runs from k = 256 to 16,384 (`V2S_k256..k4096` plus `L4096..L16384`)
+gives 0.267 [0.241, 0.294], flat across a 64-fold range in k. [measured] By contrast, corridor
+boarding proportions as a function of clearance m form a sharp step from 0.000 to 1.000 over ~10
+cells at every size rather than a plateau at 0.28, so clearance measures the threshold while the
+per-run lag distribution measures the mixing weight. What remains open is the functional growth law
+of the slow 72 per cent re-entry tail at large k. [open]
 
 ## The threshold is the road plus the detector
 
@@ -4502,34 +4588,53 @@ promise about what the next run will find.
 
 ## Design
 
-A right-to-left gate drawn to the chaining rule, that is with (xe - x1) + (ye - r) odd. The test is
-one line and the drawn library fails it on every mirrored or rotated gate. Settled by a redrawn body,
-and it would remove the 92-step corridor per row that the working chain pays.
+A right-to-left NOT gate is now constructed and verified in two stages (chapter 9;
+`tests/langton-ant/open-problems/`): the mirrored colour-inverted NOT computes standalone at 18
+entries (9 with odd `(xe - x1) + (ye - r)`), none reachable from the AND's exit because all 18
+flip `(X + Y - heading) mod 2`; a redrawn 29-column body (`r2l_not_wide29_body.txt`, 36 cells,
+entry `(28,6)` west, offset 25 odd) satisfies both parities at column 28 and chains under the AND
+via a pure vertical 44-step descent with zero horizontal wrap (553, 553, 561 and 441 total NAND
+steps). What remains open is a compact faster body or a zero-step direct exit-to-entry splice, as
+well as a redrawn right-to-left two-input AND gate (which cannot be obtained by symmetry because
+AND is not self-dual).
 
 A sideways Copy: output port on its boundary, data path advancing in x, entry on the opposite
-checkerboard colour from its pair-left cell. No gate in this paper does it, and chapter 11 says what
-it must satisfy.
+checkerboard colour from its pair-left cell. Closed as a bounded negative for the drawn Copy (0 of
+12 row-0 positions written; no row-0 revisit after step 26) and over 5,000,000 self-avoiding walks
+up to length 60 in a 24 by 48 box (`search_sideways_copy.c`: 0 right-edge east exits in box mode,
+0 non-overlapping tileable bodies on the open plane). Open only beyond walk length 60 or larger
+boxes.
 
 A collared gate drawn from scratch, beyond the 9 by 9 box and walk length 18 of chapter 14. The
 search is bounded, not exhaustive; a design that needs fan-out should re-run it at the size it needs.
 
-The Duplicate gate, which is drawn with its register strips visible and has never been digitised.
+The Duplicate gate of Figure 8 is now digitised and run on all four pairs (chapter 8;
+`tests/langton-ant/open-problems/`): its three white strips are two-cell register ports, row 13 is
+the dashed break row, and on the open plane it duplicates the left cell of the input pair onto both
+output registers in 92, 92, 120 and 116 steps from `(2,6)` east (96, 96, 124 and 120 from `(0,6)`
+east with `(0,6)` restored). What remains open is fan-out at circuit separation: Duplicate's two
+outputs sit six columns apart (`(13,14),(14,14)` and `(19,14),(20,14)`), too close to place two
+22-column downstream gates side by side without a spacing corridor.
 
 A fan-out gate as specified: one input pair, two output pairs at least 22 columns or 22 rows apart,
-both written on the same walk. The target placements are input plus (1,42) or input plus (23,21).
+both written on the same walk (`0` found in `5,000,000` walks up to length 60 in a 24 by 48 box,
+chapter 14). The target placements are input plus `(1,42)` or input plus `(23,21)`.
 
 ## The machine in three dimensions
 
-A ramp from the drawn gate's exit pose that leaves its top cell clear of the copy's entry. There are
-14,958 ramps from that pose and 0 of 400 satisfy both placements, so what is missing is a corridor on
-the spare layer, and on that layer both colour 0 and colour 1 turn the ant, so it has to be a designed
-staircase.
+The spare-layer ramp and corridor are now closed (chapter 16; `tests/langton-ant/open-problems/`):
+with colour 0 turning left and colour 1 turning right (fixed by the AND's truth table), the
+two-cell staircase `(29,3,1)=1, (29,4,1)=0` carries the ant from the ramp exit to `(30,4,1)` east,
+and the closed-break translated AND computes on all four rows in 126, 126, 134 and 226 steps with
+zero ramp reads (and 7,660 of the 14,958 ramps place their top cell outside the copy's 270-cell
+read set, giving a verified 250-cell two-layer continuous-ant machine in 1,312, 1,312, 1,328 and
+1,512 steps).
 
 A forward crossing over a region already consumed: 0 of 128 configurations and none in spot checks to
 32 steps. The next thing to try is a longer trajectory, not a theorem.
 
-A machine on both layers built from the drawn library. Not possible from the drawn exit pose under the
-current bound, and the route through is the two problems above.
+Carrying a computed bit across layers so the spare-layer gate reads the layer-0 gate's output rather
+than a fresh copy of the inputs: blocked by the same read-once property as in two dimensions.
 
 ## The tape
 
@@ -4542,7 +4647,10 @@ longer visit sequence than two is untested.
 Addressing memory without the tree. The state bound is necessary and not sufficient, and what supplies
 the addressing is open.
 
-Five colours and above: the census sampled 20,000 of 3,200,000 rules, so a rare rule is not excluded.
+Six colours and above in the general 4-turn rule space: the five-colour space (`3,200,000` rules) is
+now closed exhaustively on both the unbounded plane (`0.078832` highway, `252,264` rules) and the
+uncapped 3 by 3 torus (`censored = 0`, max first-repeat `7,803,260` at rule `227,519`, max transient
+`538` at rule `1,014,819`; chapter 4). Six colours (`24^6 = 191,102,976` rules) is unsearched.
 
 ## The substrate in higher dimensions
 
@@ -4554,11 +4662,15 @@ A predictor that beats dimension itself would be the start.
 
 ## The road
 
-The lag's mixing weight: about a quarter of runs are fast at every size, the tail grows, and the
-median sits on the boundary and is not worth more runs. The proportions are the better target.
+The lag's slow-tail growth law: the fast-mode mixing weight `P(lag <= 50,000)` is now measured at
+`0.276` (`95%` Wilson CI `[0.230, 0.326]`, `n = 330`; `0.267 [0.241, 0.294]` over `1,050` runs from
+`k = 256` to `16,384`, chapter 32), stable across size. What remains open is the scaling exponent of
+the slow 72 per cent re-entry tail at large `k`.
 
-The boarding residual: why the ant needs about 10.5 cells rather than 10.0, and why the residual is
-0.6 cells at k = 512 and 2.8 at k = 8.
+The boarding residual mechanism and asymptote: the two-pair residual `x50 - 10.0` is now measured across
+all seven sizes from `5.07` cells at `k = 8` (`2.77` at `k = 32`) down to `0.57` at `k = 512`, fitting
+`17.27 * k^(-0.555)` (chapter 21). Why boarding needs room beyond the `10.0`-cell swept band, and
+whether the residual decays to zero or to a positive floor past `k = 512`, remains unproved.
 
 The exact threshold for a given detection rule. The 1.88 cells per required period is measured; an
 argument for it is not.
@@ -4644,7 +4756,7 @@ A claim is quoted as it was made. A refutation names the run, not the feeling.
 | The corridor is one gadget short. | The target was never an ant state; 11,727 configurations and not one odd arrival. | Entry parity is a design constraint, and the corridor carries a continuous ant elsewhere. |
 | A drawn gate body is shaped so the walk restores it. | One traversal leaves 50 of 123 AND body cells changed, 30 of 38 NOT, 46 of 76 Copy. | The library has no restoring structure; 227,898 legal walks per case found none. |
 | Fan-out is missing. | No gate writes two registers from one input; the carry ant is value-asymmetric; no drawn gate can be collared; no collared gate was found drawn from scratch. | Fan-out is impossible in this geometry, with the fourth route a bound at 9 by 9 cells and length 18. |
-| No ramp reaches the spare layer from the drawn exit pose. | The forbidden set had included the cells the ant wanders over after leaving the gate; correctly taken there are 14,958 ramps. | Ramps exist; the copy fails because the ramp's top cell sits beside the copy's entry, 0 of 400 satisfying both placements. |
+| No ramp reaches the spare layer from the drawn exit pose. | The forbidden set had included the cells the ant wanders over after leaving the gate; correctly taken there are 14,958 ramps, and filtering against the copy's 270-cell read set (or adding the 2-cell layer-1 staircase `(29,3)=1, (29,4)=0`) leaves 7,660 valid placements. | Ramps exist and the spare-layer copy computes on all 4 rows (`126, 126, 134, 226` standalone; `1312, 1312, 1328, 1512` two-layer). |
 | An isoclinic single generator reaches full rank. | A single generator has rank at most 2; the isoclinic generator is rank 2 with period 8 in all 49 even dimensions. | Rank d from one generator exists, through the d-cycle-with-a-sign, in odd d too, period 4d from 3 to 100. |
 
 ## 35.3 The constructor

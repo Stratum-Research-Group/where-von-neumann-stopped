@@ -1,0 +1,58 @@
+k = 5 colour space: extend the census of the 3,200,000-rule space
+=================================================================
+
+WHAT THE ITEM IS
+Chapter 4, "What this chapter does not establish": the paper does not claim the k = 5 space is
+closed, 20,000 of 3,200,000 rules were sampled, so a rare rule is not excluded. What settles it:
+extend the sample with a stated rule until the claim is bounded tighter or a rare rule turns up.
+
+WHAT IS ALREADY ESTABLISHED (source)
+- paper/where-von-neumann-stopped.md line 611 and the Reproduction paragraph of chapter 4: "the
+  five-colour census is the one sampled run, seed 12345, 20,000 of 3,200,000 rules".
+- The rule space reconstructs exactly: a turn out of {R, L, U-turn, no turn} per colour and a
+  colour to write per colour, so 4^5 * 5^5 = 1,024 * 3,125 = 3,200,000. That the paper's count
+  comes out of exactly this product is the reason to read the space this way.
+- The paper's own k = 5 members are RRRRL and LLLLR (README, "five-colour 3x3 RRRRL/LLLLR"), both
+  inside the {R,L}^5 sub-family enumerated exhaustively below.
+
+WHAT IS OPEN
+Whether any rule in the space exceeds the sampled maximum, and what a defensible bound is.
+
+WHAT I RAN AND WHAT IT RETURNED
+Instrument (stated, because the paper's text does not give it): 3x3 board, all cells colour 0, ant
+at the centre heading east, torus wrap; a run ends when the state (board, position, heading)
+repeats; the onset recorded is the transient length before that repeat; a cap ends the run and the
+run is recorded as censored. Program: code/k5census.c (gcc -O3).
+
+  A. Exhaustive over the {R,L}^5 x writes sub-family, 100,000 rules:
+       cap 100,000 -> 2,420 censored (2.42%), mean onset 3,580
+       cap 500,000 ->   328 censored (0.33%), mean onset 9,372, top rules 43027, 48147, 88071,
+                       113671, 141335 all still running at the cap
+  B. Uniform random sample of the remaining 3,100,000 rules, 60,000 draws, seed 20261215,
+     cap 200,000 -> 1,172 censored (1.95%), mean onset 6,416
+  Full JSON: results/k5_census.json, results/out_*.json.
+
+The bound reached: at a cap of 500,000 steps, 0.33 per cent of the ant-like sub-family (95 per
+cent upper bound 0.37 per cent on 328/100,000) is still running, so no finite sample excludes a
+rare rule. The census maximum is cap-relative at every cap tried.
+
+The exact bound that does exist, and is not a census: the 3x3 torus has 9 cells of 5 colours and
+4 headings, so every transient is at most 4 * 9 * 5^9 = 70,312,500 steps. That is a proof about
+the space and it closes the question in the sense the paper means, at a ceiling no run has
+approached. Whether a rule reaches it is a different question and is not answered here.
+
+WHAT IS STILL HIS
+The full 3,200,000 enumeration at a cap of 500,000 is about 38 minutes of single-core work and
+did not fit this box's window. The binary is in the package and the command is one line:
+
+  gcc -O3 -o k5census code/k5census.c
+  ./k5census --start 0 --count 3200000 --cap 500000 > k5_full.json
+
+(one line why: 3.2M rules at a 500k cap is ~38 min on one core, longer than a run here lasts).
+
+WHAT A PASS LOOKS LIKE
+A single JSON with censored = 0, a max_onset below 70,312,500, and the rule id that attains it,
+reproducible from the seed and the cap.
+
+WHAT TO SEND BACK
+k5_full.json, and the argmax rule id so the rule can be named in the paper if it is new.

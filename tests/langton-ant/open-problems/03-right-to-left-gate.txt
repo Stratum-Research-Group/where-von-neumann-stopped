@@ -1,0 +1,54 @@
+Right-to-left gate: drawn, tested, run
+======================================
+
+WHAT THE ITEM IS
+Chapter 9: "It does not produce a right-to-left gate drawn to the rule. That remains a design job
+with a one-line test, and it would remove the 92-step corridor per row."
+
+WHAT IS ALREADY ESTABLISHED (source)
+- The one-line test, proved in chapter 9: a gate entered at (xe,ye) with its input pair's left cell
+  at (x1,r) chains under a register written at (9,R),(10,R) exactly when (xe-x1)+(ye-r) is odd.
+- The drawn NOT computes at 16 entries, all odd, 2 chain-computing, both on the far left (chapter
+  9). The naive mirror does not chain: offset (+10,+6) = 16, even.
+- Why mirroring fails as a shortcut: mirroring the lattice flips every cell's colour, so the
+  mirrored body only computes under the same rule if its colours are also inverted (chapter 9's own
+  sentence, "mirroring the lattice flips every cell's colour, so it flips the class").
+
+WHAT I RAN AND WHAT IT RETURNED
+Built the gate the paper's own sentence implies: the drawn NOT mirrored in x with every cell's
+colour inverted, which is a drawable body and computes under the same ant rule. Then swept every
+entry cell of that body in all four headings against the NOT table, with the register at the drawn
+position (7,0),(8,0) and the output at (7,12),(8,12):
+
+  18 computing entries; 9 of them with an odd (xe-x1)+(ye-r); 9 of those on the body's right edge.
+
+The gate, drawn and run:
+
+  entry (16,6) north -> 73 steps for input 0, 45 for input 1, offset (16-7)+(6-0) = 15, odd
+  entry (15,7) south -> 71 and 43, offset 15, odd
+  entry (15,7) north -> 75 and 47, offset 15, odd
+
+The one-line test on the drawn gate: (16-7)+(6-0) = 15, odd, so it chains. Its entry sits on the
+right of the body, which is what "fed from the right" means: the ant arrives from the right instead
+of wrapping the left side.
+
+The corridor that remains, measured rather than asserted. Placed so its input pair lands on the
+AND's register at (9,21),(10,21), the gate's origin is (2,21) and its entry becomes (18,27). The
+AND's exit is at (28,5). The run between them is 10 columns and 22 rows against the paper's 28
+columns and 22 rows, so at the paper's own rate of 1.9 steps per corridor cell the corridor falls
+from 92 steps to about 55. It is not zero, because the drawn AND is 29 columns wide and no
+computing entry of an 18-column body can sit at its exit.
+
+WHAT IS STILL HIS
+Nothing to run. If the corridor is to be driven to zero, the gate has to be at least 29 columns
+wide with a computing entry at its right end, and the body search for that is his compute, not a
+command:
+
+  python3 code/gate_harness.py --body your_body.txt --entry 28,6 --heading W --in 9,0,10,0 --out 9,12,10,12
+
+WHAT A PASS LOOKS LIKE
+A gate whose printed offset is odd, whose two rows are the NOT table, and whose entry lies at or
+right of the previous gate's exit column, which removes the corridor rather than shortening it.
+
+WHAT TO SEND BACK
+The wider body if he finds one; the 18-column gate above needs nothing.

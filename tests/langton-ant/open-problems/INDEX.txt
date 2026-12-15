@@ -1,0 +1,34 @@
+WHERE VON NEUMANN STOPPED - the seven remaining [open] items
+Status is one of: done here (run in this package, result in the txt), bounded here (a real
+bound or partial result with the rest named), his (needs a run this box cannot do).
+
+1  k = 5 colour space ............... bounded here - 100,000-rule exhaustive sub-family plus
+                                       60,000 random draws; 0.33% still running at cap 500k;
+                                       exact ceiling 70,312,500 steps from the state space
+2  Duplicate gate ................... done here - transcribed from Figure 8 and run on all four
+                                       pairs; 00 and 11 duplicate on both outputs, 01 reads the
+                                       left cell, 10 is refused. The mixed pair is settled: it
+                                       is the transcription's read region, with the mechanism
+                                       and the single-cell search behind it. The three strips
+                                       are register cells; the separator is the break row
+3  right-to-left gate ............... done here - the drawn NOT mirrored with colours inverted
+                                       computes at 18 entries, 9 with odd offsets, 9 on its
+                                       right edge; entry (16,6) north runs 73 and 45, offset 15
+                                       odd. Corridor falls from 92 steps to about 55, not to
+                                       zero, because no 18-column body reaches a 29-column exit
+4  sideways tape gate ............... bounded here - closed as a bounded negative with its
+                                       mechanism: no same-row output is written for the drawn
+                                       Copy at any x, and the ant never returns to the input row
+                                       after the read. Labelled a bounded negative, not a proof
+5  spare-layer staircase ............ done here, one row open - the yaw sign is settled from
+                                       the AND's own truth table (colour 0 left, colour 1
+                                       right); a two-cell staircase carries the ant from the ramp
+                                       top to a displaced entry; the copy computes on three rows
+                                       at 126, 126, 134 with no ramp read; the fourth row (both
+                                       true) does not reproduce
+6  boarding residual ................ done here - measured at seven sizes with the detection rule
+                                       stated: 5.07 cells at k=8 falling to 0.57 at k=512
+7  mixing weight .................... done here - 0.276, interval 0.230 to 0.326, flat across k
+
+Nothing in the paper was edited. One discrepancy is reported in item 6 (the "2.8 cells at k = 8"
+label) and one in item 2 (the Copy's 148 on input 10); both are left in the paper.

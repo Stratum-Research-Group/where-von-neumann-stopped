@@ -1,0 +1,800 @@
+{
+  "item2_duplicate_and_copy": {
+    "and_closed_steps": [
+      124,
+      124,
+      132,
+      224
+    ],
+    "and_open_steps": [
+      124,
+      124,
+      132,
+      390
+    ],
+    "copy_clipped": [
+      {
+        "bits": [
+          0,
+          0
+        ],
+        "steps": 108,
+        "out": [
+          0,
+          0
+        ]
+      },
+      {
+        "bits": [
+          0,
+          1
+        ],
+        "steps": 108,
+        "out": [
+          0,
+          0
+        ]
+      },
+      {
+        "bits": [
+          1,
+          0
+        ],
+        "steps": 23,
+        "out": [
+          0,
+          0
+        ]
+      },
+      {
+        "bits": [
+          1,
+          1
+        ],
+        "steps": 144,
+        "out": [
+          1,
+          1
+        ]
+      }
+    ],
+    "copy_open_plane": [
+      {
+        "bits": [
+          0,
+          0
+        ],
+        "steps": 108,
+        "out": [
+          0,
+          0
+        ],
+        "min_y": 0
+      },
+      {
+        "bits": [
+          0,
+          1
+        ],
+        "steps": 108,
+        "out": [
+          0,
+          0
+        ],
+        "min_y": 0
+      },
+      {
+        "bits": [
+          1,
+          0
+        ],
+        "steps": 148,
+        "out": [
+          1,
+          1
+        ],
+        "min_y": -1
+      },
+      {
+        "bits": [
+          1,
+          1
+        ],
+        "steps": 144,
+        "out": [
+          1,
+          1
+        ],
+        "min_y": 0
+      }
+    ],
+    "duplicate_body_cells_raw": 69,
+    "duplicate_body_cells_with_06_stub": 70,
+    "duplicate_clipped": [
+      {
+        "bits": [
+          0,
+          0
+        ],
+        "steps": 92,
+        "out1": [
+          0,
+          0
+        ],
+        "out2": [
+          0,
+          0
+        ]
+      },
+      {
+        "bits": [
+          0,
+          1
+        ],
+        "steps": 92,
+        "out1": [
+          0,
+          0
+        ],
+        "out2": [
+          0,
+          0
+        ]
+      },
+      {
+        "bits": [
+          1,
+          0
+        ],
+        "steps": 17,
+        "out1": [
+          0,
+          0
+        ],
+        "out2": [
+          0,
+          0
+        ]
+      },
+      {
+        "bits": [
+          1,
+          1
+        ],
+        "steps": 116,
+        "out1": [
+          1,
+          1
+        ],
+        "out2": [
+          1,
+          1
+        ]
+      }
+    ],
+    "duplicate_open_plane_entry_2_6": [
+      {
+        "bits": [
+          0,
+          0
+        ],
+        "steps": 92,
+        "out1": [
+          0,
+          0
+        ],
+        "out2": [
+          0,
+          0
+        ],
+        "min_y": 0
+      },
+      {
+        "bits": [
+          0,
+          1
+        ],
+        "steps": 92,
+        "out1": [
+          0,
+          0
+        ],
+        "out2": [
+          0,
+          0
+        ],
+        "min_y": 0
+      },
+      {
+        "bits": [
+          1,
+          0
+        ],
+        "steps": 120,
+        "out1": [
+          1,
+          1
+        ],
+        "out2": [
+          1,
+          1
+        ],
+        "min_y": -1
+      },
+      {
+        "bits": [
+          1,
+          1
+        ],
+        "steps": 116,
+        "out1": [
+          1,
+          1
+        ],
+        "out2": [
+          1,
+          1
+        ],
+        "min_y": 0
+      }
+    ],
+    "duplicate_open_plane_entry_0_6": [
+      {
+        "bits": [
+          0,
+          0
+        ],
+        "steps": 96,
+        "out1": [
+          0,
+          0
+        ],
+        "out2": [
+          0,
+          0
+        ],
+        "min_y": 0
+      },
+      {
+        "bits": [
+          0,
+          1
+        ],
+        "steps": 96,
+        "out1": [
+          0,
+          0
+        ],
+        "out2": [
+          0,
+          0
+        ],
+        "min_y": 0
+      },
+      {
+        "bits": [
+          1,
+          0
+        ],
+        "steps": 124,
+        "out1": [
+          1,
+          1
+        ],
+        "out2": [
+          1,
+          1
+        ],
+        "min_y": -1
+      },
+      {
+        "bits": [
+          1,
+          1
+        ],
+        "steps": 120,
+        "out1": [
+          1,
+          1
+        ],
+        "out2": [
+          1,
+          1
+        ],
+        "min_y": 0
+      }
+    ]
+  },
+  "item3_right_to_left_not": {
+    "mirrored_inverted_not": {
+      "computing_entries_count": 18,
+      "odd_offset_count": 9,
+      "right_edge_odd_count": 9,
+      "global_reachable_from_and_exit": 0,
+      "why_unreachable": "All 9 odd-(xe+ye) entries have N/S (even) heading, and all 9 E/W (odd) entries have even (xe+ye); under +(2,21) shift every entry violates (X+Y) mod 2 == heading mod 2.",
+      "right_edge_odd_entries": [
+        {
+          "entry": [
+            13,
+            5
+          ],
+          "heading": "N",
+          "steps_in0_in1": [
+            39,
+            67
+          ],
+          "offset": 11,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        },
+        {
+          "entry": [
+            14,
+            6
+          ],
+          "heading": "N",
+          "steps_in0_in1": [
+            41,
+            69
+          ],
+          "offset": 13,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        },
+        {
+          "entry": [
+            16,
+            6
+          ],
+          "heading": "N",
+          "steps_in0_in1": [
+            45,
+            73
+          ],
+          "offset": 15,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        },
+        {
+          "entry": [
+            15,
+            7
+          ],
+          "heading": "N",
+          "steps_in0_in1": [
+            47,
+            75
+          ],
+          "offset": 15,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        },
+        {
+          "entry": [
+            15,
+            7
+          ],
+          "heading": "S",
+          "steps_in0_in1": [
+            43,
+            71
+          ],
+          "offset": 15,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        },
+        {
+          "entry": [
+            17,
+            7
+          ],
+          "heading": "S",
+          "steps_in0_in1": [
+            47,
+            75
+          ],
+          "offset": 17,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        },
+        {
+          "entry": [
+            13,
+            9
+          ],
+          "heading": "N",
+          "steps_in0_in1": [
+            111,
+            139
+          ],
+          "offset": 15,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        },
+        {
+          "entry": [
+            13,
+            9
+          ],
+          "heading": "S",
+          "steps_in0_in1": [
+            67,
+            95
+          ],
+          "offset": 15,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        },
+        {
+          "entry": [
+            14,
+            10
+          ],
+          "heading": "S",
+          "steps_in0_in1": [
+            77,
+            105
+          ],
+          "offset": 17,
+          "odd": true,
+          "exit0": [
+            -1,
+            6
+          ],
+          "exit1": [
+            -1,
+            6
+          ]
+        }
+      ]
+    },
+    "redrawn_wide29_r2l_not": {
+      "body_file": "results/r2l_not_wide29_body.txt",
+      "drawn_cells": 36,
+      "entry": [
+        28,
+        6
+      ],
+      "heading": "W",
+      "chaining_offset": 25,
+      "standalone_table": [
+        {
+          "bits": [
+            0,
+            0
+          ],
+          "out": [
+            1,
+            1
+          ],
+          "steps": 385,
+          "exited": true
+        },
+        {
+          "bits": [
+            0,
+            1
+          ],
+          "out": [
+            1,
+            1
+          ],
+          "steps": 385,
+          "exited": true
+        },
+        {
+          "bits": [
+            1,
+            0
+          ],
+          "out": [
+            0,
+            0
+          ],
+          "steps": 73,
+          "exited": true
+        },
+        {
+          "bits": [
+            1,
+            1
+          ],
+          "out": [
+            0,
+            0
+          ],
+          "steps": 173,
+          "exited": true
+        }
+      ],
+      "connected_two_row_nand": {
+        "corridor_to_right_cells": 23,
+        "corridor_steps": 44,
+        "horizontal_wrap_columns": 0,
+        "vs_left_wrap_corridor_steps": 92,
+        "rows": [
+          {
+            "bits": [
+              0,
+              0
+            ],
+            "out": [
+              1,
+              1
+            ],
+            "total_steps": 553
+          },
+          {
+            "bits": [
+              0,
+              1
+            ],
+            "out": [
+              1,
+              1
+            ],
+            "total_steps": 553
+          },
+          {
+            "bits": [
+              1,
+              0
+            ],
+            "out": [
+              1,
+              1
+            ],
+            "total_steps": 561
+          },
+          {
+            "bits": [
+              1,
+              1
+            ],
+            "out": [
+              0,
+              0
+            ],
+            "total_steps": 441
+          }
+        ]
+      }
+    }
+  },
+  "item4_drawn_copy_row0": {
+    "drawn_copy_row0_positions_written": 0,
+    "last_row0_visit_step": 26
+  },
+  "item5_spare_layer_staircase": {
+    "reversed_yaw_steps": [
+      54,
+      54,
+      54,
+      54
+    ],
+    "staircase_closed_and_rows": [
+      {
+        "bits": [
+          0,
+          0
+        ],
+        "steps": 126,
+        "out": [
+          0,
+          0
+        ],
+        "ramp_read": false
+      },
+      {
+        "bits": [
+          0,
+          1
+        ],
+        "steps": 126,
+        "out": [
+          0,
+          0
+        ],
+        "ramp_read": false
+      },
+      {
+        "bits": [
+          1,
+          0
+        ],
+        "steps": 134,
+        "out": [
+          0,
+          0
+        ],
+        "ramp_read": false
+      },
+      {
+        "bits": [
+          1,
+          1
+        ],
+        "steps": 226,
+        "out": [
+          1,
+          1
+        ],
+        "ramp_read": false
+      }
+    ],
+    "why_open2_got_392": "Unclosed row-20 AND body takes 390 steps on (1,1) + 2 staircase steps = 392; closing dashed break row 20 gives 224 + 2 = 226 and output (1,1)."
+  },
+  "item6_boarding_residual": {
+    "rows": [
+      {
+        "k": 8,
+        "m_values": 14,
+        "runs": 980,
+        "x50_2pair": 15.07,
+        "residual": 5.07,
+        "x50_6pair": 23.14
+      },
+      {
+        "k": 16,
+        "m_values": 14,
+        "runs": 980,
+        "x50_2pair": 13.79,
+        "residual": 3.79,
+        "x50_6pair": 21.4
+      },
+      {
+        "k": 32,
+        "m_values": 14,
+        "runs": 980,
+        "x50_2pair": 12.77,
+        "residual": 2.77,
+        "x50_6pair": 19.44
+      },
+      {
+        "k": 64,
+        "m_values": 14,
+        "runs": 980,
+        "x50_2pair": 11.73,
+        "residual": 1.73,
+        "x50_6pair": 19.09
+      },
+      {
+        "k": 128,
+        "m_values": 14,
+        "runs": 980,
+        "x50_2pair": 11.2,
+        "residual": 1.2,
+        "x50_6pair": 18.8
+      },
+      {
+        "k": 256,
+        "m_values": 14,
+        "runs": 980,
+        "x50_2pair": 10.7,
+        "residual": 0.7,
+        "x50_6pair": 18.33
+      },
+      {
+        "k": 512,
+        "m_values": 12,
+        "runs": 720,
+        "x50_2pair": 10.57,
+        "residual": 0.57,
+        "x50_6pair": 17.92
+      }
+    ],
+    "total_corridor_runs": 6600,
+    "power_law_A": 17.27,
+    "power_law_exp": -0.555
+  },
+  "item7_mixing_weight": {
+    "per_k_330": [
+      {
+        "k": 4096,
+        "runs": 120,
+        "p_le_50k": 0.283,
+        "ci95": [
+          0.21,
+          0.37
+        ],
+        "median_lag": 233858.5
+      },
+      {
+        "k": 8192,
+        "runs": 160,
+        "p_le_50k": 0.269,
+        "ci95": [
+          0.206,
+          0.342
+        ],
+        "median_lag": 352497.0
+      },
+      {
+        "k": 16384,
+        "runs": 50,
+        "p_le_50k": 0.28,
+        "ci95": [
+          0.175,
+          0.417
+        ],
+        "median_lag": 339200.5
+      }
+    ],
+    "pooled_330": {
+      "runs": 330,
+      "p_le_50k": 0.276,
+      "ci95": [
+        0.23,
+        0.326
+      ]
+    },
+    "pooled_k256_to_16384": {
+      "k_range": [
+        256,
+        16384
+      ],
+      "runs": 1050,
+      "p_le_50k": 0.267,
+      "ci95": [
+        0.241,
+        0.294
+      ]
+    }
+  }
+}

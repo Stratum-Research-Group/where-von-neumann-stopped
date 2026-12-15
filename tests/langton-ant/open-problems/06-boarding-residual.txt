@@ -1,0 +1,67 @@
+Boarding residual across k, with the detection rule stated
+==========================================================
+
+WHAT THE ITEM IS
+Chapter 21: "What is not proved: why the ant needs about 10.5 rather than 10.0 cells, which is the
+boarding residual, of order half a cell at k = 512 and 2.8 cells at k = 8; the exact threshold for
+a given detection rule; the k-dependence of that residual; and permanence itself."
+
+WHAT IS ALREADY ESTABLISHED (source)
+- The theorem: a highway cannot run in a strip with axis-aligned walls narrower than 10.0 cells of
+  clear plane; the swept set is a band 7.071068 cells wide at 45 degrees, which needs 10.000000
+  cells of strip (chapter 21, proved).
+- The corridor instrument: a 50 per cent cloud of half-width k on a torus of side 2k+2m, so m
+  cells of clear plane each side, the same seeds across m within a size; 5,340 runs over seven
+  sizes and 1,260 open-plane controls, the longest run of consistent period pairs recorded rather
+  than stopping at the first six (chapter 32).
+- Every extra period of consistency a detector demands costs 1.88 cells of clearance; the six-pair
+  ladder is 23.14, 21.40, 19.44, 19.09, 18.80, 18.33 and 17.92 for k = 8 to 512 (chapter 32).
+
+WHAT I RAN AND WHAT IT RETURNED
+Recomputed from the campaign's own run files, tests/langton-ant/clearance-campaign/repro/
+clearance/out/T_k*_m*.jsonl, 6,600 runs, no new runs. Detection rule stated: two consecutive
+consistent period pairs, i.e. three periods of consistent drift, the weakest detection the
+campaign records. Threshold = the clearance m at which half the runs reach it, linearly
+interpolated between the bracketing m.
+
+  k     x50 (2-pair)   residual = x50 - 10.0   x50 (6-pair)
+   8      15.07            5.07                  23.14
+  16      13.79            3.79                  21.40
+  32      12.77            2.77                  19.44
+  64      11.73            1.73                  19.09
+ 128      11.20            1.20                  18.80
+ 256      10.70            0.70                  18.33
+ 512      10.57            0.57                  17.92
+
+The six-pair column reproduces the paper's ladder exactly, which is the check that the
+recomputation is the same instrument. The residual falls monotonically with k and fits
+17.27 * k^(-0.555) on a log-log least squares over the seven rungs; it is 0.57 cells at k = 512,
+which is the paper's "about half a cell", and it is still falling at the largest size measured.
+
+A discrepancy to report, not to fix here: the paper's chapter 21 sentence puts "2.8 cells at
+k = 8". In the campaign's own run files 2.77 is the k = 32 rung, and k = 8 gives 5.07. Either the
+label or the number is one rung out. The paper is untouched.
+
+Measurement against conjecture, separated:
+- measured: the residual at each k above, the 1.88 cells per extra detection period, the six-pair
+  ladder, and the monotone fall of the residual with k.
+- conjecture, not measured: why a positive residual exists at all, i.e. why boarding needs room
+  beyond the swept band rather than exactly the band. No run here tests that mechanism.
+- not settled by any run: permanence. It is a statement about all future time; a run can only
+  support it. The paper's own Lemma 1 (chapter 21, the 40-cell finite dependency with induction
+  over periods) is the form a proof takes, and it is a proof, not a measurement.
+
+WHAT IS STILL HIS
+Nothing for the numbers above. If the residual is wanted at more sizes, the campaign binary is in
+the repository and the run is one line per size:
+
+  gcc -O2 -o antsim tests/langton-ant/clearance-campaign/src/antsim.c -lm
+  ./antsim --shape toruscloud --k 1024 --torus 2048 --dens 0.5 --seed 50001 --cap 8000000
+
+WHAT A PASS LOOKS LIKE
+A residual that either falls to zero within its interval at large k, which says the bound is
+attained and the residual is a finite-size effect, or settles at a positive limit, which says the
+boarding term is real.
+
+WHAT TO SEND BACK
+The residual at any further sizes, same detector, so the fit can be extended.

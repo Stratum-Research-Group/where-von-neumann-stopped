@@ -1,0 +1,18 @@
+{
+  "box": [24, 48],
+  "entry": [0, 5],
+  "entry_heading": "E",
+  "input_pair": [[8, 0], [9, 0]],
+  "chaining_offset": -3,
+  "row_constraint": "output pair [(x_out, 0), (x_out+1, 0)] on input register row y=0 with x_out > 9",
+  "maxlen": 60,
+  "walk_budget": 5000000,
+  "walks_enumerated": 5000000,
+  "walks_visited_input_pair": 4999976,
+  "sideways_box_v01": 427671,
+  "sideways_box_same_exit_pose": 3731,
+  "sideways_box_right_edge_east": 0,
+  "sideways_box_all4_leftbit": 0,
+  "sideways_open_right_edge_east": 7,
+  "sideways_open_tileable_no_overlap": 0
+}

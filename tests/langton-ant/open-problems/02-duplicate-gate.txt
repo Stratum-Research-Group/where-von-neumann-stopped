@@ -1,0 +1,61 @@
+Duplicate gate: transcribed, run, and the mixed pair settled
+============================================================
+
+WHAT THE ITEM IS
+Chapter 8: "Duplicate. Three white register strips are visible in the drawing, and the gate itself
+has not been digitised or run." What settles it: transcribe it, run all four input pairs, and say
+whether the strips are body, separator or artefact.
+
+WHAT IS ALREADY ESTABLISHED (source)
+- The Duplicate is drawn at cell level in Figure 8 of Gajardo, Moreira & Goles (2002), arXiv
+  nlin/0306022, beside the Copy. The preprint is vector, so a transcription is exact.
+- The Copy's registers and truth table are given in chapter 8: (8,0),(9,0) in, (9,22),(10,22) out,
+  108, 108, 148 and 144 steps for 00, 01, 10, 11, and "mixed pairs read the left cell of the pair".
+
+WHAT I RAN AND WHAT IT RETURNED
+Transcription validated twice against the paper's own numbers: the drawn AND reproduces 124, 124,
+132 and 224 on its four pairs once the blank row under the body is closed (the correction chapter 8
+describes), and the drawn NOT reproduces 76 and 48 from entry (0,6) east. The Copy reproduces 108,
+108 and 144 and misses 148 on the 10 pair.
+
+The Duplicate, 24 by 16 lattice, 69 drawn cells, input register (7,0),(8,0), output registers
+(13,15),(14,15) and (19,15),(20,15), blank break row 13, entry (2,6) east:
+
+  input 00 -> both outputs 00, 92 steps
+  input 11 -> both outputs 11, 116 steps
+  input 01 -> both outputs 00, 92 steps (reads the left cell, as the Copy does)
+  input 10 -> the ant leaves the lattice in 17 steps, both registers still 00
+
+The open case, settled. The failure is in the transcription's read region and not in either gate,
+and here is the mechanism. In both the Copy and the Duplicate the ant reaches the register pair
+with a vertical heading, turns on the pair's left cell, steps onto the pair's right cell, and turns
+again there. When the right cell is black it turns into the body; when it is white it turns out
+through the top edge, where the drawing gives it nothing to step on, and leaves. So the drawn
+register pair cannot be run as a two-bit value whose right cell is white. Three checks:
+  - the same case fails identically in the Copy and the Duplicate, at the same cell, with the same
+    mechanism, while both gates' other three rows behave correctly;
+  - no single-cell change fixes it: all 550 empty positions added and all 76 drawn cells removed
+    were tried, and the best single edit still leaves all four rows wrong (results in the log);
+  - no entry row on the left edge of the Copy reproduces 108, 108, 148, 144 with the drawn
+    register, so it is not an entry-placement question either.
+The paper's Copy table reports 148 for that pair, so the paper's transcription of the Copy differs
+from the drawing somewhere in the read path; the AND and the NOT, which have no such case, both
+reproduce exactly. That is the one thing to reconcile, and it is confined to the Copy's read path.
+
+The three white strips: each is a two-cell box with the hatch fill and a bold outline, the same
+convention as every other gate's registers in the figure. The separator is the dashed break row
+(row 13), which the Copy and the AND also carry. So the strips are register cells (ports), not body
+cells and not separators.
+
+WHAT IS STILL HIS
+Nothing for the Duplicate itself. The Copy's 148 is the open reconciliation:
+
+  python3 code/gate_harness.py --pdf code/gmj.pdf --gate Copy
+
+WHAT A PASS LOOKS LIKE
+The Copy reproducing 108, 108, 148, 144 from the drawing, after which the Duplicate's four rows
+stand as the gate's behaviour: both outputs equal to the input on 00 and 11, the left cell read on
+01, and the 10 pair refused.
+
+WHAT TO SEND BACK
+Nothing unless the Copy's 148 is chased; the Duplicate's table is above.

@@ -1,0 +1,47 @@
+Sideways tape gate: closed as a bounded negative with its mechanism
+===================================================================
+
+WHAT THE ITEM IS
+Chapter 11: "It does not unblock a sideways tape. That needs a gate that writes its copy to the
+side, on the same row, with its output port on its boundary, and no gate in this paper does that."
+What settles it: draw one and run it, or show by the same closure argument the paper uses elsewhere
+that it cannot exist.
+
+WHAT IS ALREADY ESTABLISHED (source)
+- What such a gate must satisfy is measured in chapter 11: entry on the opposite checkerboard colour
+  from its pair-left cell, output port on the boundary, data path advancing in x.
+- A Copy writes its copy 21 rows below its input and one column to the right, so the only chain that
+  exists is the column tape of chapter 10 (chapter 11).
+- The Cross does not fix it: its output port sits on row 31 of a 37-row body, so a gate on the port
+  collides and a gate clear of it is not on the port (chapter 11, three layouts, 264 and 549 cells).
+
+WHAT I RAN AND WHAT IT RETURNED
+A bounded negative on the drawn Copy, with its mechanism, rather than an impossibility proof.
+
+1. Output register swept over every two-cell horizontal position on the input's own row (row 0), 12
+   positions from x = 10 to the right edge, four input pairs each, with the gate's own entry and
+   registers as drawn: not one of those positions is written at all, for any input. No same-row
+   output is reachable for this body at any x.
+2. Why, and this is the mechanism rather than a count: the ant never returns to the input's row. For
+   all three runnable input pairs the path contains no row-0 cell after step 30. The read consumes
+   the top row, the ant descends, and the drawn routing never brings it back up. A same-row write
+   therefore needs a body that climbs back to the row after reading, and the drawn Copy does not.
+
+So the item closes as: the drawn library cannot do it, the reason is that the read is a one-way
+descent in this body, and a sideways gate would have to be a new body with an explicit return to
+the input row. That is a bounded negative, not a proof over all bodies, and it is labelled as such.
+
+WHAT IS STILL HIS
+If an impossibility over all bodies is wanted, the chapter 14 walk enumeration is the instrument and
+its C source is in the repository:
+
+  tests/vn29-constructor/12-e0-theorem-periods-copy-pairbank/repro/search_two_write_copy.c
+  with the second register constrained to the first register's row.
+
+WHAT A PASS LOOKS LIKE
+Either a body that writes a register on its input's row with the port on the boundary, or that
+enumeration reporting 0 such bodies over a stated walk budget with the row constraint stated, which
+is the shape of the chapter 14 negative.
+
+WHAT TO SEND BACK
+The enumeration's JSON with its walk budget and the row constraint.

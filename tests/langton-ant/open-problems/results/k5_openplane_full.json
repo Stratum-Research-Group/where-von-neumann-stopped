@@ -1,0 +1,23 @@
+{
+  "family": "general",
+  "k": 5,
+  "alphabet": "N,L,U,R x next (exhaustive)",
+  "steps_per_rule": 12000,
+  "space": 3200000,
+  "searched": 3200000,
+  "non_interacting_count": 800000,
+  "non_interacting": 0.250000,
+  "settled_count": 2496856,
+  "settled": 0.780268,
+  "highway_count": 252264,
+  "highway": 0.078832,
+  "median_cells": 76.0,
+  "median_radius": 11.0,
+  "with_fixed_colour_count": 2151424,
+  "with_fixed_colour": 0.672320,
+  "max_highway_onset_within_12k": 10794,
+  "argmax_highway_onset_rule": 261753,
+  "max_highway_period_le_200": 185,
+  "argmax_highway_period_rule": 855492,
+  "elapsed_sec": 57.49
+}

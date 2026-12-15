@@ -20,3 +20,7 @@ tests/langton-ant/k6-100m-sampler/repro/py_chunk0/c*_onsets.txt
 /tests/langton-ant/clearance-campaign/repro/clearance/src/antsim
 /tests/vn29-constructor/12-e0-theorem-periods-copy-pairbank/repro/print_first_hit
 /tests/vn29-constructor/12-e0-theorem-periods-copy-pairbank/repro/search_two_write_copy
+/tests/langton-ant/open-problems/code/k5census
+/tests/langton-ant/open-problems/code/k5census_exact
+/tests/langton-ant/open-problems/code/k5census_openplane
+/tests/langton-ant/open-problems/code/search_sideways_copy

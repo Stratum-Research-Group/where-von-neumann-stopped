@@ -1,0 +1,39 @@
+Gate runs and sweeps, 2026-12-15. All from the vector preprint (arXiv nlin/0306022) via
+code/gatekit + code/gate_harness.py. Convention: a drawn cell turns the ant right, the empty
+plane turns it left, which is the assignment that reproduces the paper's own AND counts.
+
+VALIDATION
+  drawn AND, blank row closed, entry (0,5) east, inputs (8,0),(9,0) and (16,0),(17,0):
+      00 -> 124   01 -> 124   10 -> 132   11 -> 224      (paper: 124, 124, 132, 224)
+  drawn AND, blank row open: 124, 124, 132, 390
+  drawn NOT, entry (0,6) east, register (9,0),(10,0):   0 -> 76   1 -> 48   (paper: 76, 48)
+  drawn Copy, blank row closed, entry (0,5) east:
+      00 -> 108   01 -> 108   10 -> 23 (leaves the lattice)   11 -> 144
+      (paper: 108, 108, 148, 144)
+
+DRAWN NOT, entry sweep (18 computing entries of 252 cells x 4 headings)
+  (0,6) E 76/48 | (1,7) E 74/46 | (1,9) W 90/62 | (2,6) E 72/44 | (2,8) W 80/52
+  (3,7) E 70/42 | (3,7) W 74/46 | (4,6) E 68/40 | (9,1) E 82/46 | (0,7) S 75/47 ...
+
+RIGHT-TO-LEFT GATE: drawn NOT mirrored in x with colours inverted (the paper's own reading of
+what mirroring does), register (7,0),(8,0), output (7,12),(8,12)
+  18 computing entries, 9 with odd (xe-x1)+(ye-r), 9 of those on the right edge:
+  (16,6) N 73/45 offset 15 | (15,7) S 71/43 offset 15 | (15,7) N 75/47 offset 15
+  (15,6) W 72/44 offset 14 | (15,8) E 80/52 offset 16 | (16,7) W 74/46 offset 16
+
+DUPLICATE, 24x16, 69 drawn cells, registers (7,0),(8,0) in and (13,15),(14,15),(19,15),(20,15)
+out, blank row 13 closed, entry (2,6) east:
+  00 -> both outputs 00, 92 steps
+  11 -> both outputs 11, 116 steps
+  01 -> both outputs 00, 92 steps
+  10 -> leaves the lattice at 17 steps, both registers 00
+  single-cell edits tried: 550 additions + 76 removals, none fixes the 10 pair
+
+SIDEWAYS TAPE: drawn Copy, output register swept over 12 two-cell positions on the input's row,
+four input pairs: no position written. Row-0 revisits after step 30: none, all three runnable
+pairs.
+
+SPARE-LAYER STAIRCASE: staircase (29,3)=1,(29,4)=0, drawn AND translated to entry (30,4),
+start from the ramp top (29,3,1) heading east:
+  00 -> 126 steps, out 00 | 01 -> 126, out 00 | 10 -> 134, out 00 | 11 -> 392, out 10
+  ramp cells (28,3) read: never, in any row

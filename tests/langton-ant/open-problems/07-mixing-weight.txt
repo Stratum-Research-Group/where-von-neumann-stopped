@@ -1,0 +1,54 @@
+Mixing weight between the fast mode and the tail
+================================================
+
+WHAT THE ITEM IS
+Chapter 32: "the question is restated rather than answered. What is open is the mixing weight
+between a fast mode that is size-independent and a tail that grows, and the threshold proportions
+are the better instrument for it."
+
+WHAT IS ALREADY ESTABLISHED (source)
+- The lag is onset minus first exit, per run. About a quarter of runs at every size leave the
+  material and build the road within 50,000 steps, and the proportion does not move outside its
+  interval across a factor of four in k: 0.263, 0.274, 0.280 at k = 4,096, 8,192, 16,384
+  (chapter 32 table).
+- The mean lag at k = 16,384 is 4,909,649 over 50 runs, 14 times the median; the tail, not the
+  typical run, moves the median.
+- The median lag ratio between k = 8192 and 4096 is 1.40 with a 95 per cent interval 0.96 to 1.99,
+  and the two-sample KS statistic is 0.078 against a 5 per cent critical value of 0.083, so the two
+  distributions are not distinguishable.
+
+WHAT I RAN AND WHAT IT RETURNED
+Recomputed from the lag campaign's run files, tests/langton-ant/lag-and-certificate/repro/
+antwork/out/L4096.jsonl, L8192.jsonl, L16384.jsonl, 330 runs with both onset and first exit
+recorded. Wilson 95 per cent intervals.
+
+  k      runs   P(lag < 50,000)   95% CI            median lag
+  4,096   120        0.283        [0.210, 0.370]      234,843
+  8,192   160        0.269        [0.206, 0.342]      363,135
+ 16,384    50        0.280        [0.175, 0.417]      376,487
+ pooled   330        0.276        [0.230, 0.326]
+
+So the weight of the fast mode, on the 50,000-step cut the chapter itself uses, is 0.276 with an
+interval of 0.230 to 0.326, and it does not move with k: the three per-size estimates are inside
+one another's intervals. That is a measurement of the weight, and the size-independence is the
+property the fast mode was supposed to have.
+
+On the instrument the chapter nominates: the threshold proportions do not separate the two modes
+in the campaign's data. The boarding proportion as a function of clearance is a step, not a
+mixture: 0.000 at the smallest m of every size (n = 200 per size, 60 at k = 512) and 1.000 at the
+largest, with the whole transition inside about ten cells. A step gives the threshold and not the
+weight. The weight has to come from the per-run lag distribution, which is what the table above
+uses.
+
+WHAT IS STILL HIS
+Nothing to run for the weight. If a tighter interval is wanted, the campaign records per-run onset
+and first exit, so more seeds are the only input:
+
+  see tests/langton-ant/lag-and-certificate/src/gen_jobs.py and driver.py for the job file format
+
+WHAT A PASS LOOKS LIKE
+A weight whose interval excludes 0 and 1, stable across k, plus a tail that is shown to grow with
+k on the same runs, which together are a mixture rather than a description.
+
+WHAT TO SEND BACK
+Further seeds at the same three sizes, so the pooled interval narrows below +-0.02.
