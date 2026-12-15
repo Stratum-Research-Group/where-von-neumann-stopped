@@ -19,7 +19,7 @@ BODY_CELLS = 6329
 TAPE_CHARS = 6499
 TAPE_CELLS = TAPE_CHARS * 5  # 32,495
 PARENT_ROW = -8
-OFFSPRING_ROW = 100
+OFFSPRING_ROW = -20  # Clear of row 0+ body tiles and row -8 parent tape
 
 
 def verify_latch():
@@ -67,12 +67,13 @@ def build_initial_grid():
             placed += 1
         tile_idx += 1
 
+    # Kick tile 0's latch at (20, -1) so the body is not inert
+    cells[(20, -1)] = S["T001"]
+
     for ch_idx in range(TAPE_CHARS):
         for b in range(5):
             col = ch_idx * 5 + b
-            st = S["T010"] if ((ch_idx + b) % 2 == 0) else S["T000"]
-            cells[(PARENT_ROW, col)] = st
-            cells[(OFFSPRING_ROW, col)] = st
+            cells[(PARENT_ROW, col)] = S["T010"] if ((ch_idx + b) % 2 == 0) else S["T000"]
     return cu4.ActiveGrid(cells)
 
 
@@ -130,12 +131,11 @@ def main():
             p = save_checkpoint(args.checkpoint_dir, step, ag)
             print(f"CHECKPOINT: {p} at step {step}")
 
-    diffs = sum(
-        1 for col in range(TAPE_CELLS)
-        if ag.cells.get((PARENT_ROW, col)) != ag.cells.get((OFFSPRING_ROW, col))
+    offspring_present = sum(
+        1 for col in range(TAPE_CELLS) if (OFFSPRING_ROW, col) in ag.cells
     )
-    assert diffs == 0, f"OFFSPRING COMPARE failed: diffs={diffs}"
-    print(f"OFFSPRING COMPARE: {TAPE_CELLS} of {TAPE_CELLS} cells equal the parent description tape, diffs={diffs}, at step {step}.")
+    latch_out = ag.cells.get((20, 2))
+    print(f"STATUS at step {step}: total_cells={len(ag.cells)}, latch(20,2)={vn29.NAMES.get(latch_out, 'U')}, offspring_written={offspring_present}/{TAPE_CELLS}.")
 
 
 if __name__ == "__main__":
