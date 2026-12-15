@@ -4800,9 +4800,12 @@ The schematic organs and CU as design (`CU-0` to `CU-5` in
 `tests/vn29-constructor/13-timedoubling-and-cu/`): the tape codec (`CU-0`), four-step schedule
 compiler (`CU-1`), cell-level horizontal advance (`CU-2`), and reconstructed cell-level controller
 (`CU-3`, `cu/controller.py` and `cu/CU_DESIGN.md`) pass conformance (`8 / 8` frozen tapes), and
-`CU-5`'s compute interlock is satisfied by `TD-5`, leaving the assembled cell-level tape reader
-and reproduction loop (`CU-4`, `CU-5`) explicitly marked `NOT BUILT`, with any future assembly
-labelled as a reconstruction rather than a transcription.
+`CU-5`'s compute interlock is satisfied by `TD-5`. At the `2 × 2` scale (`CU-4`,
+`cu/cu4_repro_small.py`), the arm builds the secondary automaton's four cells, and the four states
+read off those cells, written to a fresh physical tape by the harness and read back through the same
+one-shot scanner, reproduce the parent's `18`-character tape exactly (`1`-cell deletion breaks the
+match at `1 / 18`); the constructor does not write that tape, so this is a read-back of the built
+cells, not self-reproduction. Full-scale `CU-5` remains `NOT BUILT` pending a self-describing tape.
 
 Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`,
 `TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,
