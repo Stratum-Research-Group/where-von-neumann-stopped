@@ -3714,6 +3714,22 @@ Done is a pass on all four, and all four pass (`TD-0` to `TD-6`). [measured]
 
 What this does not claim. The rate is measured on a steady pattern and a growing one, not on the constructor. The corpus is a choice, not something derived from the book. And a finished stepper gates the figure; it does not build the machine.
 
+### The law behind it
+
+Time doubling is one law and three conditions, and the law is what makes the 4.1 years go away rather than a cleverer inner loop.
+
+The law. The rule has a neighbourhood of radius one, so a region's state after t steps is fixed by that region grown by t cells, and by nothing else. A block of 2^k cells is exactly its own centre 2^(k-1) grown by 2^(k-2) on each side, so the block fixes that centre 2^(k-2) steps ahead. One scale down, a result at time 2t is the assembly of four results at time t, each taken on a block one size smaller and each already carrying its own rim. The assembly is bookkeeping, not simulation. Nothing outside the block is consulted at any scale, and the cost of a run falls out of the number of distinct blocks met, not the number of cells stepped.
+
+The three conditions. Locality is what makes it exact: the neighbourhood is finite, so a block and its rim fix the block's future and nothing else has to be known. The other two are what make it cheap. Quiescence is a fixed point: no cell in this rule becomes excited without an excited neighbour, so a settled region stays settled and empty space is one interned block however much of it there is. Recurrence: interning pays only where a pattern is met twice. Exactness needs the first alone; the cost condition needs all three.
+
+The obstruction, as a law and not as bad luck. Both formulations tried here ask the store for something it cannot give. A window that grows with the number of doublings keeps the target fixed and grows the rim, so the region a sub-problem needs grows with k and the count of distinct sub-problems multiplies at every level. A node that needs its parent makes a block's result depend on something outside the block, so two blocks with the same content get different results, and neither can be interned or shared. Either way the cost condition fails, and that is why they blew up rather than why they were hard. [measured]
+
+What the law buys, and what it cannot. It removes the years exactly to the extent that the construction repeats itself. Empty space is free, repeated organs are cheap, and what remains is whatever part of the structure is new at each step. For this machine that is the frontier of the offspring, which grows at one new cell every five steps (chapter 23), not the area it encloses: on the growing Fig. 12 channel (`2^16` to `2^22` steps), six doublings multiplied the live cell count by 64 (`10,928` to `699,056`) and the node count by 1.45 (`2,003` to `2,904`). [measured] So the method is exact everywhere and cheap where the structure repeats. Where nothing repeats it is still exact and no faster than the dense stepper plus the recursion's own overhead, because every block is a new one and there is nothing to share.
+
+Why it has to come before any large run. It is the only thing in the order of work that changes the order of the answer: with it the run is days, without it years. A large run taken first is a run spent on a method the paper does not use.
+
+Its measured signature. If the law holds, the node count stays flat while the dense stepper's wall time grows with the empty space it steps over. The gap sweep is that signature, and it is why the sweep is the test and not a benchmark: over a 64-fold range of empty gap, node count moved 1.10x (`409` to `449`) while dense wall time moved 12.0x (`10.7x` on the reference container). A formulation that had left the law would show the node count tracking area instead. [measured]
+
 ## Order of work, and the CU gate harness
 
 Revised after the drawing check, and carried through to the final gate boundary
