@@ -14,7 +14,7 @@
 - 8 The drawn library
 - 9 Chaining: the parity invariant, and the chain that computes
 - 10 The column tape
-- 11 The Cross gate, and the sideways tape that does not exist
+- 11 The Cross gate, and the sideways tape that does not exist in this library
 - 12 The accumulator
 - 13 The programmable fold
 - 14 The ceiling
@@ -1455,10 +1455,10 @@ layout) and lattice.json (the drawn cells).
 <div class="plate"><img src="plates/cover-13-impossible-crossing-textless-white-243a7f33.png" alt=""></div>
 <!-- /plate -->
 
-# 11 The Cross gate, and the sideways tape that does not exist
+# 11 The Cross gate, and the sideways tape that does not exist in this library
 
 <p align="center">
-  <img src="../assets/chapters/ch11.jpg" alt="Chapter 11: The Cross gate, and the sideways tape that does not exist — Stratum Research Group" width="720" />
+  <img src="../assets/chapters/ch11.jpg" alt="Chapter 11: The Cross gate, and the sideways tape that does not exist in this library — Stratum Research Group" width="720" />
 </p>
 
 This chapter establishes the last gate the paper draws, and closes the route it was extracted to
@@ -2977,7 +2977,7 @@ set-after-step fault. Its theorem note is checked here exhaustively against the 
 rather than sampled: every self state against all four neighbours drawn from the 22 E0-free states,
 5,153,632 combinations, none producing E0. So no arrangement of special states can produce an ordinary-capable excitation, and the reverse
 converter does not exist; that is a theorem about this transition function rather than a measurement
-still to be taken. [measured]
+still to be taken. [proven]
 
 The arithmetic of the cost is worth stating once, because the obvious prediction gets it wrong. A
 confluent element costs three steps input to output and a transmission cell costs one, so
