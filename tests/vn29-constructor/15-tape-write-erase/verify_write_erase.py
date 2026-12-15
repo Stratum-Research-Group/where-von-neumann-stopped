@@ -97,14 +97,14 @@ def arm_write_5cells(bits5, existing=None):
 
 
 def arm_erase_5cells(existing_cells):
-    """Kill all 5 tape cells (t0..t4) to U using the 29-state kill pulse."""
+    """Kill all 5 tape cells (t0..t4) to U using a special kill pulse (ordinary cannot kill ordinary)."""
     erased = {}
     for j in range(5):
         col = 12 - 2 * j
         cur = existing_cells.get((-8, col), U)
         if cur != U:
-            tip = ActiveGrid({(0, 0): cur, (1, 0): OU})
-            drive_arm(tip, (1, 0), OU + 1, OU, "1", settle=20)
+            tip = ActiveGrid({(0, 0): cur, (1, 0): SU})
+            drive_arm(tip, (1, 0), SU + 1, SU, "1", settle=20)
             erased[(-8, col)] = tip.get(0, 0)
         else:
             erased[(-8, col)] = U
