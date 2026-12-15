@@ -3626,6 +3626,32 @@ constructor. The layer table in chapter 23 is that boundary written out row by r
 So the stopping point is not "CU is unspecified". It is: the specification exists at the level of
 operations and algorithm, and the cell-level controller that would run it does not.
 
+## The class of buildable configurations
+
+The class of configurations the machine can be given to build is measured, not argued. Eighty-two
+configurations were put through it, from four cells to 6,400, over nine size steps and eight families:
+dense, checkerboard, two disconnected components, a ring with a hole, a comb, a spiral, a long thin
+arm, and seeded random densities, plus an 80 by 80. All 82 built cell for cell, and in no case did the
+grammar express the shape and the arm build it wrong. [measured] The cost is about 130 cell-steps per
+cell: the 6,400-cell configuration took 831,473 cell-steps and 31.5 seconds. [measured] What stops the
+run is the tape, not the compute. A 6,400-cell configuration needs a 6,570-character tape, against a
+self-describing design that closes at 6,499 characters, 25,996 data bits and 32,495 cells for a
+6,329-cell constructor. The description runs out before the arm does.
+
+The frontier is the arm, not the alphabet. An excited cell decays to its quiescent form in one step,
+so it persists only inside a driven loop, and the arm builds one cell at a time from a quiescent
+neighbourhood, so it cannot leave a state that does not survive its own settle phase. [proven] from
+the rule. The alphabet has to match what the arm can leave, so both sets are the same ten, and neither
+set is larger than the other. Hand-writing a tape that names T011, bypassing the encoder, makes the arm
+fail on the missing growth code; none of the non-quiescent states builds. [measured] So the limit is
+the construction protocol and not the description language.
+
+The pulse is the case that has to be stated carefully. A configuration containing an excited cell is not
+impossible, because a running loop holds one indefinitely, which is the pulser. What construction
+cannot do is produce one. A configuration that needs a pulse is built quiescent and then started, and
+that is what Fig. 49's starting stimulus is for. The class of buildable configurations is therefore
+the configurations over the ten quiescent states.
+
 ## What this chapter does not establish
 
 It does not establish that the algorithm is correct, and it does not run it. Two of the operations
