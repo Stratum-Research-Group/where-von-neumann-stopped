@@ -65,9 +65,9 @@ def main():
     print("  TD-5 passed with a bound of %.1f days; the interlock is satisfied." % days)
     return gate.not_built("CU-5", "reproduction at scale",
                          "chapter 26, lines 3657-3661: the paper's pass condition",
-                         ["cu/controller.py (CU-3) passing",
-                          "the assembled constructor at cell level",
-                          "a description tape for the secondary automaton being built"])
+                         ["SD-1 closure holds (10 quiescent rest states == 10 X chars == 10 arm growth codes; "
+                          "6,499-char / 32,495-cell self-describing tape design)",
+                          "the assembled cell-level constructor (the five schematic organs the book never drew)"])
 
 
 if __name__ == "__main__":

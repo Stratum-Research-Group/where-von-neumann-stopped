@@ -3743,9 +3743,15 @@ cells, and `2 / 2` quiescent head forms over `40` steps). [measured] The three d
 `CU-5`'s compute interlock is satisfied by `TD-5`. The reconstructed controller (`CU-3`, `cu/controller.py`,
 `cu/CU_DESIGN.md`) passes `8 / 8` frozen tapes, and at the `2 × 2` scale (`CU-4`, `cu/cu4_repro_small.py`)
 the physical `5`-cell/character tape reader, controller, and 4-step arm build the four secondary cells
-and read back a harness-written offspring tape (`18 / 18` characters, `1`-cell mutation detected;
-a read-back of built cells rather than self-reproduction). Full-scale `CU-5` still reports `NOT BUILT`
-(exit code `3`) pending a self-describing tape rather than claiming an unbuilt organ passes. [measured]
+from the tape's `X` characters (`T010 -> T120` sensitivity verified) and read back a harness-written
+offspring tape (`18 / 18` characters, `1`-cell mutation detected; a read-back of built cells rather
+than self-reproduction). At full scale, the self-describing tape design (`6,499` characters, `32,495`
+cells) and `SD-1` closure hold: the `10` states that survive alone in a sea of `U`, the `10` `X`
+values of the tape alphabet, and the `10` arm growth codes are identical, leaving the `19` transient
+states unnameable. A running constructor is not nameable, because during construction its cells are
+in the nineteen transient states: the tape describes a resting configuration, never a working one.
+Full-scale `CU-5` still reports `NOT BUILT` (exit code `3`), awaiting the assembled cell-level
+constructor (the five schematic organs the book never drew). [measured]
 
 
 
@@ -4803,11 +4809,14 @@ The schematic organs and CU as design (`CU-0` to `CU-5` in
 compiler (`CU-1`), cell-level horizontal advance (`CU-2`), and reconstructed cell-level controller
 (`CU-3`, `cu/controller.py` and `cu/CU_DESIGN.md`) pass conformance (`8 / 8` frozen tapes), and
 `CU-5`'s compute interlock is satisfied by `TD-5`. At the `2 × 2` scale (`CU-4`,
-`cu/cu4_repro_small.py`), the arm builds the secondary automaton's four cells, and the four states
-read off those cells, written to a fresh physical tape by the harness and read back through the same
-one-shot scanner, reproduce the parent's `18`-character tape exactly (`1`-cell deletion breaks the
-match at `1 / 18`); the constructor does not write that tape, so this is a read-back of the built
-cells, not self-reproduction. Full-scale `CU-5` remains `NOT BUILT` pending a self-describing tape.
+`cu/cu4_repro_small.py`), the arm builds the secondary automaton's four cells from the tape's `X`
+characters (`T010 -> T120` sensitivity verified), and the four states read off those cells, written to
+a fresh physical tape by the harness and read back through the same one-shot scanner, reproduce the
+parent's `18`-character tape exactly (`1`-cell deletion breaks the match at `1 / 18`); the
+constructor does not write that tape, so this is a read-back of the built cells, not
+self-reproduction. At full scale, `SD-1` closes the `6,499`-character (`32,495`-cell) tape alphabet
+over the `10` quiescent rest states (a running constructor is not nameable, only a resting one),
+leaving `CU-5` `NOT BUILT` pending the assembled cell-level constructor (the five schematic organs).
 
 Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`,
 `TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,
