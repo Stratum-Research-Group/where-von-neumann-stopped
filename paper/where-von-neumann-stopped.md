@@ -3710,7 +3710,7 @@ Both engines were benchmarked on the Fig. 12 channel. [measured]
 
 At the best measured rate, a machine the size of Nobili and Pesavento's 6,329-cell body (a 32-state
 extension, not von Neumann's 29-state rule) at period 6.34e10 is 4.0e14 cell-steps (body-only
-arithmetic), which is 4.1 years of wall clock. (For comparison, Pesavento's tape as reported in
+arithmetic, so the 4.0e14 projection is against their machine rather than ours), which is 4.1 years of wall clock. (For comparison, Pesavento's tape as reported in
 Delahaye, *Pour la Science* 411, 2012, is 23 times its body at five cells per character, whereas
 our realised tape unit is 89 cells per character written — 578,416 cells (87 cells per character, 565,418 cells blank), or about 91 times the constructor body,
 about four times larger, because the 15x figure counts data cells alone and is not a buildable
