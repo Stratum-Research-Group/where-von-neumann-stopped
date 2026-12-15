@@ -3694,7 +3694,9 @@ thousand steps, losing only on the smallest. [measured]
 
 ## Time doubling
 
-First attempted in two formulations that both blew up, and the reason was a design obstruction rather than a missing afternoon (`### The law behind it`, below). A sliding-window recursion needs a window that grows with the number of doublings, so the sub-problem count is exponential; an aligned-tree recursion needs the node's parent for context, which means restructuring the engine around a tree with parents. Time doubling was bounded engineering with the dense stepper as an oracle, to be finished before any large run: it gates the 4.1-year figure, not the design. [measured]
+First attempted in two formulations that both blew up, and the reason was a design obstruction rather than a missing afternoon (`### The law behind it`, below). Time doubling was bounded engineering with the dense stepper as an oracle, to be finished before any large run: it gates the 4.1-year figure, not the design. [measured]
+
+A sliding-window recursion needs a window that grows with the number of doublings, so the sub-problem count is exponential. An aligned-tree recursion needs the node's parent for context, which means restructuring the engine around a tree with parents, and a half-finished version would be a fast simulator whose results could not be trusted.
 
 Finishing it is four conditions (`tests/vn29-constructor/13-timedoubling-and-cu/`, `lib/hashdouble.py`). A claim that time doubling is finished names which of them it rests on.
 
@@ -4775,10 +4777,9 @@ elsewhere; the general statement is open, and 820 runs or 41 million say nothing
 
 ## The constructor
 
-The vertical advance's schedule: mechanism demonstrated, frames not reached, two candidate causes
-each one run to test.
+The vertical advance's schedule: both frames reached (`probe01_arm46_schedule.py`, chapter 24) and reconciled on the continuous `44(c)` vertical stem (`14-retreats-and-arm-closure/verify_retreats.py`).
 
-The retreats of Figures 47 and 48, and the construction of 7 and 8.
+The retreats of Figures 47 and 48, and the construction of 7 and 8: now verified across all `100 / 100` $(\gamma, \delta)$ quiescent pairs on both retreats, `47`-bit length match against p. 277, Fig. 49 starting-stimulus injection, and a complete 4-step `16`-cell clock construction with `0`-debris withdrawal (`tests/vn29-constructor/14-retreats-and-arm-closure/verify_retreats.py`, `19 / 19` checks). [measured]
 
 The parametric organs at recorded k and u are all seven instantiated and run at cell level (chapter
 23): the pulser as an ordinary loop of our construction rather than the book's special design, and
@@ -4794,12 +4795,13 @@ rectangle was chosen, or a coincidence it never needed, is untested. The test is
 is not a multiple of five; if it fails where the argument says it should, the divisibility explains a
 design choice the book does not state.
 
-The schematic organs and CU as design (`CU-3` to `CU-5` in
+The schematic organs and CU as design (`CU-0` to `CU-5` in
 `tests/vn29-constructor/13-timedoubling-and-cu/`): the tape codec (`CU-0`), four-step schedule
-compiler (`CU-1`), and cell-level horizontal advance (`CU-2`) pass conformance, and `CU-5`'s compute
-interlock is satisfied by `TD-5`, leaving the cell-level controller (`cu/controller.py`) and assembled
-reproduction loop (`CU-4`, `CU-5`) explicitly marked `NOT BUILT`, with any future assembly labelled as
-an assembly rather than a transcription.
+compiler (`CU-1`), cell-level horizontal advance (`CU-2`), and reconstructed cell-level controller
+(`CU-3`, `cu/controller.py` and `cu/CU_DESIGN.md`) pass conformance (`8 / 8` frozen tapes), and
+`CU-5`'s compute interlock is satisfied by `TD-5`, leaving the assembled cell-level tape reader
+and reproduction loop (`CU-4`, `CU-5`) explicitly marked `NOT BUILT`, with any future assembly
+labelled as a reconstruction rather than a transcription.
 
 Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`,
 `TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,

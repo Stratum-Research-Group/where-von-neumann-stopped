@@ -1,0 +1,121 @@
+{
+  "suite": "14-retreats-and-arm-closure",
+  "verdict": "PASS",
+  "elapsed_s": 1.368,
+  "checks": [
+    {
+      "check": "RET-1a cropped 5-cell stage (b) via o'=(2,2)",
+      "expected": "5",
+      "measured": "5",
+      "ok": true
+    },
+    {
+      "check": "RET-1b cropped 5-cell stage (c) negative control",
+      "expected": "3",
+      "measured": "3",
+      "ok": true
+    },
+    {
+      "check": "RET-1c p.275 gamma=C00 string == 1101111111",
+      "expected": "True",
+      "measured": "True",
+      "ok": true
+    },
+    {
+      "check": "RET-1d 6-cell frames (b),(c),(d),(e) all 6/6",
+      "expected": "True",
+      "measured": "True",
+      "ok": true
+    },
+    {
+      "check": "RET-1e Fig. 47 exhaustive (gamma,delta) pairs",
+      "expected": "100",
+      "measured": "100",
+      "ok": true
+    },
+    {
+      "check": "RET-1f post-retreat 40-step quiescence",
+      "expected": "100",
+      "measured": "100",
+      "ok": true
+    },
+    {
+      "check": "RET-2a 600-dpi ordinary-A2 negative control",
+      "expected": "2",
+      "measured": "2",
+      "ok": true
+    },
+    {
+      "check": "RET-2b base bit length (gamma=delta=U) == 38",
+      "expected": "38",
+      "measured": "38",
+      "ok": true
+    },
+    {
+      "check": "RET-2c p.277 bit length (4-bit + 5-bit) == 47",
+      "expected": "47",
+      "measured": "47",
+      "ok": true
+    },
+    {
+      "check": "RET-2d frames (b),(c),(d),(e) all 5/5",
+      "expected": "True",
+      "measured": "True",
+      "ok": true
+    },
+    {
+      "check": "RET-2e Fig. 48 exhaustive pairs via s=(1,-1)",
+      "expected": "100",
+      "measured": "100",
+      "ok": true
+    },
+    {
+      "check": "RET-2f Fig. 48 exhaustive pairs via 44(c) s'",
+      "expected": "100",
+      "measured": "100",
+      "ok": true
+    },
+    {
+      "check": "RET-3a Fig. 46 two-stage V_ADV on 44(c) stem",
+      "expected": "True",
+      "measured": "True",
+      "ok": true
+    },
+    {
+      "check": "RET-3b Fig. 49 literal mixed-class negative",
+      "expected": "False",
+      "measured": "False",
+      "ok": true
+    },
+    {
+      "check": "RET-3c Fig. 49 ordinary injection + restore",
+      "expected": "True",
+      "measured": "True",
+      "ok": true
+    },
+    {
+      "check": "RET-3d Fig. 49 special injection + restore",
+      "expected": "True",
+      "measured": "True",
+      "ok": true
+    },
+    {
+      "check": "RET-4a 4x4 secondary cells built before inject",
+      "expected": "16",
+      "measured": "16",
+      "ok": true
+    },
+    {
+      "check": "RET-4b arm withdrawn to 4-cell origin, 0 debris",
+      "expected": "0",
+      "measured": "0",
+      "ok": true
+    },
+    {
+      "check": "RET-4c constructed 4x4 clock period == 13",
+      "expected": "13",
+      "measured": "13",
+      "ok": true
+    }
+  ]
+}
