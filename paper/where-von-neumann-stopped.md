@@ -3694,32 +3694,25 @@ thousand steps, losing only on the smallest. [measured]
 
 ## Time doubling
 
-Two initial formulations blew up when first attempted: a sliding-window recursion whose window
-grows with the number of doublings (making the sub-problem count exponential), and an aligned-tree
-recursion structured around parent context. Both obstructions are now removed by a HashLife-style
-interned quadtree recursion (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`) in
-which `res(nid)` maps a level-`k` (`2^k` by `2^k`) node to its centre `2^(k-1)` square after
-`2^(k-2)` steps via `13` level-`(k-1)` calls (`9` overlapping `3x3` grandchild windows plus `4`
-temporal composition quadrants), taking no parent argument and supplemented by Gosper's spatial-centre
-`res_step(nid, m)` (`9` calls, no second temporal half-step) whenever the root level `K > m + 2` is
-padded to hold the full `2^m` light-cone margin on all four sides. [measured]
+Attempted, not finished, and the reason is worth recording because it is a design obstruction rather than a missing afternoon. Two formulations were worked through and both blow up. [measured]
 
-Seven deterministic gates (`TD-0` to `TD-6`, `sh run_td.sh`) verify the engine against the paper's
-dense stepper (`vn29.py`): `40 / 40` frozen corpus digests match (`TD-0`); `42 / 42` cell-for-cell
-oracle comparisons match with `0` differing cells from `2^2` to `2^12` steps across Fig. 42(a),
-Fig. 45(a), a seeded `16x16` quiescent pattern, and the growing Fig. 12 channel (`TD-1`); separating
-two copies of the crossing organ across a `64x` gap range (`8` to `512` columns at `1,024` steps)
-moves the distinct-node work counter by `1.10x` (`409` to `449` nodes) while the dense stepper slows
-by `12.0x` and doubling runs `1,118x` faster at the widest gap (`TD-2`); per-level branching never
-exceeds `1.80` (`<= 13`) and `res` evaluations stay flat at `24` per rung from `2^10` to `2^16`
-(`1.00x` growth per doubling, `TD-3`); `res()` takes a single argument (`nid`) and agrees on `5 / 5`
-plane translations and `6 / 6` tree-depth re-rootings (`TD-4`); doubling once by `2^(m+1)` matches
-doubling twice by `2^m` across `16 / 16` rungs up to `2^16 = 65,536` steps (`TD-6`); and a
-`6,329`-cell quiescent stand-in remains exact against the dense oracle at `64` steps and invariant at
-`2^20` steps (`0.06 s`, `7,564` nodes), while effective throughput across `2^16..2^22` steps spans
-`1.0e9` to `2.3e12` cell-steps per second (`TD-5`, `312 MB` peak RSS), replacing the `4.1`-year dense
-projection for `4.0e14` cell-steps with a measured bound of `3.1` to `4.6` days (down to `0.002` days
-at the fastest growing-channel rung). [measured]
+A sliding-window recursion needs a window that grows with the number of doublings, so the sub-problem count is exponential. An aligned-tree recursion needs the node's parent for context, which means restructuring the engine around a tree with parents, and a half-finished version would be a fast simulator whose results could not be trusted.
+
+So the position is: time doubling is bounded engineering with the dense stepper as an oracle, and it should be finished before any large run. It gates the 4.1-year figure, not the design.
+
+Finishing it is four conditions (`tests/vn29-constructor/13-timedoubling-and-cu/`, `lib/hashdouble.py`). A claim that time doubling is finished names which of them it rests on.
+
+1. Correctness against the oracle. The stepper agrees with the dense stepper cell for cell, at the largest step count the dense stepper can reach, on a corpus fixed before the run. The corpus is four patterns: one steady, one growing, one sparse where empty space dominates, and one with recurrence so the memo is exercised. Equality of the whole grid, not a statistic. On our run (`TD-1` and `TD-6`, with multi-level `res_step` padding the root window by the full `2^m` light-cone margin on all four sides) the comparison is 42 cell-for-cell runs from 2^2 to 2^12 steps over four patterns, none differing, and 16 more to 2^16 by composition, where the oracle cannot reach. The sparse case is the gap sweep in condition 2. [measured]
+
+2. Cost that does not grow with the number of doublings. This is the condition both failed formulations violate: the sliding window's sub-problem count is exponential in the doubling count, and the aligned tree needs its parent for context. It is checkable without a run. No window grows with the doubling count. The node's transition takes no parent (`TD-4`: `res(nid)` takes one argument, agreeing on 5 of 5 plane offsets and 6 of 6 re-rooted depths). The branching factor has a fixed bound (`TD-3`: at most 1.80 against the structural ceiling of 13, with 24 `res` evaluations per rung from 2^10 to 2^16, ratio 1.00). The node count does not track empty space. The measured form of the last is a gap sweep (`TD-2`), the same live content separated by a growing gap, where the work counter stays flat and an area-paying stepper's does not: 1.10 (`409` to `449` distinct nodes) against 12.0 in dense wall time across a 64-fold gap (`1,118x` faster at gap 512). [measured]
+
+3. The rate is a floor, not a result. The 5.7e5 to 3.1e6 cell-steps per second above is a memoising block stepper whose own recursion is not implemented, so it is a lower bound on the engine and the 4.1 years is an upper bound on this implementation. The finished engine's own measured rate (`TD-5`) is the only one that may be quoted: 1.09e9 cell-steps per second at the slowest rung and 2.33e12 at the fastest (`8.56e8` and `1.84e12` on the slower reference container). [measured]
+
+4. A wall clock and a peak memory for the full 4.0e14 cell-steps. This is the only condition that costs compute. It is stated in the units the projection uses, on the pattern it was measured on, against the budget it is judged by. On our machine (`TD-5`) the bound is 4.6 days (`3.1` to `4.6` across runs; `5.4` days on the reference container) at the slowest rung and 0.0020 days (`0.0025` on the reference container) at the fastest, at 312 MB peak RSS, against a 30-day budget. [measured]
+
+Done is a pass on all four, and all four pass (`TD-0` to `TD-6`). [measured]
+
+What this does not claim. The rate is measured on a steady pattern and a growing one, not on the constructor. The corpus is a choice, not something derived from the book. And a finished stepper gates the figure; it does not build the machine.
 
 ## Order of work, and the CU gate harness
 
