@@ -1416,7 +1416,7 @@ layout) and lattice.json (the drawn cells).
 # 11 The Cross gate, and the sideways tape that does not exist in this library
 
 This chapter establishes the last gate the paper draws, and closes the route it was extracted to
-open. The Cross gate works and crosses cleanly. A sideways tape built from it does not exist, and
+open. The Cross gate works and crosses cleanly. A sideways tape built from it does not exist in this library, and
 the reason is geometry rather than implementation.
 
 ## The gate
