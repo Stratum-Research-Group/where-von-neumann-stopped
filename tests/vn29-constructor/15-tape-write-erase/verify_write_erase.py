@@ -31,7 +31,7 @@ sys.path.insert(0, LIB_DIR)
 sys.path.insert(0, CU_DIR)
 
 import cu0_tape
-from cu4_repro_small import ActiveGrid, drive_arm, GROW_CODE, OR, OU, OL, OD, SR, SU, S_PORT, O_PORT
+from cu4_repro_small import ActiveGrid, drive_arm, GROW_CODE, OR, OU, OL, OD, SR, SU, SL, S_PORT, O_PORT
 from vn29 import C, T, U, DIR_RIGHT as R, DIR_LEFT as L
 
 

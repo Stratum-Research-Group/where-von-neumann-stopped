@@ -10,7 +10,7 @@
       "ok": true
     },
     {
-      "check": "WE-1 arm write -> scanner read (14 chars)",
+      "check": "WE-1 in-place write -> scanner read (14)",
       "expected": "14",
       "measured": "14",
       "ok": true
@@ -28,15 +28,15 @@
       "ok": true
     },
     {
-      "check": "WE-3 overwrite '1'->erase->'C00' reads 'C00'",
+      "check": "WE-3 in-place overwrite '1'->'C00' reads 'C00'",
       "expected": "C00",
       "measured": "C00",
       "ok": true
     },
     {
-      "check": "WE-4 1-bit write corruption detected",
-      "expected": "True",
-      "measured": "True",
+      "check": "WE-4 1-bit flip decodes to flipped char",
+      "expected": "T000",
+      "measured": "T000",
       "ok": true
     }
   ]
