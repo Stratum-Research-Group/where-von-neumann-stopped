@@ -42,8 +42,8 @@ def test_selector_width(n_addrs):
     print(f"SEL-{n_addrs:<3} ({4*n_addrs:>3} cells): 3/3 addresses exact, OOR refused  ok")
 
 
-def test_3way_tree(sub_depth, arm_lengths, tag):
-    """3-way C00 root -> 3 equal-depth H-trees (12, 24, 48 leaves, 0 skew)."""
+def test_htree_law(sub_depth, arm_lengths, tag):
+    """Verify H-tree at depth d: steps = 1 + sum(L+2), cells = (2^d-1) + 2^d + sum(2^(l+1)*L)."""
     g, leaves, n_cells = cts.build_htree(sub_depth, arm_lengths)
     g.set(1, 0, S["T011"])
     max_steps = sum(arm_lengths) + 3 * sub_depth + 5
@@ -57,16 +57,18 @@ def test_3way_tree(sub_depth, arm_lengths, tag):
     steps_set = {tuple(v) for v in fire_steps.values()}
     assert len(steps_set) == 1 and len(next(iter(steps_set))) == 1
     step_t = next(iter(steps_set))[0]
-    total_leaves = 3 * len(leaves)
-    print(f"{tag} {total_leaves:>2} leaves (3x{len(leaves)}, {3*n_cells:>3} cells): all {total_leaves} fire at step {step_t} (0 skew)  ok")
+    exp_steps = 1 + sum(L + 2 for L in arm_lengths)
+    exp_cells = ((1 << sub_depth) - 1) + (1 << sub_depth) + sum((1 << (l + 1)) * L for l, L in enumerate(arm_lengths))
+    assert step_t == exp_steps and n_cells == exp_cells
+    print(f"{tag} {len(leaves):>2} leaves ({n_cells:>3} cells): all {len(leaves)} fire at step {step_t} (0 skew)  ok")
 
 
 def main():
     for w in (16, 32, 64, 128):
         test_selector_width(w)
-    test_3way_tree(2, [2, 2], "TREE-12")
-    test_3way_tree(3, [8, 8, 2], "TREE-24")
-    test_3way_tree(4, [8, 8, 2, 2], "TREE-48")
+    test_htree_law(2, [2, 2], "TREE-4")
+    test_htree_law(3, [8, 8, 2], "TREE-8")
+    test_htree_law(4, [8, 8, 2, 2], "TREE-16")
     print("GATE SELECTOR-SCALE: PASS (7 of 7)")
 
 
