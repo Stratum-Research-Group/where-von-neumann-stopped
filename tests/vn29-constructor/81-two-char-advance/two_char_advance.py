@@ -23,12 +23,12 @@ r2g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r2g)
 
 
-def run_single_grid(cut_delay=False):
-    """One grid: char 1 (T010, off=0) + char 2 (0, off=26), joined by a 75-step delay wire."""
-    c1 = r2g.build("T010", fire=True, blank_tape=False)
+def run_single_grid(ch1="T010", ch2="0", cut_delay=False, with_tail_stop=False):
+    """One grid: `ch1` (off=0) + `ch2` (off=26), joined by a 76-step delay wire."""
+    c1 = r2g.build(ch1, fire=True, blank_tape=False)
     c1[(-21, -6)] = S["T000"]
 
-    c2 = r2g.build("0", fire=False, blank_tape=False)
+    c2 = r2g.build(ch2, fire=False, blank_tape=False)
     c2[(-21, -6)] = S["T000"]
 
     cells = dict(c1)
@@ -56,6 +56,10 @@ def run_single_grid(cut_delay=False):
     prev_s1 = "U"
 
     for t in range(1, 301):
+        if with_tail_stop and t == 68 and ch1 in ("T000", "T020", "T100", "T120"):
+            ag.set(-19, -6, S["T020"])
+        if with_tail_stop and t == 143 and ch2 in ("T000", "T020", "T100", "T120"):
+            ag.set(-19, 20, S["T020"])
         ag.step()
         s1 = vn29.NAMES[ag.cells.get((-20, -6), S["U"])]
         s2 = vn29.NAMES[ag.cells.get((-20, 20), S["U"])]
@@ -88,7 +92,12 @@ def main():
         f"Break failed: {set(b1)}, {set(b2)}, bt2_scan={bt2_scan}"
     )
     print(f"TCA-1 cut delay wire: char1(-20,-6)=T000, char2 scan=None, (-20,20)=U  ok")
-    print("GATE TWO-CHAR-ADVANCE: PASS (2 of 2)")
+
+    # TCA-2: tail stop in the same 2-char grid rescues T000->T100 and T020->T110
+    ts1, ts2, _, _, _ = run_single_grid(ch1="T000", ch2="T020", with_tail_stop=True)
+    assert set(ts1) == {"T100"} and set(ts2) == {"T110"}, f"TCA-2 failed: {set(ts1)}, {set(ts2)}"
+    print("TCA-2 tail stop in 2-char grid: T000->T100, T020->T110  ok")
+    print("GATE TWO-CHAR-ADVANCE: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
