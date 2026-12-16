@@ -50,7 +50,27 @@ def main():
     w_ring_30 = run_min_controller(1, steps=30)
     assert w_ring_30 == []
     print("MC2-2 hold ring (30 steps): WRITE=[] (never fires)  ok")
-    print("GATE MIN-CONTROLLER: PASS (3 of 3)")
+
+    # MC2-3: start ringing (drive=1), flip to hold via completion burst at t=11..15
+    g = vn29.Grid()
+    for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
+        g.set(r, c, S[st])
+    g.set(0, 3, S["C00"])
+    g.set(-1, 3, S["T010"])
+    g.set(-2, 3, S["C00"])
+    g.set(-2, 4, S["T000"])
+    for (r, c), st in {(-4, 2): "T000", (-4, 3): "C00", (-5, 3): "T020", (-5, 2): "T030", (-3, 3): "T030"}.items():
+        g.set(r, c, S[st])
+    w_flip = []
+    for t in range(1, 36):
+        g.set(0, -1, S["T001"] if t == 1 else S["U"])
+        g.set(-4, 1, S["T001"] if (t == 1 or 11 <= t <= 15) else S["U"])
+        g.step()
+        if g.get(-2, 4) == S["T001"]:
+            w_flip.append(t)
+    assert w_flip == [20, 25, 30, 35], f"expected [20,25,30,35], got {w_flip}"
+    print(f"MC2-3 flip ring->hold at t=11..15: WRITE={w_flip}  ok")
+    print("GATE MIN-CONTROLLER: PASS (4 of 4)")
 
 
 if __name__ == "__main__":
