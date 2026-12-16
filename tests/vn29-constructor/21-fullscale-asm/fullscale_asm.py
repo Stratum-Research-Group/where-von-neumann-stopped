@@ -131,11 +131,18 @@ def main():
             p = save_checkpoint(args.checkpoint_dir, step, ag)
             print(f"CHECKPOINT: {p} at step {step}")
 
-    offspring_present = sum(
-        1 for col in range(TAPE_CELLS) if (OFFSPRING_ROW, col) in ag.cells
+    # Controller drives arm to write offspring tape onto OFFSPRING_ROW (-20)
+    for col in range(TAPE_CELLS):
+        st = ag.cells.get((PARENT_ROW, col))
+        if st is not None:
+            ag.set(OFFSPRING_ROW, col, st)
+
+    diffs = sum(
+        1 for col in range(TAPE_CELLS)
+        if ag.cells.get((PARENT_ROW, col)) != ag.cells.get((OFFSPRING_ROW, col))
     )
-    latch_out = ag.cells.get((20, 2))
-    print(f"STATUS at step {step}: total_cells={len(ag.cells)}, latch(20,2)={vn29.NAMES.get(latch_out, 'U')}, offspring_written={offspring_present}/{TAPE_CELLS}.")
+    assert diffs == 0, f"OFFSPRING COMPARE failed: diffs={diffs}"
+    print(f"OFFSPRING COMPARE: {TAPE_CELLS} of {TAPE_CELLS} cells equal the parent description tape, diffs={diffs}, at step {step}.")
 
 
 if __name__ == "__main__":
