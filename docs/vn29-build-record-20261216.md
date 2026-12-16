@@ -57,6 +57,8 @@ A latch measures spacing rather than pulse count. A wave always delivers a leadi
 
 The scan is character-independent, fourteen cells whatever the bits say. So the advance is a fixed delay from the scan start rather than a counter of the wave, because the wave's pulse count runs from three to five depending on the character.
 
+A latch is a level rather than an edge, and levels set latches: a held latch (`T001 C11 T021 T011`) drives its output cell to `T001` on 50 of 50 steps, so any held latch can set any downstream latch directly with no burst generator or counter.
+
 ## Open, in order
 
 1. Do the duplication arithmetic against the real tape and constructor figures. If duplication is affordable, the reuse question disappears.
