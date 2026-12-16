@@ -3738,6 +3738,13 @@ carries most of the throughput variance, Sobol 0.523 first order and 0.554 total
 8 on the larger structures, 1.82e6 against 1.02e6 cell-steps per second at fifty channels and a
 thousand steps, losing only on the smallest. [measured]
 
+**Register burst negative, spacing-5 clear, and the freeze.** An exhaustive search over 168,811 configurations in a 6×6 box found zero 5-pulse burst generators; the only known 4-pulse generator lives in a 91-cell structure, so a 6×6 box cannot reach it. [measured]
+
+Five excitations at a uniform spacing set the 2×2 register to `HOLD` at spacings 1, 2, 3, 4, 6, and 7; spacing 5 is the only spacing that fails to set it, because 5 is the clock period and clears a held register back to quiescent (`T000`, `C00`, `T020`, `T010`). [measured]
+
+Redirecting the two-tap join (offset-6, 16 cells) into the register's confluent closes a 28-cell loop (25 frame cells plus 3 join cells) that turns the machine into a period-5 oscillator and latches the register in 14 of 14 characters. Ending that lockup without losing the held bit requires a single class-1 (`T121`) recovery pulse at `(-5, 3)`, which clears the rail cell to `U` while leaving the register in `HOLD`. [measured]
+
+
 ## Time doubling
 
 First attempted in two formulations that both blew up, and the reason was a design obstruction rather than a missing afternoon (`### The law behind it`, below). Time doubling was bounded engineering with the dense stepper as an oracle, to be finished before any large run: it gates the 4.1-year figure, not the design. [measured]
