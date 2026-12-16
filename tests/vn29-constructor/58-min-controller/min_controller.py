@@ -70,7 +70,35 @@ def main():
             w_flip.append(t)
     assert w_flip == [20, 25, 30, 35], f"expected [20,25,30,35], got {w_flip}"
     print(f"MC2-3 flip ring->hold at t=11..15: WRITE={w_flip}  ok")
-    print("GATE MIN-CONTROLLER: PASS (4 of 4)")
+
+    # MC2-4: wire WRITE output (-2,4) to WRITE arm (-2,8); cutting (-2,6) with blocker T020 stops arm
+    def run_arm(cut=False):
+        ga = vn29.Grid()
+        for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
+            ga.set(r, c, S[st])
+        ga.set(0, 3, S["C00"])
+        ga.set(-1, 3, S["T010"])
+        ga.set(-2, 3, S["C00"])
+        for c in (4, 5, 6, 7, 8):
+            ga.set(-2, c, S["T000"])
+        if cut:
+            ga.set(-2, 6, S["T020"])  # blocker pointing west
+        for (r, c), st in {(-4, 2): "T000", (-4, 3): "C00", (-5, 3): "T020", (-5, 2): "T030", (-3, 3): "T030"}.items():
+            ga.set(r, c, S[st])
+        fires = []
+        for t in range(1, 26):
+            ga.set(0, -1, S["T001"] if t == 1 else S["U"])
+            ga.set(-4, 1, S["T001"] if t <= 6 else S["U"])
+            ga.step()
+            if ga.get(-2, 8) == S["T001"]:
+                fires.append(t)
+        return fires
+
+    arm_ok = run_arm(cut=False)
+    arm_cut = run_arm(cut=True)
+    assert arm_ok == [14, 19, 24] and arm_cut == [], f"arm_ok={arm_ok}, arm_cut={arm_cut}"
+    print(f"MC2-4 arm intact={arm_ok}, arm cut={arm_cut}  ok")
+    print("GATE MIN-CONTROLLER: PASS (5 of 5)")
 
 
 if __name__ == "__main__":
