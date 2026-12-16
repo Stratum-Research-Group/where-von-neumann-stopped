@@ -42,6 +42,13 @@ def main():
     passed = 0
     for (x1, y1, alpha, beta) in TAPES:
         tape = cu0_tape.encode(x1, y1, alpha, beta, ["T000", "C00"])
+        if beta % 2 == 1:
+            try:
+                cu1_schedule.compile_tape(tape)
+            except ValueError:
+                passed += 1
+                print("  tape %s: odd beta refused (ValueError)  ok" % ((x1, y1, alpha, beta),))
+            continue
         want = cu1_schedule.compile_tape(tape)
         try:
             stream, steps, _ = controller.Controller(tape).run()
