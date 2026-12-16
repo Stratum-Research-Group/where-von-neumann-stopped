@@ -63,3 +63,5 @@ The scan is character-independent, fourteen cells whatever the bits say. So the 
 2. Put the tail stop into the two-character grid, taking the claim from ten characters to fourteen.
 3. Wire ERASE and WRITE to real organs inside the sequencer.
 4. Close the ring and give the lap a count.
+
+Status at 23:14. Items 1 and 2 are settled: duplication costs 18,550 cells, 3.2 per cent of the written tape, so a reader per character is affordable and the advance is a clock rather than an organ; the tail stop is in the two-character grid at 029f9de. Item 3 is closed at ca15a88, with the erase isolated by cutting its drive rather than its latch. Item 4 is half closed: the ring closes at f1b5a29, but the lap stop is a Python condition and the cell-driven stop is unbuilt, because neither the latch nor the counter can capture a pulse 20 steps apart.
