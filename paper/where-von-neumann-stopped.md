@@ -241,7 +241,7 @@ Three things follow, and all three are used later.
 
 A configuration is described finitely. The lattice is infinite, but "all cells quiescent
 except these" is a finite description, so a machine can be written down as the list of cells
-that are not quiescent.
+that are not quiescent. (As proved in chapter 22, the ten quiescent states are closed under the rule: no configuration built only from them ever produces an excitation, so a clock line is required.)
 
 Growth is visible. A construction is the boundary of the non-quiescent region, so whether the
 machine grew is a question about a boundary rather than about a total.
@@ -2670,6 +2670,12 @@ live cells at t=0 to 12 at t=40.
 ## The batteries
 
 Three batteries, one per subtlety, 877 cases in total, 877 pass and 0 fail. [measured] Growth code
+
+## The quiescent states are closed
+
+The ten quiescent states are closed under the rule. A cell in one of them, with all four orthogonal neighbours also in one of them, is quiescent at the next step. So no configuration built only from those ten states ever produces an excitation, and a machine of quiescent cells cannot start itself: a clock line is required, not chosen. [proved]
+
+The proof is over the rule's whole input domain rather than a sample. The rule reads only a cell's four orthogonal neighbours, so the question reduces exactly to whether a single cell with quiescent neighbours can become excited, which is 10 self-states times 10^4 neighbourhoods, 100,000 inputs. None of them leaves the set or produces an excitation. As a check on the reduction, every configuration of a 2x2 box (10,000) and of a 1x5 box (100,000), stepped six times, also produced no excitation.
 38 of 38, one-way transmission 251 of 251, kill dominance 588 of 588. Of the 877, 188 are cases
 where a wrong reading gives a different answer, so those are the cases doing the work.
 
@@ -2748,6 +2754,10 @@ the ledger's own sentence.
 ## The count
 
 One row per organ, split by what transcribing it actually requires. [measured]
+
+## The clock
+
+The machine's clock is a latch of seven cells and a wire of five. Its period is carried in the cells, not by the harness: one stroke on a single input cell, (0,-1) held at T001 for one step, starts it, and from then on the latch pulses its output every five steps and the selector follows five steps behind it. [measured]
 
 | class | organs | what transcription means |
 |---|---|---|
@@ -3683,6 +3693,7 @@ CU is design, not transcription. Section 5.2 of the book specifies behaviour: a 
 with an origin, a secondary automaton occupying a rectangle of width a and height b at (x1, y1), and
 the arm's operations described as sequences of stimuli. The algorithm of chapter 25 says what those
 sequences must be and when. What is not printed is the cell-level machine that reads the description
+(the clock is the part of the controller that now exists; any layout putting the selector and the tape unit on one grid must lay data slots from column 100 at pitch 25, because the 25-column scanner frame collides with the selector at slot 0).
 tape, computes x1, y1, alpha and beta, and emits the sequences.
 
 So the missing organ is a controller, and its specification is unusually good for a design job: it
