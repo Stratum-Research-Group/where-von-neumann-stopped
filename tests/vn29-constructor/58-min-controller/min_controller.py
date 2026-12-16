@@ -139,7 +139,31 @@ def main():
         f"arm_ok={arm_ok}, arm_cut={arm_cut}, term_ok={term_ok}, term_cut={term_cut}"
     )
     print(f"MC2-4 arm intact={arm_ok} (term={term_ok}), arm cut={arm_cut} (term={term_cut})  ok")
-    print("GATE MIN-CONTROLLER: PASS (6 of 6)")
+
+    # MC2-5: clocked T121 killer at (-4, 4) clears HOLD register back to QUIESCENT and stops WRITE
+    gc = vn29.Grid()
+    for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
+        gc.set(r, c, S[st])
+    gc.set(0, 3, S["C00"])
+    gc.set(-1, 3, S["T010"])
+    gc.set(-2, 3, S["C00"])
+    gc.set(-2, 4, S["T000"])
+    for (r, c), st in {(-4, 2): "T001", (-4, 3): "C11", (-5, 3): "T021", (-5, 2): "T031", (-3, 3): "T030"}.items():
+        gc.set(r, c, S[st])
+    w_clear = []
+    for t in range(1, 21):
+        gc.set(0, -1, S["T001"] if t == 1 else S["U"])
+        if t <= 10:
+            gc.set(-4, 4, S["T121"])
+        gc.step()
+        if t > 10 and gc.get(-2, 4) == S["T001"]:
+            w_clear.append(t)
+    reg_cleared = tuple(vn29.NAMES[gc.get(r, c)] for r, c in [(-4, 2), (-4, 3), (-5, 3), (-5, 2)])
+    assert reg_cleared == ("T000", "C00", "T020", "T030") and w_clear == [], (
+        f"MC2-5 clear failed: reg={reg_cleared}, w_clear={w_clear}"
+    )
+    print(f"MC2-5 clocked T121 clear: reg={reg_cleared}, post-clear WRITE={w_clear}  ok")
+    print("GATE MIN-CONTROLLER: PASS (7 of 7)")
 
 
 if __name__ == "__main__":
