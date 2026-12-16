@@ -13,7 +13,7 @@ import vn29
 S = {v: k for k, v in vn29.NAMES.items()}
 
 
-def run_tile_write(cut_output=False):
+def run_tile_write(cut_output=False, drive_width=1):
     """Build one 36-cell tile; route latch output (20,2) -> (20,3..4) -> offspring (20,5)=U."""
     g = vn29.Grid()
     for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
@@ -29,21 +29,25 @@ def run_tile_write(cut_output=False):
     g.set(20, 3, S["T000"])
     g.set(20, 4, S["T020"] if cut_output else S["T000"])
 
-    g.set(20, -1, S["T001"])  # single t=0 input pulse into tile's latch
-    for _ in range(30):
+    for t in range(1, 31):
+        g.set(20, -1, S["T001"] if t <= drive_width else S["U"])
         g.step()
     return vn29.NAMES[g.get(20, 5)]
 
 
 def main():
-    out_ok = run_tile_write(cut_output=False)
-    assert out_ok != "U", f"TWO-0 failed: (20,5) stayed {out_ok}"
-    print(f"TWO-0 tile -> offspring (20,5)={out_ok}  ok")
+    out_ok = run_tile_write(cut_output=False, drive_width=1)
+    assert out_ok == "T000", f"TWO-0 failed: (20,5)={out_ok}"
+    print(f"TWO-0 tile (drive=1) -> offspring (20,5)={out_ok}  ok")
 
-    out_brk = run_tile_write(cut_output=True)
+    out_brk = run_tile_write(cut_output=True, drive_width=1)
     assert out_brk == "U", f"TWO-1 break failed: (20,5)={out_brk}"
     print(f"TWO-1 cut tile output wire: (20,5)={out_brk}  ok")
-    print("GATE TILE-WRITE-ONE: PASS (2 of 2)")
+
+    out_hold = run_tile_write(cut_output=False, drive_width=6)
+    assert out_hold != out_ok and out_hold != "U", f"TWO-2 second input failed: {out_hold}"
+    print(f"TWO-2 tile (drive=6) -> offspring (20,5)={out_hold} (!= {out_ok})  ok")
+    print("GATE TILE-WRITE-ONE: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
