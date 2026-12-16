@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SEQUENCER-4PHASE: 4-latch ring (READ -> ERASE -> WRITE -> ADVANCE -> READ) with clear-cut break."""
+"""SEQUENCER-4PHASE: wired 4-latch chain (READ -> ERASE -> WRITE -> ADVANCE), 0 Python loop."""
 import os
 import sys
 
@@ -12,55 +12,41 @@ import vn29
 
 S = {v: k for k, v in vn29.NAMES.items()}
 PHASES = ["READ", "ERASE", "WRITE", "ADVANCE"]
-LATCH_ROWS = [0, 4, 8, 12]
+PHASE_COLS = [0, 4, 8, 12]
 
 
-def run_4latch_ring(cut_clear_read=False, cycles=2):
-    """Run 4 2x2 latches in a ring; phase k+1 clears phase k. If cut_clear_read, READ repeats."""
+def run_4latch_chain(delete_read=False):
+    """Wire READ(0..1) -> ERASE(4..5) -> WRITE(8..9) -> ADVANCE(12..13) on rows 0..1."""
     g = vn29.Grid()
-    for r0 in LATCH_ROWS:
+    for k, c0 in enumerate(PHASE_COLS):
+        if delete_read and k == 0:
+            continue
         for (dr, dc), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010"}.items():
-            g.set(r0 + dr, dc, S[st])
+            g.set(dr, c0 + dc, S[st])
+        if k < 3:
+            # Wire east from (0, c0+1)=C00 to (0, c0+4)=next latch's port
+            g.set(0, c0 + 2, S["T000"])
+            g.set(0, c0 + 3, S["T000"])
 
-    seq = []
-    for cyc in range(cycles):
+    first_hold = {}
+    for t in range(1, 35):
+        g.set(0, -1, S["T001"] if t <= 6 else S["U"])
+        g.step()
         for k, name in enumerate(PHASES):
-            r0 = LATCH_ROWS[k]
-            # Set phase k latch to HOLD (6-step drive)
-            for _ in range(6):
-                g.set(r0, -1, S["T001"])
-                g.step()
-            g.set(r0, -1, S["U"])
-            g.step()
-            # Record any phase whose latch is currently HOLD
-            for j, jname in enumerate(PHASES):
-                rj = LATCH_ROWS[j]
-                if g.get(rj, 1) == S["C11"]:
-                    seq.append(jname)
-            # Phase k clears previous phase (k-1) % 4 via clocked T101 (unless cut_clear_read)
-            prev_k = (k - 1) % 4
-            if not (cut_clear_read and prev_k == 0):
-                rp = LATCH_ROWS[prev_k]
-                for _ in range(7):
-                    g.set(rp, -1, S["T101"])
-                    g.step()
-                g.set(rp, -1, S["U"])
-                for _ in range(5):
-                    g.step()
-    return seq
+            if name not in first_hold and g.get(0, PHASE_COLS[k] + 1) == S["C11"]:
+                first_hold[name] = t
+    return first_hold
 
 
 def main():
-    seq_ok = run_4latch_ring(cut_clear_read=False, cycles=2)
-    # Each step sees the newly set phase (plus previous until cleared), ending with 2 full cycles
-    assert seq_ok[0] == "READ" and "ERASE" in seq_ok and "WRITE" in seq_ok and "ADVANCE" in seq_ok
-    assert seq_ok.count("READ") >= 2, f"SEQ4-0 did not repeat READ: {seq_ok}"
-    print(f"SEQ4-0 4-latch ring (2 cycles): {len(seq_ok)} events, READ count={seq_ok.count('READ')}  ok")
+    fh_ok = run_4latch_chain(delete_read=False)
+    order = sorted(fh_ok.keys(), key=lambda k: fh_ok[k])
+    assert order == PHASES, f"SEQ4-0 order failed: {fh_ok}"
+    print(f"SEQ4-0 wired 4-latch order: {[(p, fh_ok[p]) for p in PHASES]}  ok")
 
-    seq_brk = run_4latch_ring(cut_clear_read=True, cycles=2)
-    # With READ's clear cut, READ stays HOLD and repeats on every subsequent phase
-    assert seq_brk.count("READ") > seq_ok.count("READ"), f"SEQ4-1 break failed: {seq_brk}"
-    print(f"SEQ4-1 cut clear(READ): READ repeats {seq_brk.count('READ')} times (vs {seq_ok.count('READ')})  ok")
+    fh_brk = run_4latch_chain(delete_read=True)
+    assert fh_brk == {}, f"SEQ4-1 delete READ failed: {fh_brk}"
+    print(f"SEQ4-1 delete READ latch: {fh_brk} (downstream never fires)  ok")
     print("GATE SEQUENCER-4PHASE: PASS (2 of 2)")
 
 
