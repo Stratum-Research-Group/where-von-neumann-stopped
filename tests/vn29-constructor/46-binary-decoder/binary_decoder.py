@@ -70,6 +70,29 @@ def decode_connected(n_bits, addr, pulse=True, cut_bit=None):
 
     steps = 6 if n_bits == 4 else 3
     tap_col = 5 if n_bits == 4 else 3
+    # Connect all rows into 1 orthogonal connected component via quiescent trunk at col 0
+    for r in range(10 + 6 * (n_out - 1) + 1):
+        if g.get(r, 0) == vn29.U:
+            g.set(r, 0, S["T000"])
+    # Count connected components of non-U cells
+    non_u = {(r, c) for r in range(-5, 10 + 6 * n_out + 2) for c in range(7) if g.get(r, c) != vn29.U}
+    comps = 0
+    seen = set()
+    for start in non_u:
+        if start in seen:
+            continue
+        comps += 1
+        stack = [start]
+        while stack:
+            cur = stack.pop()
+            if cur in seen:
+                continue
+            seen.add(cur)
+            r0, c0 = cur
+            for nb in ((r0 - 1, c0), (r0 + 1, c0), (r0, c0 - 1), (r0, c0 + 1)):
+                if nb in non_u and nb not in seen:
+                    stack.append(nb)
+    assert comps == 1, f"Expected 1 connected component, got {comps}"
     for _ in range(steps):
         g.step()
     return [i for i in range(n_out) if g.get(10 + 6 * i, tap_col) == S["T001"]]
