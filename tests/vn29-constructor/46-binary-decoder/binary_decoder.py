@@ -100,6 +100,7 @@ def main():
     for a in range(8):
         live, comps3, n3 = decode_wired(3, a)
         assert live == [a], f"BD-0 failed at {a}: {live}"
+    assert comps3 == 1
     print(f"BD-0 3-bit (8 outputs):   8 of 8 exact, {comps3} of {n3} cells  ok")
 
     # BD-1: 4-bit (16 outputs)
@@ -107,6 +108,7 @@ def main():
     for a in range(16):
         live, comps4, n4 = decode_wired(4, a)
         assert live == [a], f"BD-1 failed at {a}: {live}"
+    assert comps4 == 1
     print(f"BD-1 4-bit (16 outputs):  16 of 16 exact, {comps4} of {n4} cells  ok")
 
     # BD-CUT: Cut bit-line 0 -> 4/8 and 8/16 darkened
