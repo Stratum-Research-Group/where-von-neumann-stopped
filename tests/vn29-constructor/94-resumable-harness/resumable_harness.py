@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """RESUMABLE-HARNESS: checkpoint/resume equivalence, incremental log, and corrupted-ckpt control."""
 import os
+import resource
 import sys
 import tempfile
+import time
 
 REPO = os.environ.get(
     "WVNS_REPO",
@@ -103,7 +105,38 @@ def main():
         except ValueError:
             pass
         print("RH-2 corrupted checkpoint control: rejected with ValueError  ok")
-    print("GATE RESUMABLE-HARNESS: PASS (3 of 3)")
+
+        # RH-3: reduced-scale smoke test + wall-clock & memory projection
+        g_smoke = vn29.Grid()
+        for k in range(10):
+            base_c = k * 6
+            for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
+                g_smoke.set(r, base_c + c, S[st])
+            g_smoke.set(0, base_c - 1, S["T001"])
+        smoke_steps = 200
+        t0 = time.perf_counter()
+        cell_steps = 0
+        for _ in range(smoke_steps):
+            g_smoke.step()
+            cell_steps += len(g_smoke.cells)
+        elapsed = time.perf_counter() - t0
+        cps = cell_steps / elapsed
+        live_cells = len(g_smoke.cells)
+        rss_kb = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+        bytes_per_cell = (rss_kb * 1024) / max(live_cells, 1)
+
+        target_cells = 6300
+        target_steps = 30000
+        proj_wall_s = (target_cells * target_steps) / cps
+        proj_mem_mb = (target_cells * bytes_per_cell) / (1024 * 1024)
+        assert cps > 0 and proj_wall_s > 0 and proj_mem_mb > 0
+        print(
+            f"RH-3 smoke projection: {cell_steps} cell-steps in {elapsed:.3f}s "
+            f"({cps:,.0f} cell-steps/s, {live_cells} live cells, {rss_kb/1024:.1f} MB RSS) -> "
+            f"projected {target_cells}x{target_steps}: {proj_wall_s/3600:.2f}h wall, {proj_mem_mb:.1f} MB RSS  ok"
+        )
+    print("START_CMD: python3 tests/vn29-constructor/94-resumable-harness/resumable_harness.py")
+    print("GATE RESUMABLE-HARNESS: PASS (4 of 4)")
 
 
 if __name__ == "__main__":
