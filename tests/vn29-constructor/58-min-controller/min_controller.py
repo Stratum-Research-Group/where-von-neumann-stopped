@@ -24,12 +24,16 @@ def run_min_controller(state_bit, steps=20):
     g.set(0, 4, S["T000"])
     g.set(0, 5, S["C00"])
     g.set(0, 6, S["T000"])  # ERASE out
-    g.set(1, 5, S["U"] if state_bit == 0 else S["T010"])  # ERASE open when bit==0
+    # ERASE 2x2 ring-vs-hold register at (2..3, 4..5) -> receiver (1,5)=T010
+    for (r, c), st in {(2, 4): "T000", (2, 5): "C00", (3, 5): "T020", (3, 4): "T010", (1, 5): "T010"}.items():
+        g.set(r, c, S[st])
 
     g.set(-1, 3, S["T010"])
     g.set(-2, 3, S["C00"])
     g.set(-2, 4, S["T000"])  # WRITE out
-    g.set(-3, 3, S["U"] if state_bit == 1 else S["T030"])  # WRITE open when bit==1
+    # WRITE 2x2 ring-vs-hold register at (-5..-4, 2..3) -> receiver (-3,3)=T030
+    for (r, c), st in {(-4, 2): "T000", (-4, 3): "C00", (-5, 3): "T020", (-5, 2): "T030", (-3, 3): "T030"}.items():
+        g.set(r, c, S[st])
 
     g.set(0, -1, S["T001"])  # single clock start
     erase_fires, write_fires = [], []
@@ -37,6 +41,14 @@ def run_min_controller(state_bit, steps=20):
         g.step()
         if t == 1:
             g.set(0, -1, S["U"])
+        if t == 3:
+            if state_bit == 0:
+                g.set(2, 3, S["T001"])
+            else:
+                g.set(-4, 1, S["T001"])
+        if t == 4:
+            g.set(2, 3, S["U"])
+            g.set(-4, 1, S["U"])
         if g.get(0, 6) == S["T001"]:
             erase_fires.append(t)
         if g.get(-2, 4) == S["T001"]:
