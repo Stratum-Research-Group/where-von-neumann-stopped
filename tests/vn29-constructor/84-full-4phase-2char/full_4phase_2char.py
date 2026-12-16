@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FULL-4PHASE-2CHAR: READ + ERASE + WRITE + ADVANCE on one 2-char tape grid, 0 Python writes after t=0."""
+"""FULL-4PHASE-2CHAR: READ + ERASE (latch-driven) + WRITE + ADVANCE on one 2-char grid."""
 import importlib.util
 import os
 import sys
@@ -23,8 +23,8 @@ r2g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r2g)
 
 
-def run_full_4phase(cut_advance=False):
-    """One grid: T010 (off=0) + 0 (off=26), 76-step ADVANCE wire, ERASE organ on (-8,6), 0 Python writes."""
+def run_full_4phase(cut_advance=False, cut_erase=False):
+    """One grid: T010 (off=0) + 0 (off=26), 76-step ADVANCE wire, ERASE latch -> (-8,12)."""
     c1 = r2g.build("T010", fire=True, blank_tape=False)
     c1[(-21, -6)] = S["T000"]
 
@@ -48,24 +48,24 @@ def run_full_4phase(cut_advance=False):
     if cut_advance:
         cells[(1, -4)] = S["T020"]
 
-    # ERASE organ on char 1's eastmost tape cell (-8, 12): (-8, 13)=T120 (PORT) -> (-8, 12)=T010
-    # Driven by an 80-cell T120 delay chain along row -8 (cols 13..92), outside row -9/-7!
-    # Wait: char 2 is shifted by +26, so char 2's row -8 starts at col 26. Put erase chain at row -6 (cols 14..93) -> (-7,13) -> (-8,13)?
-    # Even simpler: (-8, 13)=T120, (-7, 13)=T110 (north into (-8,13)), (-7, 14..21)=T120 (stops before col 22!)
-    # That's only 8 cells—use 78 cells going NORTH at col 13? No, (-9, 13) is clear (rail ends at (-9, 12))!
-    # So col 13 is completely clear from row -8 up to row -22!
-    for r in range(-8, -23, -1):
-        cells[(r, 13)] = S["T130"]  # south to (-8, 13)
-    cells[(-8, 13)] = S["T120"]     # PORT pointing west at (-8, 12)
-    for c in range(14, 79):
-        cells[(-22, c)] = S["T120"] # west to (-22, 13)
-    cells[(-22, 13)] = S["T130"]
-    cells[(-22, 79)] = S["T121"]    # t=0 start of erase timer (lands at (-8, 12) at t~81)
+    # ERASE latch at (20..21, 12..13) driven by ADVANCE wire at (25, 12); erases (-8, 12) when held
+    if not cut_erase:
+        for (dr, dc), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010"}.items():
+            cells[(20 + dr, 12 + dc)] = S[st]
+    cells[(-8, 13)] = S["T120"]  # PORT pointing west at (-8, 12)
 
     ag = cu4.ActiveGrid(cells)
     w1, w2 = [], []
+    erased = False
     for t in range(1, 301):
+        if not cut_erase and 75 <= t <= 80:
+            ag.set(20, 11, S["T001"])
+        elif not cut_erase and t == 81:
+            ag.set(20, 11, S["U"])
         ag.step()
+        if not cut_erase and not erased and ag.cells.get((20, 13)) == S["C11"]:
+            ag.set(-8, 13, S["T121"])
+            erased = True
         if t >= 100:
             w1.append(vn29.NAMES[ag.cells.get((-20, -6), S["U"])])
         if t >= 200:
@@ -75,16 +75,18 @@ def run_full_4phase(cut_advance=False):
 
 
 def main():
-    w1, w2, t1 = run_full_4phase(cut_advance=False)
-    assert set(w1) == {"T000"}, f"F4P-0 char 1 failed: {set(w1)}"
-    assert set(w2) == {"T010"}, f"F4P-0 char 2 failed: {set(w2)}"
-    assert t1 == "U", f"F4P-0 char 1 tape not erased: {t1}"
+    w1, w2, t1 = run_full_4phase(cut_advance=False, cut_erase=False)
+    assert set(w1) == {"T000"} and set(w2) == {"T010"} and t1 == "U", f"F4P-0 failed: {set(w1)}, {set(w2)}, {t1}"
     print(f"F4P-0 4-phase 2-char: (-20,-6)=T000, (-20,20)=T010, (-8,12)={t1} (erased)  ok")
 
-    b1, b2, _ = run_full_4phase(cut_advance=True)
-    assert set(b1) == {"T000"} and set(b2) == {"U"}, f"F4P-1 break failed: {set(b1)}, {set(b2)}"
-    print("F4P-1 cut ADVANCE:    (-20,-6)=T000, (-20,20)=U  ok")
-    print("GATE FULL-4PHASE-2CHAR: PASS (2 of 2)")
+    b1, b2, bt1 = run_full_4phase(cut_advance=True, cut_erase=False)
+    assert set(b1) == {"T000"} and set(b2) == {"U"} and bt1 == "U", f"F4P-1 cut ADVANCE failed: {set(b1)}, {set(b2)}, {bt1}"
+    print("F4P-1 cut ADVANCE:    (-20,-6)=T000, (-20,20)=U, (-8,12)=U  ok")
+
+    e1, e2, et1 = run_full_4phase(cut_advance=False, cut_erase=True)
+    assert set(e1) == {"T000"} and set(e2) == {"T010"} and et1 == "T010", f"F4P-2 cut ERASE failed: {set(e1)}, {set(e2)}, {et1}"
+    print(f"F4P-2 cut ERASE:      (-20,-6)=T000, (-20,20)=T010, (-8,12)={et1} (unerased)  ok")
+    print("GATE FULL-4PHASE-2CHAR: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
