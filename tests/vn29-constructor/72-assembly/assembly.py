@@ -74,17 +74,20 @@ def main():
     assert off_np == "U", f"ASM-2 failed: (-20, -6) is {off_np}, expected U"
     print(f"ASM-2 break on read (no start pulse): (-20,-6)={off_np}  ok")
 
-    # ASM-3: all 14 characters produce distinct offspring states (not a constant)
-    chars_14 = ["0", "1", ",", ".", "U", "T000", "T010", "T020", "T030", "T100", "T110", "T120", "T130", "C00"]
+    # ASM-3: exact 14-character state map (6 classes, not a loose distinct-count check)
+    expected_14 = {
+        "0": "T010", "1": "T020", ",": "T020", ".": "T030", "U": "T030",
+        "T000": "U", "T010": "T000", "T020": "U", "T030": "T000",
+        "T100": "U", "T110": "T000", "T120": "U", "T130": "T000", "C00": "C00",
+    }
     out_map = {}
-    for ch in chars_14:
+    for ch in expected_14:
         ag_ch = build_assembled_grid(char=ch, with_pulse=True, clear_tape=False)
         for _ in range(300):
             ag_ch.step()
         out_map[ch] = vn29.NAMES[ag_ch.cells.get((-20, -6), S["U"])]
-    distinct = set(out_map.values())
-    assert len(distinct) >= 5, f"ASM-3 failed: expected >=5 distinct states, got {out_map}"
-    print(f"ASM-3 14-char state map ({len(distinct)} distinct states): {out_map}  ok")
+    assert out_map == expected_14, f"ASM-3 failed:\n  got:      {out_map}\n  expected: {expected_14}"
+    print(f"ASM-3 exact 14-char state map (6 classes): {len(set(out_map.values()))} classes, 14/14 exact  ok")
     print("GATE ASSEMBLY: PASS (4 of 4)")
 
 
