@@ -163,7 +163,36 @@ def main():
         f"MC2-5 clear failed: reg={reg_cleared}, w_clear={w_clear}"
     )
     print(f"MC2-5 clocked T121 clear: reg={reg_cleared}, post-clear WRITE={w_clear}  ok")
-    print("GATE MIN-CONTROLLER: PASS (7 of 7)")
+
+    # MC2-6: clear (10 steps) -> 1-step re-ring -> 6-step hold -> WRITE fires; wrong clear length (9) fails
+    def run_redrive(clear_len):
+        gr = vn29.Grid()
+        for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
+            gr.set(r, c, S[st])
+        gr.set(0, 3, S["C00"])
+        gr.set(-1, 3, S["T010"])
+        gr.set(-2, 3, S["C00"])
+        gr.set(-2, 4, S["T000"])
+        for (r, c), st in {(-4, 2): "T001", (-4, 3): "C11", (-5, 3): "T021", (-5, 2): "T031", (-3, 3): "T030"}.items():
+            gr.set(r, c, S[st])
+        traj, w = [], []
+        for t in range(1, 41):
+            gr.set(0, -1, S["T001"] if t == 1 else S["U"])
+            if t <= clear_len:
+                gr.set(-4, 4, S["T121"])
+            gr.set(-4, 1, S["T001"] if (t == 15 or 21 <= t <= 26) else S["U"])
+            gr.step()
+            traj.append(tuple(vn29.NAMES[gr.get(r, c)] for r, c in [(-4, 2), (-4, 3), (-5, 3), (-5, 2)]))
+            if t > 26 and gr.get(-2, 4) == S["T001"]:
+                w.append(t)
+        return traj[clear_len], len(set(traj[15:20])), w
+
+    c10_reg, c10_ring, c10_w = run_redrive(10)
+    c9_reg, c9_ring, c9_w = run_redrive(9)
+    assert c10_reg == ("T000", "C00", "T020", "T030") and c10_ring == 5 and c10_w == [30, 35, 40]
+    assert c9_reg != ("T000", "C00", "T020", "T030") and c9_ring == 1 and c9_w == []
+    print(f"MC2-6 re-drive: len=10->ring(5)->WRITE={c10_w}, len=9->broken({c9_reg})->WRITE={c9_w}  ok")
+    print("GATE MIN-CONTROLLER: PASS (8 of 8)")
 
 
 if __name__ == "__main__":
