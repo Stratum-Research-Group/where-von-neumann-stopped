@@ -15,31 +15,27 @@ import clock_tree_scale as cts
 S = {v: k for k, v in vn29.NAMES.items()}
 
 
-def test_selector_width(n_addrs):
-    """Run cell-level GATE-1 selector on one vn29.Grid for N addresses."""
-    for addr in [0, n_addrs // 3, n_addrs - 1]:
-        g = vn29.Grid()
-        for i in range(n_addrs):
-            g.set(0, 4 * i, S["T001"])
-            g.set(0, 4 * i + 1, S["C00"])
-            g.set(0, 4 * i + 2, S["T000"])
-            g.set(1, 4 * i + 1, S["U"] if i == addr else S["T010"])
-        for _ in range(3):
-            g.step()
-        live = [i for i in range(n_addrs) if g.get(0, 4 * i + 2) == S["T001"]]
-        assert live == [addr], f"Selector({n_addrs}) failed at {addr}: {live}"
-
-    # Out-of-range refusal
-    g_oor = vn29.Grid()
+def run_pass_array(n_addrs, addr):
+    """Run 4*N pass-cell gate array on vn29.Grid for `addr` (refuses addr outside 0..N-1)."""
+    g = vn29.Grid()
     for i in range(n_addrs):
-        g_oor.set(0, 4 * i, S["T001"])
-        g_oor.set(0, 4 * i + 1, S["C00"])
-        g_oor.set(0, 4 * i + 2, S["T000"])
-        g_oor.set(1, 4 * i + 1, S["T010"])
+        g.set(0, 4 * i, S["T001"])
+        g.set(0, 4 * i + 1, S["C00"])
+        g.set(0, 4 * i + 2, S["T000"])
+        g.set(1, 4 * i + 1, S["U"] if (0 <= addr < n_addrs and i == addr) else S["T010"])
     for _ in range(3):
-        g_oor.step()
-    assert [i for i in range(n_addrs) if g_oor.get(0, 4 * i + 2) == S["T001"]] == []
-    print(f"SEL-{n_addrs:<3} ({4*n_addrs:>3} cells): 3/3 addresses exact, OOR refused  ok")
+        g.step()
+    return [i for i in range(n_addrs) if g.get(0, 4 * i + 2) == S["T001"]]
+
+
+def test_selector_width(n_addrs):
+    """Verify 4*N pass-cell gate array for in-range and out-of-range addresses."""
+    for addr in [0, n_addrs // 3, n_addrs - 1]:
+        live = run_pass_array(n_addrs, addr)
+        assert live == [addr], f"PassArray({n_addrs}) failed at {addr}: {live}"
+    for bad in [-1, n_addrs]:
+        assert run_pass_array(n_addrs, bad) == []
+    print(f"SEL-{n_addrs:<3} pass-array ({4*n_addrs:>3} cells): 3/3 exact, OOR(-1,{n_addrs})->[]  ok")
 
 
 def test_htree_law(sub_depth, arm_lengths, tag):
