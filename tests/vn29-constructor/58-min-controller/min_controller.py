@@ -112,8 +112,8 @@ def main():
 
     arm_ok = run_arm(cut=False)
     arm_cut = run_arm(cut=True)
-    # Also verify (-2, 9) grows from U when arm is intact and stays U when cut
-    def run_arm_grow(cut=False):
+    # Verify (-2, 9)=T020 terminator absorbs arm pulses: (-2, 9) stays T020 and (-2, 10) stays U
+    def run_arm_terminated(cut=False):
         ga = vn29.Grid()
         for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
             ga.set(r, c, S[st])
@@ -122,6 +122,7 @@ def main():
         ga.set(-2, 3, S["C00"])
         for c in (4, 5, 6, 7, 8):
             ga.set(-2, c, S["T000"])
+        ga.set(-2, 9, S["T020"])  # terminator cell
         if cut:
             ga.set(-2, 6, S["T020"])
         for (r, c), st in {(-4, 2): "T000", (-4, 3): "C00", (-5, 3): "T020", (-5, 2): "T030", (-3, 3): "T030"}.items():
@@ -130,14 +131,14 @@ def main():
             ga.set(0, -1, S["T001"] if t == 1 else S["U"])
             ga.set(-4, 1, S["T001"] if t <= 6 else S["U"])
             ga.step()
-        return vn29.NAMES[ga.get(-2, 9)]
+        return vn29.NAMES[ga.get(-2, 9)], vn29.NAMES[ga.get(-2, 10)]
 
-    grow_ok = run_arm_grow(cut=False)
-    grow_cut = run_arm_grow(cut=True)
-    assert arm_ok == [14, 19, 24] and arm_cut == [] and grow_ok != "U" and grow_cut == "U", (
-        f"arm_ok={arm_ok}, arm_cut={arm_cut}, grow_ok={grow_ok}, grow_cut={grow_cut}"
+    term_ok = run_arm_terminated(cut=False)
+    term_cut = run_arm_terminated(cut=True)
+    assert arm_ok == [14, 19, 24] and arm_cut == [] and term_ok == ("T020", "U") and term_cut == ("T020", "U"), (
+        f"arm_ok={arm_ok}, arm_cut={arm_cut}, term_ok={term_ok}, term_cut={term_cut}"
     )
-    print(f"MC2-4 arm intact={arm_ok} ((-2,9)->{grow_ok}), arm cut={arm_cut} ((-2,9)->{grow_cut})  ok")
+    print(f"MC2-4 arm intact={arm_ok} (term={term_ok}), arm cut={arm_cut} (term={term_cut})  ok")
     print("GATE MIN-CONTROLLER: PASS (6 of 6)")
 
 
