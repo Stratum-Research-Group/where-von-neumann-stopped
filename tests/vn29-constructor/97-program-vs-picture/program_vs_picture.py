@@ -13,9 +13,9 @@ import cu4_repro_small as cu4
 
 
 def build_by_picture(tile_xs, count):
-    """Build `count` adjacent 2x2 tiles as one alpha x beta picture."""
+    """Build `count` adjacent 18x2 (36-cell) tiles as one alpha x beta picture."""
     xs = tile_xs * count
-    t = cu0_tape.encode(0, 0, 2 * count, 2, xs)
+    t = cu0_tape.encode(0, 0, 18 * count, 2, xs)
     x1, y1, alpha, beta, dxs = cu0_tape.decode(t)
     origin_tip = {(0, 0): cu4.SR, (0, 1): cu4.SR, (1, 0): cu4.OR, (1, 1): cu4.OU}
     ag = cu4.ActiveGrid(dict(origin_tip))
@@ -60,7 +60,7 @@ def build_by_picture(tile_xs, count):
     return ag
 
 
-def build_by_program(tile_xs, count, step_x=2):
+def build_by_program(tile_xs, count, step_x=18):
     """Build `count` tiles by repeating (move + build) in a single arm pass."""
     origin_tip = {(0, 0): cu4.SR, (0, 1): cu4.SR, (1, 0): cu4.OR, (1, 1): cu4.OU}
     ag = cu4.ActiveGrid(dict(origin_tip))
@@ -91,37 +91,39 @@ def build_by_program(tile_xs, count, step_x=2):
     for _ in range(2):
         v_adv()
     for k in range(count):
-        if k > 0:
-            for _ in range(step_x):
-                h_adv()
+        n_adv = (step_x - 2) if k == 0 else step_x
+        for _ in range(n_adv):
+            h_adv()
     for k in range(count):
         if k < count - 1:
             for j in range(step_x):
                 h_ret(tile_xs[2 * j], tile_xs[2 * j + 1])
         else:
-            v_ret(tile_xs[0], tile_xs[1])
-            v_ret(tile_xs[2], tile_xs[3])
+            for j in range(step_x - 2):
+                h_ret(tile_xs[2 * j], tile_xs[2 * j + 1])
+            v_ret(tile_xs[2 * (step_x - 2)], tile_xs[2 * (step_x - 2) + 1])
+            v_ret(tile_xs[2 * (step_x - 1)], tile_xs[2 * (step_x - 1) + 1])
     for _ in range(2):
         h_ret("U", "U")
     return ag
 
 
 def main():
-    tile_xs = ["T030", "T020", "T000", "T010"]
+    tile_xs = (["T030", "T020", "T000", "T010"] * 9)[:36]
     ag_pic = build_by_picture(tile_xs, count=3)
-    ag_prog = build_by_program(tile_xs, count=3, step_x=2)
+    ag_prog = build_by_program(tile_xs, count=3, step_x=18)
 
-    # PVP-0: exact cell-for-cell match
+    # PVP-0: exact cell-for-cell match (108 tile cells + 4 origin tip = 112 non-U)
     pic_nonzero = {k: v for k, v in ag_pic.cells.items() if v != cu4.U}
     prog_nonzero = {k: v for k, v in ag_prog.cells.items() if v != cu4.U}
-    assert pic_nonzero == prog_nonzero, f"PVP-0 mismatch: {len(pic_nonzero)} vs {len(prog_nonzero)}"
-    print(f"PVP-0 3 tiles picture vs program: {len(pic_nonzero)} cells identical  ok")
+    assert pic_nonzero == prog_nonzero and len(pic_nonzero) == 112, f"PVP-0 mismatch: {len(pic_nonzero)} vs {len(prog_nonzero)}"
+    print(f"PVP-0 3x36-cell tiles picture vs program: {len(pic_nonzero)} cells (108 + 4 origin) identical  ok")
 
-    # PVP-1: wrong count (2 vs 3) differs
-    ag_bad = build_by_program(tile_xs, count=2, step_x=2)
+    # PVP-1: wrong count (2 vs 3 -> 76 vs 112 non-U, i.e. 72 vs 108 tile cells)
+    ag_bad = build_by_program(tile_xs, count=2, step_x=18)
     bad_nonzero = {k: v for k, v in ag_bad.cells.items() if v != cu4.U}
-    assert bad_nonzero != pic_nonzero, "PVP-1 wrong count matched"
-    print(f"PVP-1 wrong count (2 vs 3): {len(bad_nonzero)} != {len(pic_nonzero)} cells  ok")
+    assert len(bad_nonzero) == 76 and bad_nonzero != pic_nonzero, "PVP-1 wrong count matched"
+    print(f"PVP-1 wrong count (2 vs 3): {len(bad_nonzero)} (72+4) != {len(pic_nonzero)} (108+4) cells  ok")
     print("GATE PROGRAM-VS-PICTURE: PASS (2 of 2)")
 
 
