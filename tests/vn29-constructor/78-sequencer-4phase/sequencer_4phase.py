@@ -44,21 +44,20 @@ def run_4latch_chain(delete_write=False):
             st = latch_state(g, PHASE_COLS[k])
             if name not in first_hold and st == HOLD_SIG:
                 first_hold[name] = t
-            if t >= 35 and st != HOLD_SIG and not (delete_write and k >= 2):
+            if t >= 35 and st != HOLD_SIG:
                 late_changes += 1
     return first_hold, late_changes
 
 
 def main():
     fh_ok, late_ok = run_4latch_chain(delete_write=False)
-    order = sorted(fh_ok.keys(), key=lambda k: fh_ok[k])
-    assert order == PHASES and late_ok == 0, f"SEQ4-0 failed: {fh_ok}, late_changes={late_ok}"
+    assert set(fh_ok.keys()) == set(PHASES) and all(
+        fh_ok[PHASES[i]] < fh_ok[PHASES[i + 1]] for i in range(3)
+    ) and late_ok == 0, f"SEQ4-0 failed: {fh_ok}, late_changes={late_ok}"
     print(f"SEQ4-0 wired 4-latch HOLD order: {[(p, fh_ok[p]) for p in PHASES]}, static t=35..500  ok")
 
     fh_brk, _ = run_4latch_chain(delete_write=True)
-    assert list(sorted(fh_brk.keys(), key=lambda k: fh_brk[k])) == ["READ", "ERASE"], (
-        f"SEQ4-1 delete WRITE failed: {fh_brk}"
-    )
+    assert fh_brk == {"READ": 5, "ERASE": 10}, f"SEQ4-1 delete WRITE failed: {fh_brk}"
     print(f"SEQ4-1 delete WRITE latch: {[(p, fh_brk[p]) for p in ['READ', 'ERASE']]} (ADVANCE never fires)  ok")
     print("GATE SEQUENCER-4PHASE: PASS (2 of 2)")
 
