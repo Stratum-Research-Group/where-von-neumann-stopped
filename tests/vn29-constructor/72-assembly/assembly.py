@@ -1,0 +1,80 @@
+#!/usr/bin/env python3
+"""ASSEMBLY: 6,329-cell two-organ body + tape + cu4 scanner + west-end delivery on one grid."""
+import importlib.util
+import os
+import sys
+
+REPO = os.environ.get(
+    "WVNS_REPO",
+    "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell",
+)
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "lib"))
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
+import vn29
+import cu4_repro_small as cu4
+
+S = {v: k for k, v in vn29.NAMES.items()}
+
+
+def load_module(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+r2g = load_module(
+    "read_to_grow",
+    os.path.join(REPO, "tests", "vn29-constructor", "70-read-to-grow", "read-to-grow.py"),
+)
+fsa = load_module(
+    "fullscale_asm",
+    os.path.join(REPO, "tests", "vn29-constructor", "21-fullscale-asm", "fullscale_asm.py"),
+)
+
+
+def build_assembled_grid(char="T010", with_pulse=True, clear_tape=False):
+    """Build one grid carrying the 6,329-cell body (rows >= 0) + tape/scanner/delivery (rows <= -5)."""
+    body_ag = fsa.build_initial_grid()
+    # Keep only the 6,329-cell body (rows >= 0) and kick at (20, -1), shifted by +10 rows to clear r2g
+    cells = {(pos[0] + 10, pos[1]): st for pos, st in body_ag.cells.items() if pos[0] >= 0}
+    body_count = sum(1 for pos in cells if pos != (30, -1))
+    assert body_count == 6329, f"Expected 6329 body cells, got {body_count}"
+
+    # Build the real scanner + tape + west-end delivery (rows -20..-5) on the same grid
+    g_r2g = r2g.build(char, fire=with_pulse, blank_tape=clear_tape)
+    for pos, st in g_r2g.items():
+        assert pos not in cells, f"Collision at {pos}"
+        cells[pos] = st
+    return cu4.ActiveGrid(cells)
+
+
+def main():
+    # ASM-0: real character T010 read off row -8 grows (-20, -6) = T000 on the assembled grid
+    ag = build_assembled_grid(char="T010", with_pulse=True, clear_tape=False)
+    for _ in range(300):
+        ag.step()
+    off = vn29.NAMES[ag.cells.get((-20, -6), S["U"])]
+    assert off == "T000", f"ASM-0 failed: (-20, -6) is {off}, expected T000"
+    print(f"ASM-0 assembled grid (6329 body + scanner + delivery): (-20,-6)={off} at t=300  ok")
+
+    # ASM-1: break on the tape (row -8 cleared, start pulse kept) -> U
+    ag_notape = build_assembled_grid(char="T010", with_pulse=True, clear_tape=True)
+    for _ in range(300):
+        ag_notape.step()
+    off_nt = vn29.NAMES[ag_notape.cells.get((-20, -6), S["U"])]
+    assert off_nt == "U", f"ASM-1 failed: (-20, -6) is {off_nt}, expected U"
+    print(f"ASM-1 break on tape (row -8 cleared): (-20,-6)={off_nt}  ok")
+
+    # ASM-2: break on the read (start pulse removed) -> U
+    ag_nopulse = build_assembled_grid(char="T010", with_pulse=False, clear_tape=False)
+    for _ in range(300):
+        ag_nopulse.step()
+    off_np = vn29.NAMES[ag_nopulse.cells.get((-20, -6), S["U"])]
+    assert off_np == "U", f"ASM-2 failed: (-20, -6) is {off_np}, expected U"
+    print(f"ASM-2 break on read (no start pulse): (-20,-6)={off_np}  ok")
+    print("GATE ASSEMBLY: PASS (3 of 3)")
+
+
+if __name__ == "__main__":
+    main()
