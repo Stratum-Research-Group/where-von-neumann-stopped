@@ -53,7 +53,27 @@ def main():
     b1, b2, bd1, bd2 = run_two_char_erase(cut_absorber=True)
     assert b1 == ["C00"] * 5 and b2 == ["C00"] * 5, f"ELP-1 break failed: b1={b1}, b2={b2}"
     print(f"ELP-1 cut absorber (held level): char1={b1}, char2={b2} (regrows C00)  ok")
-    print("GATE ERASE-LEVEL-TO-PULSE: PASS (2 of 2)")
+
+    # ELP-2: hand the erased tile (all U) to a fresh r2g reader and assert (-20,-6)==U
+    import importlib.util
+    sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
+    import cu4_repro_small as cu4
+    spec = importlib.util.spec_from_file_location(
+        "read_to_grow",
+        os.path.join(REPO, "tests", "vn29-constructor", "70-read-to-grow", "read-to-grow.py"),
+    )
+    r2g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(r2g)
+
+    cells_erased = r2g.build("T010", fire=True, blank_tape=True)
+    cells_erased[(-21, -6)] = S["T000"]
+    ag_e = cu4.ActiveGrid(cells_erased)
+    for _ in range(150):
+        ag_e.step()
+    reread = vn29.NAMES[ag_e.cells.get((-20, -6), S["U"])]
+    assert reread == "U", f"ELP-2 re-read of erased tile failed: {reread}"
+    print(f"ELP-2 fresh r2g re-read of erased tile: (-20,-6)={reread}  ok")
+    print("GATE ERASE-LEVEL-TO-PULSE: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
