@@ -1,41 +1,65 @@
 # vn29 build record, 16 December 2026
 
-Where the constructor stands after one evening of gating, what is measured, what is not, and the rules the day produced. Every claim below was traced against the repo at the commit named, not taken from a print line.
+This supersedes the two copies sent earlier tonight. Everything below was traced against the repo at the commit named, with a measurement window, rather than taken from a gate's own print line.
 
-## Measured and green
+## What is green
 
-Register organ. Sets from a single drive of five contiguous excitations at the port, holds after the driver stops, clears on a spacing-5 train, reads from one cell at (0,2) as 0/1/5, branches only on HOLD. The latch signature is T001 C11 T021 T011. Five contiguous excitations set it; four only part-set it; a single gap of 2 costs one extra pulse.
+The register. A single drive of five contiguous excitations at the port sets it, the state is T001 C11 T021 T011, and it holds after the driver stops. Four excitations only part-set it, and a single gap of 2 costs one extra pulse. It clears on a spacing-5 train, reads from one cell at (0,2) as 0, 1 or 5, and the branch fires only on HOLD.
 
-Sequencer. Four latches in a chain, READ at 5, ERASE at 10, WRITE at 15, ADVANCE at 20. Full held signature asserted at every step of a static window, order strictly increasing, and the break deletes a middle latch so downstream stops while upstream keeps firing. Commit 976f23b.
+The sequencer, 976f23b. Four latches in a chain, READ at step 5, ERASE at 10, WRITE at 15, ADVANCE at 20. The full held signature is asserted at every step of a static window running to 500, the times are asserted strictly increasing, and the break deletes a middle latch, so with WRITE gone READ and ERASE still fire and ADVANCE never fires. That break is specific: upstream continues and downstream stops.
 
-Read side. Positional scan proven: tape bit cell to rail to wire to offspring, nothing written by Python. Character map settled for all fourteen characters and constant over a long window, so the map is a real settled encoding rather than a phase sample.
+The read path, e3650c8 and 53902bc. The scan is positional and the character comes off the tape. A bit cell drives the rail, the rail drives the wire, the wire grows the offspring cell, and nothing in the file writes a character anywhere. Moving a tape bit changes the readout, and adding a bit in a different column changes it differently.
 
-Stopper and tail stop, commit 73df5eb. All fourteen characters write a non-U readout. Cutting the stopper splits only character 0. Cutting the tail stop kills only T000, T020, T100 and T120.
+The readout, 73df5eb. All fourteen characters write a non-U state, and the state is settled rather than sampled: constant across a hundred-step window. The map is:
 
-Two characters on one grid, commit 1422cd6. Character 1 settles to T000 at t=73, character 2's scan starts at t=78, character 2 settles to T010 and holds to t=400. Both values were predicted in advance by the independent character map. Cutting the delay wire leaves character 1's history identical step for step and takes character 2's scan to None.
+- the character 0 gives T010
+- the character 1 gives T020
+- the comma gives T020
+- the full stop gives T030
+- the character U gives T030
+- T000 gives T100
+- T010 gives T000
+- T020 gives T110
+- T030 gives T000
+- T100 gives T120
+- T110 gives T000
+- T120 gives T130
+- T130 gives T000
+- C00 gives C00
 
-## Not measured, or not what the name says
+Cutting the stopper splits only the character 0 into two cells. Cutting the tail stop kills only T000, T020, T100 and T120. Each break moves its own characters and no others.
 
-The two-character grid is two complete readers, 106 cells each, sharing zero cells. Nothing bridges them. So the advance is a timer that starts a second reader, and 175 characters would need 175 copies, about 18,550 cells before anything else.
+Two characters on one grid, 1422cd6. Character 1 settles to T000 at step 73. Character 2's scan starts at 78 and it settles to T010 at 146, holding to 400. Both values were predicted in advance by the map above, which was measured separately. Cutting the delay wire leaves character 1's history identical at every step and takes character 2's scan to nothing.
 
-That grid has no tail stop, so T000, T020, T100 and T120 read U there. The two-character claim covers ten of the fourteen.
+## What is not green
 
-ERASE and WRITE are not yet wired to real organs inside the sequencer. The ring is not closed: the second character comes from a delay wire, not a lap.
+The two-character grid holds two complete readers of 106 cells each, sharing no cells. The advance is a delay wire that starts a second reader, not an arm that walks a tape. At 106 cells for a reader against 89 for a tape unit, 175 characters would add about 18,550 cells. Whether that is acceptable has not been settled, because the sum has not been done against the real tape and constructor figures.
 
-FULLSCALE-ASM does not reproduce and the full-scale run is blocked on the sequencer.
+That grid has no tail stop, so T000, T020, T100 and T120 read U there. The two-character claim covers ten of the fourteen characters until the tail stop is in the same grid.
 
-Tape scaffolding: 74 of every 89 cells a character are replicated. The stage-two premise that the readout rail could be dropped is dead, because the scan reads the rail cell itself.
+ERASE and WRITE set their latches and do nothing else yet. The ring is not closed, so a second character comes from a delay wire rather than from a lap.
+
+FULLSCALE-ASM does not reproduce, and the full-scale run is blocked on the sequencer rather than on the body.
+
+The tape scaffolding is 74 replicated cells out of every 89 per character. Dropping the readout rail is dead as an idea: the scan reads the rail cell itself, so with the rail removed the slot cannot be read at all.
 
 ## Rules the day produced
 
-A gate that cannot fail on the empty machine is not a gate. Five of them were built today: one_char_transcribe, moving_arm, fullscale at b2a561d, sequencer_4phase as a 13-cell wire, and two_char_advance as two separate grids. Each looked green.
+A gate that cannot fail on the empty machine is not a gate. Five were built today and all five looked green: one_char_transcribe, moving_arm, fullscale at b2a561d, sequencer_4phase as a thirteen-cell wire, and two_char_advance as two separate grids.
 
-Start from the structure that already measures green and add one element to it. Every fix that worked today came from that.
+Start from the structure that already measures green and add one element. Every fix that held came from that. Every gate that failed came from building the shape of the thing instead of the thing.
 
-Assert settled states over a window, never at one step. A period-5 ring passed a single-sample check as a settled state.
+Assert settled states over a window. A period-5 ring passed a single-sample check as a settled state.
 
-A break must remove the phase, not the phase and the wire together, or it cannot separate "the organ did it" from "the connection was there".
+A break must remove the phase, not the phase and the wire together, or it cannot separate the organ from the connection.
 
-A latch measures spacing, not pulse count. A wave always delivers a leading gap, so a latch fed from a wave rings and never holds. Five contiguous pulses set a register and a gap of 2 costs an extra pulse.
+A latch measures spacing rather than pulse count. A wave always delivers a leading gap, so a latch fed from a wave rings and never holds. Five contiguous pulses set a register, and one gap of 2 costs an extra pulse.
 
-The scan is character-independent, fourteen cells whatever the bits say. So the advance wants a fixed delay from the scan start, not a counter of the wave, because the wave's pulse count varies from three to five by character.
+The scan is character-independent, fourteen cells whatever the bits say. So the advance is a fixed delay from the scan start rather than a counter of the wave, because the wave's pulse count runs from three to five depending on the character.
+
+## Open, in order
+
+1. Do the duplication arithmetic against the real tape and constructor figures. If duplication is affordable, the reuse question disappears.
+2. Put the tail stop into the two-character grid, taking the claim from ten characters to fourteen.
+3. Wire ERASE and WRITE to real organs inside the sequencer.
+4. Close the ring and give the lap a count.
