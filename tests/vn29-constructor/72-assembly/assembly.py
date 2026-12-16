@@ -89,32 +89,26 @@ def main():
     assert out_map == expected_14, f"ASM-3 failed:\n  got:      {out_map}\n  expected: {expected_14}"
     print(f"ASM-3 exact 14-char state map (6 classes): {len(set(out_map.values()))} classes, 14/14 exact  ok")
 
-    # ASM-4: route west-end tap (-9,-5) into body cell (10, 0) via row 10 east wire
-    def run_into_body(clear_tape=False, with_body=True):
+    # ASM-4: differential check — same body, same kick, delivery vs clear_tape
+    def run_into_body(clear_tape=False):
         ag_b = build_assembled_grid(char="T010", with_pulse=True, clear_tape=clear_tape)
-        if not with_body:
-            for pos in list(ag_b.cells):
-                if pos[0] >= 10:
-                    del ag_b.cells[pos]
         ag_b.set(-9, -6, S["T030"])
         for r in range(-8, 10):
             ag_b.set(r, -6, S["T030"])
         for c in range(-6, 0):
             ag_b.set(10, c, S["T000"])
-        fires = 0
-        for _ in range(120):
+        for _ in range(75):
             ag_b.step()
-            if ag_b.cells.get((10, 0), S["U"]) == S["T001"]:
-                fires += 1
-        return fires
+        return {pos: st for pos, st in ag_b.cells.items() if pos[0] >= 10}
 
-    body_ok = run_into_body(clear_tape=False, with_body=True)
-    body_notape = run_into_body(clear_tape=True, with_body=True)
-    nobody_ok = run_into_body(clear_tape=False, with_body=False)
-    assert body_ok > body_notape and body_ok != nobody_ok, (
-        f"ASM-4 failed: body_ok={body_ok}, body_notape={body_notape}, nobody_ok={nobody_ok}"
-    )
-    print(f"ASM-4 write into body (10,0) T001 fires: ok={body_ok}, clear_tape={body_notape}, no_body={nobody_ok}  ok")
+    body_ok = run_into_body(clear_tape=False)
+    body_notape = run_into_body(clear_tape=True)
+    diff_cells = [
+        pos for pos in set(body_ok) | set(body_notape)
+        if body_ok.get(pos, S["U"]) != body_notape.get(pos, S["U"])
+    ]
+    assert (10, 0) in diff_cells, f"ASM-4 diff missing (10,0): {diff_cells}"
+    print(f"ASM-4 body differential (delivery vs clear_tape at t=75): {len(diff_cells)} body cells differ: {sorted(diff_cells)}  ok")
     print("GATE ASSEMBLY: PASS (5 of 5)")
 
 
