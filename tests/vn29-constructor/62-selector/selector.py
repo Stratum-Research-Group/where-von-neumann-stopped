@@ -61,7 +61,12 @@ def main():
 
     fires_cut = run_selector(2, cut_slot2=True)
     assert fires_cut[2] == [], f"SEL-4 cut failed: {fires_cut}"
-    print(f"SEL-4 cut bus before slot 2: slot[2]={fires_cut[2]}  ok")
+    fires_cut_0 = run_selector(0, cut_slot2=True)
+    fires_cut_1 = run_selector(1, cut_slot2=True)
+    assert len(fires_cut_0[0]) >= 2 and len(fires_cut_1[1]) >= 2, (
+        f"SEL-4 upstream slots stopped firing: slot0={fires_cut_0[0]}, slot1={fires_cut_1[1]}"
+    )
+    print(f"SEL-4 cut bus before slot 2: slot[2]=[], slot[0]={fires_cut_0[0]}, slot[1]={fires_cut_1[1]}  ok")
     print("GATE SELECTOR: PASS (5 of 5)")
 
 
