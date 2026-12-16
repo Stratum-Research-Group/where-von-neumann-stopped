@@ -192,7 +192,23 @@ def main():
     assert c10_reg == ("T000", "C00", "T020", "T030") and c10_ring == 5 and c10_w == [30, 35, 40]
     assert c9_reg != ("T000", "C00", "T020", "T030") and c9_ring == 1 and c9_w == []
     print(f"MC2-6 re-drive: len=10->ring(5)->WRITE={c10_w}, len=9->broken({c9_reg})->WRITE={c9_w}  ok")
-    print("GATE MIN-CONTROLLER: PASS (8 of 8)")
+
+    # MC2-7: clean rail-free placement at cols 14..15, rows -4..-3, drive (-4,13), read (-4,16)
+    def run_clean_site(dw):
+        gs = vn29.Grid()
+        for (r, c), st in {(-4, 14): "T000", (-4, 15): "C00", (-3, 15): "T020", (-3, 14): "T010"}.items():
+            gs.set(r, c, S[st])
+        gs.set(-4, 16, S["T000"])
+        for t in range(1, 21):
+            gs.set(-4, 13, S["T001"] if t <= dw else S["U"])
+            gs.step()
+        return tuple(vn29.NAMES[gs.get(r, c)] for r, c in [(-4, 14), (-4, 15), (-3, 15), (-3, 14)]), vn29.NAMES[gs.get(-4, 16)]
+
+    r1, rd1 = run_clean_site(1)
+    r6, rd6 = run_clean_site(6)
+    assert r1 != ("T001", "C11", "T021", "T011") and r6 == ("T001", "C11", "T021", "T011") and rd6 == "T001"
+    print(f"MC2-7 clean site cols 14..15: dw=1->{r1}, dw=6->{r6} read={rd6}  ok")
+    print("GATE MIN-CONTROLLER: PASS (9 of 9)")
 
 
 if __name__ == "__main__":
