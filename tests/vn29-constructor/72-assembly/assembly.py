@@ -89,26 +89,32 @@ def main():
     assert out_map == expected_14, f"ASM-3 failed:\n  got:      {out_map}\n  expected: {expected_14}"
     print(f"ASM-3 exact 14-char state map (6 classes): {len(set(out_map.values()))} classes, 14/14 exact  ok")
 
-    # ASM-4: differential check — same body, same kick, delivery vs clear_tape
+    # ASM-4: route (-9,-5) -> (-9..-6..29,-6) -> (30,-6..-1) -> (30,0) tile 0 latch (no t=0 kick!)
     def run_into_body(clear_tape=False):
         ag_b = build_assembled_grid(char="T010", with_pulse=True, clear_tape=clear_tape)
+        if (30, -1) in ag_b.cells:
+            del ag_b.cells[(30, -1)]  # remove t=0 kick so only tape delivery drives tile 0's latch
+        path = [(r, -6) for r in range(-8, 30)] + [(30, c) for c in range(-6, 0)]
+        for pos in path:
+            assert pos not in ag_b.cells, f"Path collision at {pos}"
         ag_b.set(-9, -6, S["T030"])
-        for r in range(-8, 10):
+        for r in range(-8, 30):
             ag_b.set(r, -6, S["T030"])
         for c in range(-6, 0):
-            ag_b.set(10, c, S["T000"])
-        for _ in range(75):
+            ag_b.set(30, c, S["T000"])
+        fires = []
+        for t in range(1, 201):
             ag_b.step()
-        return {pos: st for pos, st in ag_b.cells.items() if pos[0] >= 10}
+            if ag_b.cells.get((30, 2), S["U"]) == S["T001"]:
+                fires.append(t)
+        return fires
 
-    body_ok = run_into_body(clear_tape=False)
-    body_notape = run_into_body(clear_tape=True)
-    diff_cells = [
-        pos for pos in set(body_ok) | set(body_notape)
-        if body_ok.get(pos, S["U"]) != body_notape.get(pos, S["U"])
-    ]
-    assert (10, 0) in diff_cells, f"ASM-4 diff missing (10,0): {diff_cells}"
-    print(f"ASM-4 body differential (delivery vs clear_tape at t=75): {len(diff_cells)} body cells differ: {sorted(diff_cells)}  ok")
+    fires_ok = run_into_body(clear_tape=False)
+    fires_notape = run_into_body(clear_tape=True)
+    assert len(fires_ok) >= 5 and fires_notape == [], (
+        f"ASM-4 failed: fires_ok={fires_ok}, fires_notape={fires_notape}"
+    )
+    print(f"ASM-4 tile 0 latch (30,2) fires: delivery={fires_ok[:5]}... ({len(fires_ok)} fires), clear_tape={fires_notape}  ok")
     print("GATE ASSEMBLY: PASS (5 of 5)")
 
 
