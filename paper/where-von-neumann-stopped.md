@@ -3710,7 +3710,7 @@ Both engines were benchmarked on the Fig. 12 channel. [measured]
 
 At the best measured rate, a machine the size of Nobili and Pesavento's 6,329-cell body (a 32-state
 extension, not von Neumann's 29-state rule) at period 6.34e10 is 4.0e14 cell-steps (body-only
-arithmetic, so the 4.0e14 projection is against their machine rather than ours), which is 4.1 years of wall clock. (For comparison, Pesavento's tape as reported in
+arithmetic, so the 4.0e14 projection is against their machine rather than ours), which is 4.1 years of wall clock. The 4.0e14 cell-steps is their machine's period on their machine's body, and the wall clock quoted for it below is a bound on that run rather than a runtime for this one. This machine's own cost is set by its opcode count: one opcode is 40 steps, a build at five arm operations per written cell is 162,475 opcodes or 6.5e6 steps, and at the assembled 648,428 cells that is 4.2e12 cell-steps, about 1.2 hours at the measured rate. Their period applied to this machine's cell count is 4.1e16 cell-steps, about 476 days. The opcode count is an assumption: nothing here measures how many operations a written cell costs, so the hour figure is an order of magnitude. (For comparison, Pesavento's tape as reported in
 Delahaye, *Pour la Science* 411, 2012, is 23 times its body at five cells per character, whereas
 our realised tape unit is 89 cells per character written — 578,416 cells (87 cells per character, 565,418 cells blank), or about 91 times the constructor body,
 about four times larger, because the 15x figure counts data cells alone and is not a buildable
@@ -3739,7 +3739,7 @@ Finishing it is four conditions (`tests/vn29-constructor/13-timedoubling-and-cu/
 
 3. The rate is a floor, not a result. The 5.7e5 to 3.1e6 cell-steps per second above is a memoising block stepper whose own recursion is not implemented, so it is a lower bound on the engine and the 4.1 years is an upper bound on this implementation. The finished engine's own measured rate (`TD-5`) is the only one that may be quoted: 1.09e9 cell-steps per second at the slowest rung and 2.33e12 at the fastest (`8.56e8` and `1.84e12` on the slower reference container). [measured]
 
-4. A wall clock and a peak memory for the full 4.0e14 cell-steps. This is the only condition that costs compute. It is stated in the units the projection uses, on the pattern it was measured on, against the budget it is judged by. On our machine (`TD-5`) the bound is 4.6 days (`3.1` to `4.6` across runs; `5.4` days on the reference container) at the slowest rung and 0.0020 days (`0.0025` on the reference container) at the fastest, at 312 MB peak RSS, against a 30-day budget. [measured]
+4. A wall clock and a peak memory for the full 4.0e14 cell-steps. This is the only condition that costs compute. It is stated in the units the projection uses, on the pattern it was measured on, against the budget it is judged by. On our machine (`TD-5`) the bound is 4.6 days for the 4.0e14 cell-steps of the 32-state projection (`3.1` to `4.6` across runs; `5.4` days on the reference container) at the slowest rung and 0.0020 days (`0.0025` on the reference container) at the fastest, at 312 MB peak RSS, against a 30-day budget. [measured]
 
 Done is a pass on all four, and all four pass (`TD-0` to `TD-6`). [measured]
 
@@ -3782,6 +3782,7 @@ cells) and `SD-1` closure hold: the `10` states that survive alone in a sea of `
 values of the tape alphabet, and the `10` arm growth codes are identical, leaving the `19` transient
 states unnameable. A running constructor is not nameable, because during construction its cells are
 in the nineteen transient states: the tape describes a resting configuration, never a working one.
+The chain is five links and three of them carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48); the opcode stream is a Python list and the per-opcode handshake is a fixed 40 steps (`cu/controller.py`); and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
 Full-scale `CU-5` still reports `NOT BUILT` (exit code `3`), awaiting the assembled cell-level
 constructor (the five schematic organs the book never drew). [measured]
 
@@ -4854,7 +4855,7 @@ Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-a
 `TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,
 light-cone safe via multi-level `res_step`, parent-free with `<= 1.80` branching and `1.10x` node
 growth across a `64x` empty-gap range, and projecting `4.0e14` cell-steps to `3.1`–`4.6` days at the
-slowest measured rung (chapter 26). What remains open on throughput is a compiled C port of
+slowest measured rung (chapter 26); that projection is the 32-state machine's, and this machine's own opcode count is about 1.2 hours at 648,428 cells, on an assumed five operations per written cell. What remains open on throughput is a compiled C port of
 `hashdouble` once a cell-level `CU` assembly exists to run on it.
 
 ## The multi-ant lattice

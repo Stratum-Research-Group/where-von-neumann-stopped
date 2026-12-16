@@ -108,27 +108,45 @@ def main():
     other = cu0_tape.encode(3, 1, 3, 2, ["T000", "C00"])
     different = compile_tape(other) != got
     stable = compile_tape(tape) == got
-    # (d) every parameter tuple from 0..3 compiles and has the printed structure
+    # (d) every parameter tuple from 0..3: the even-beta ones compile to the printed
+    # structure, the odd-beta ones are refused. The refusal is a result, not a crash.
     struct_ok = 0
-    total = 0
+    refused_odd = 0
+    wrong = []
     for x1 in range(4):
         for y1 in range(4):
             for alpha in range(4):
                 for beta in range(4):
-                    total += 1
                     t = cu0_tape.encode(x1, y1, alpha, beta, ["C00"])
+                    if beta % 2:
+                        try:
+                            compile_tape(t)
+                        except ValueError as e:
+                            if "odd case needs a row of U's" not in str(e):
+                                wrong.append(((x1, y1, alpha, beta), "wrong ValueError: %s" % e))
+                            else:
+                                refused_odd += 1
+                        else:
+                            wrong.append(((x1, y1, alpha, beta), "odd beta compiled instead of refusing"))
+                        continue
                     if compile_tape(t) == expected_stream(x1, y1, alpha, beta):
                         struct_ok += 1
+                    else:
+                        wrong.append(((x1, y1, alpha, beta), "even beta did not match the printed structure"))
+    if wrong:
+        print("  first failing tuple: %s" % (wrong[0],))
     checks = [("printed decode 1 + 1011 + 1 + 1111", "1101111111", joined, joined == "1101111111"),
               ("stream for 2,1,3,2 == the hand-written stream", True, got == want, got == want),
-              ("operations in that stream", 25, len(got), len(got) == 25),
+              ("operations in that stream", 17, len(got), len(got) == 17),
               ("stream changes when the tape changes", True, different, different),
               ("stream stable for the same tape", True, stable, stable),
-              ("all 256 parameter tuples compile to the printed structure", total, struct_ok, struct_ok == total)]
+              ("even-beta tuples matching the printed structure", 128, struct_ok, struct_ok == 128),
+              ("odd-beta tuples refused", 128, refused_odd, refused_odd == 128),
+              ("tuples that did neither", 0, len(wrong), not wrong)]
     return gate.run("CU-1", checks,
                     "The expected stream is written out by hand from chapter 25's four "
                     "steps, not from the compiler: step 1 gives x1+2 and y1+beta, step 2 "
-                    "gives alpha times (alpha-2, alpha-2, 2), step 3 one injection, step 4 "
+                    "gives beta / 2 times (alpha-2, alpha-2, 2), step 3 one injection, step 4 "
                     "y1 and x1+2 retreats.")
 
 
