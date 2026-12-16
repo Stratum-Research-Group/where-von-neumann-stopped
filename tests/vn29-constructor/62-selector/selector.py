@@ -21,28 +21,31 @@ def run_selector(addr, cut_slot2=False, steps=35):
         g.set(r, c, S[st])
     for c in range(0, 18):
         g.set(0, c, S["T000"])
-    for sc in SLOT_COLS:
+    for k, sc in enumerate(SLOT_COLS):
         g.set(0, sc, S["C00"])
         g.set(-1, sc, S["T010"])
         g.set(-2, sc, S["C00"])
         g.set(-3, sc, S["T010"])
         g.set(-2, sc + 1, S["T020"])
-        g.set(-2, sc + 2, S["C00"])
-        g.set(-3, sc + 2, S["T000"])
-        g.set(-3, sc + 3, S["T030"])
-        g.set(-2, sc + 3, S["T020"])
+        if k == addr:
+            # Selected slot: 2x2 register in saturated HOLD state
+            g.set(-2, sc + 2, S["C11"])
+            g.set(-3, sc + 2, S["T001"])
+            g.set(-3, sc + 3, S["T031"])
+            g.set(-2, sc + 3, S["T021"])
+        else:
+            # Unselected slots: 2x2 register in quiescent/ring state
+            g.set(-2, sc + 2, S["C00"])
+            g.set(-3, sc + 2, S["T000"])
+            g.set(-3, sc + 3, S["T030"])
+            g.set(-2, sc + 3, S["T020"])
     if cut_slot2:
         g.set(0, 11, S["T020"])  # blocker on bus before slot 2
 
     fires = [[] for _ in range(4)]
     for t in range(1, steps + 1):
+        # Stepping loop drives ONLY the shared bus clock; no Python addr logic
         g.set(0, -4, S["T001"] if t == 1 else S["U"])
-        for k, sc in enumerate(SLOT_COLS):
-            if k == addr:
-                g.set(-3, sc + 4, S["T021"] if t <= 6 else S["U"])
-            else:
-                ring_t = 1 + ((k + 2) % 5)
-                g.set(-3, sc + 4, S["T021"] if t == ring_t else S["U"])
         g.step()
         for k, sc in enumerate(SLOT_COLS):
             if g.get(-3, sc) == S["T011"]:
