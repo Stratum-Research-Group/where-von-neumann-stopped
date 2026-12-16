@@ -16,12 +16,12 @@ import verify_write_erase as vwe
 PATTERNS_14 = [tuple(cu0_tape.encode_char(ch)) for ch in cu0_tape.ALPHABET]
 
 
-def scan_fire_bits(ag):
+def scan_fire_bits(ag, blind_rail=False):
     """Step `ag` with scanner pulse and return (decoded_char, 5-bit tuple from fire times)."""
     ag.set(0, -4, vwe.T(0, vwe.R, 1))
     fires = []
     for t in range(70):
-        if ag.get(-9, -5) == vwe.T(0, vwe.L, 1):
+        if not blind_rail and ag.get(-9, -5) == vwe.T(0, vwe.L, 1):
             fires.append(t)
         ag.step()
         if t == 0:
@@ -58,7 +58,14 @@ def main():
     ch4, _ = scan_fire_bits(src_blank)
     assert ch4 == "EMPTY"
     print("B-4 blank source:          source=EMPTY  ok")
-    print("GATE COPIER-B: PASS (5 of 5)")
+
+    # B-5: break-the-read control (blinded fire rail -> EMPTY)
+    src_blind = vwe.ActiveGrid(vwe.build_blank_scanner_slot())
+    vwe.arm_write_in_place(src_blind, PATTERNS_14[0])
+    ch5, bits5 = scan_fire_bits(src_blind, blind_rail=True)
+    assert ch5 == "EMPTY" and bits5 == (0, 0, 0, 0, 0)
+    print("B-5 blinded fire rail:     EMPTY (load-bearing)  ok")
+    print("GATE COPIER-B: PASS (6 of 6)")
 
 
 if __name__ == "__main__":
