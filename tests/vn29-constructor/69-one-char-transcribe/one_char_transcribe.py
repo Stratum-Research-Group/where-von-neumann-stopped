@@ -47,7 +47,15 @@ def main():
     off_break = run_one_char(parent, do_read=False)
     assert off_break == ["U"] * 5, f"OCT-1 break failed: {off_break}"
     print(f"OCT-1 no-read break:           {off_break} (all U)  ok")
-    print("GATE ONE-CHAR-TRANSCRIBE: PASS (2 of 2)")
+
+    parent_b = ["T000", "T010", "T000", "T010", "T000"]
+    off_b = run_one_char(parent_b, do_read=True)
+    expected_b = ["T010" if s == "T010" else "U" for s in parent_b]
+    diff_cols = [i for i in range(5) if off_ok[i] != off_b[i]]
+    parent_diff_cols = [i for i in range(5) if parent[i] != parent_b[i]]
+    assert off_b == expected_b and diff_cols == parent_diff_cols, f"OCT-2 failed: {off_b}, diff={diff_cols}"
+    print(f"OCT-2 second char match:       {off_b} (diff cols={diff_cols})  ok")
+    print("GATE ONE-CHAR-TRANSCRIBE: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
