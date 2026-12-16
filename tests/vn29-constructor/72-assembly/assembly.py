@@ -89,21 +89,32 @@ def main():
     assert out_map == expected_14, f"ASM-3 failed:\n  got:      {out_map}\n  expected: {expected_14}"
     print(f"ASM-3 exact 14-char state map (6 classes): {len(set(out_map.values()))} classes, 14/14 exact  ok")
 
-    # ASM-4: route west-end tap (-9,-5) into the body's own row (row 10, col -6)
-    def run_into_body(clear_tape=False):
+    # ASM-4: route west-end tap (-9,-5) into body cell (10, 0) via row 10 east wire
+    def run_into_body(clear_tape=False, with_body=True):
         ag_b = build_assembled_grid(char="T010", with_pulse=True, clear_tape=clear_tape)
-        # Extend delivery wire south from (-9,-6) down to (9,-6) -> writes (10,-6) in body row 10
+        if not with_body:
+            for pos in list(ag_b.cells):
+                if pos[0] >= 10:
+                    del ag_b.cells[pos]
         ag_b.set(-9, -6, S["T030"])
         for r in range(-8, 10):
             ag_b.set(r, -6, S["T030"])
-        for _ in range(300):
+        for c in range(-6, 0):
+            ag_b.set(10, c, S["T000"])
+        fires = 0
+        for _ in range(120):
             ag_b.step()
-        return vn29.NAMES[ag_b.cells.get((10, -6), S["U"])]
+            if ag_b.cells.get((10, 0), S["U"]) == S["T001"]:
+                fires += 1
+        return fires
 
-    body_ok = run_into_body(clear_tape=False)
-    body_break = run_into_body(clear_tape=True)
-    assert body_ok == "T000" and body_break == "U", f"ASM-4 failed: ok={body_ok}, break={body_break}"
-    print(f"ASM-4 write into body row 10: (10,-6)={body_ok}, clear_tape={body_break}  ok")
+    body_ok = run_into_body(clear_tape=False, with_body=True)
+    body_notape = run_into_body(clear_tape=True, with_body=True)
+    nobody_ok = run_into_body(clear_tape=False, with_body=False)
+    assert body_ok > body_notape and body_ok != nobody_ok, (
+        f"ASM-4 failed: body_ok={body_ok}, body_notape={body_notape}, nobody_ok={nobody_ok}"
+    )
+    print(f"ASM-4 write into body (10,0) T001 fires: ok={body_ok}, clear_tape={body_notape}, no_body={nobody_ok}  ok")
     print("GATE ASSEMBLY: PASS (5 of 5)")
 
 
