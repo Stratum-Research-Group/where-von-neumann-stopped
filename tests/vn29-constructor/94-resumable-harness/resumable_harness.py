@@ -129,11 +129,14 @@ def main():
         target_steps = 30000
         proj_wall_s = (target_cells * target_steps) / cps
         proj_mem_mb = (target_cells * bytes_per_cell) / (1024 * 1024)
-        assert cps > 0 and proj_wall_s > 0 and proj_mem_mb > 0
+        full_cell_steps = 4.0e14
+        full_wall_years = (full_cell_steps / cps) / (3600 * 24 * 365.25)
+        assert cps > 0 and proj_wall_s > 0 and proj_mem_mb > 0 and full_wall_years > 0
         print(
             f"RH-3 smoke projection: {cell_steps} cell-steps in {elapsed:.3f}s "
             f"({cps:,.0f} cell-steps/s, {live_cells} live cells, {rss_kb/1024:.1f} MB RSS) -> "
-            f"projected {target_cells}x{target_steps}: {proj_wall_s/3600:.2f}h wall, {proj_mem_mb:.1f} MB RSS  ok"
+            f"projected {target_cells}x{target_steps}: {proj_wall_s/3600:.2f}h wall, {proj_mem_mb:.1f} MB RSS; "
+            f"4.0e14 cell-steps: {full_wall_years:.1f} years  ok"
         )
     print("START_CMD: python3 tests/vn29-constructor/94-resumable-harness/resumable_harness.py")
     print("GATE RESUMABLE-HARNESS: PASS (4 of 4)")
