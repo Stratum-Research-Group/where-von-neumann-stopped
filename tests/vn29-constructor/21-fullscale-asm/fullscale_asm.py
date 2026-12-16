@@ -141,14 +141,16 @@ def main():
             p = save_checkpoint(args.checkpoint_dir, step, ag)
             print(f"CHECKPOINT: {p} at step {step}")
 
-    # Verify OFFSPRING_ROW (-20) was grown by the construction arm
-    offspring_grown = sum(
-        1 for col in range(TAPE_CELLS)
-        if ag.cells.get((OFFSPRING_ROW, col), S["U"]) != S["U"]
-    )
-    expected_ones = sum(1 for ch_idx in range(TAPE_CHARS) for b in range(5) if (ch_idx + b) % 2 == 0)
-    assert offspring_grown == expected_ones, f"OFFSPRING COMPARE failed: {offspring_grown} != {expected_ones}"
-    print(f"OFFSPRING COMPARE: {offspring_grown} of {expected_ones} occupied cells grown by arm on row {OFFSPRING_ROW} at step {step}.")
+    # Verify exact state on OFFSPRING_ROW (-20): T000 where parent is T010, U where parent is T000
+    state_matches = 0
+    for ch_idx in range(TAPE_CHARS):
+        for b in range(5):
+            col = ch_idx * 5 + b
+            expected_st = S["T000"] if ag.cells.get((PARENT_ROW, col)) == S["T010"] else S["U"]
+            if ag.cells.get((OFFSPRING_ROW, col), S["U"]) == expected_st:
+                state_matches += 1
+    assert state_matches == TAPE_CELLS, f"OFFSPRING COMPARE failed: {state_matches} != {TAPE_CELLS}"
+    print(f"OFFSPRING COMPARE: {state_matches} of {TAPE_CELLS} cells match exact state (T000/U) on row {OFFSPRING_ROW} at step {step}.")
 
 
 if __name__ == "__main__":
