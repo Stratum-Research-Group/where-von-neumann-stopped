@@ -78,7 +78,8 @@ Status at 23:47 (constructor mechanical half closed). TILE-WRITE-ONE (`38d5612`,
 2. **Four-phase machine on one grid:** Read, erase, write, advance, with a fresh reader showing each consumed tile empty (`U`).
 3. **Two design rules:** A held latch is a level and drives continuously (`50/50` steps); a written cell has to be released to settle (`C11 -> C00`) or it stays excited.
 4. **Gate and break discipline:** Five gates passed while proving nothing (`one_char_transcribe`, `moving_arm`, `fullscale` at `b2a561d`, `sequencer_4phase` as a 13-cell wire, `two_char_advance` as two separate grids), each caught by tracing the grid and requiring specific breaks.
-5. **Tape layout:** Five planes of 175 (`875` cells, one cell per bit position, matching the 25-column character pitch).
+5. **Tape layout (decision, unimplemented):** Five planes of 175 (`875` cells, one cell per bit position); no code implements planes yet, and the 25-column pitch collides with the 28-column reader by 1 cell (`0` collisions at pitch `26` and `27`).
 6. **Two defects in the paper:** `a` versus `alpha` is never defined, and the ch.26 pitch sentence is broken by a parenthetical inserted mid-sentence.
+7. **Arm-retreat restriction (`c33ef1e`/`32e1d85`, pre-fix):** Across all `10,000` quiescent `2x2` configurations, `2,084` leave debris (when `xs[3]` at `(-1, 3)` is `T000`, `C00`, `T010`, or `T020`, including `1,000/1,000` for `T000`) and `197` fail outright (subset where `xs[2]` is `T030`/`C00` and `xs[3]` is `T020`/`C00`/`T010`). Making the arm's retreat independent of the body is expected to remove this restriction.
 
-**Explicitly not claimed yet:** the child's $\alpha \times \beta$ body, the starting-stimulus injection, and the 875-cell tape equality—none of the three exists yet.
+**Explicitly not claimed yet:** full-scale $\alpha \times \beta$ body construction, full-scale starting-stimulus injection, and 875-cell tape equality do not exist yet (the body and injection exist and pass at `2x2`, `3x2`, and `4x4` in `cu4_repro_small.py` at `32e1d85`).
