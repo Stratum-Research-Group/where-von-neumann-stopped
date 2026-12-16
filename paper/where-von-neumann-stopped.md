@@ -3738,11 +3738,11 @@ carries most of the throughput variance, Sobol 0.523 first order and 0.554 total
 8 on the larger structures, 1.82e6 against 1.02e6 cell-steps per second at fifty channels and a
 thousand steps, losing only on the smallest. [measured]
 
-**Register burst negative, spacing-5 clear, and the freeze.** An exhaustive search over 168,811 configurations in a 6×6 box found zero 5-pulse burst generators; the only known 4-pulse generator lives in a 91-cell structure, so a 6×6 box cannot reach it. [measured]
+**Register burst negative.** No contiguous excitation longer than 4 was found anywhere in the 91-cell scanner slot, over all 14 characters and 130 steps. A search over small configurations covered at most 10 cells in a 36-cell box and returned nothing longer than 1; that null says nothing outside that box.
 
 Five excitations at a uniform spacing set the 2×2 register to `HOLD` at spacings 1, 2, 3, 4, 6, and 7; spacing 5 is the only spacing that fails to set it, because 5 is the clock period and clears a held register back to quiescent (`T000`, `C00`, `T020`, `T010`). [measured]
 
-Redirecting the two-tap join (offset-6, 16 cells) into the register's confluent closes a 28-cell loop (25 frame cells plus 3 join cells) that turns the machine into a period-5 oscillator and latches the register in 14 of 14 characters. Ending that lockup without losing the held bit requires a single class-1 (`T121`) recovery pulse at `(-5, 3)`, which clears the rail cell to `U` while leaving the register in `HOLD`. [measured]
+**The freeze.** With (-4,0) redirected the machine does not oscillate. The five-step spacing is the transient while the register latches, from t=39 to about t=79. From about t=100 the state stops changing and is identical out to t=500, with 68 of its 108 cells permanently excited and the register held. The loop is 25 frame cells plus 3 of the join's path and it carries the transient, not a period. One class-1 pulse at (-5,3) ends the lockup: the last frame fire is at t=191 and 4 cells are still excited at t=400, with the register holding.
 
 
 ## Time doubling
