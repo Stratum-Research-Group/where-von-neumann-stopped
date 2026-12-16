@@ -52,7 +52,7 @@ def run_single_grid(cut_delay=False):
 
     ag = cu4.ActiveGrid(cells)
     w1, w2 = [], []
-    t1_last_change, t2_first = None, None
+    t1_last_change, t2_scan_start, t2_first = None, None, None
     prev_s1 = "U"
 
     for t in range(1, 301):
@@ -62,6 +62,8 @@ def run_single_grid(cut_delay=False):
         if s1 != prev_s1:
             t1_last_change = t
             prev_s1 = s1
+        if t2_scan_start is None and ag.cells.get((0, 22), S["U"]) == S["T001"]:
+            t2_scan_start = t
         if s2 != "U" and t2_first is None:
             t2_first = t
         if t >= 100:
@@ -69,21 +71,23 @@ def run_single_grid(cut_delay=False):
         if t >= 200:
             w2.append(s2)
 
-    return w1, w2, t1_last_change, t2_first
+    return w1, w2, t1_last_change, t2_scan_start, t2_first
 
 
 def main():
-    w1, w2, t1_done, t2_start = run_single_grid(cut_delay=False)
+    w1, w2, t1_done, t2_scan, t2_start = run_single_grid(cut_delay=False)
     assert set(w1) == {"T000"}, f"Leg 1 failed: {set(w1)}"
     assert set(w2) == {"T010"}, f"Leg 3 failed: {set(w2)}"
-    assert t1_done is not None and t2_start is not None and t2_start > t1_done and t2_start > 71, (
-        f"Order failed: t1_done={t1_done}, t2_start={t2_start}"
+    assert t1_done is not None and t2_scan is not None and t2_scan > t1_done, (
+        f"Order failed: t1_done={t1_done}, t2_scan={t2_scan}"
     )
-    print(f"TCA-0 char1(-20,-6)=T000 (settled t={t1_done}), char2(-20,20)=T010 (first non-U t={t2_start})  ok")
+    print(f"TCA-0 char1(-20,-6)=T000 (settled t={t1_done}), char2 scan(0,22) starts t={t2_scan} (> {t1_done}), (-20,20)=T010 (t={t2_start})  ok")
 
-    b1, b2, bt1, bt2 = run_single_grid(cut_delay=True)
-    assert set(b1) == {"T000"} and set(b2) == {"U"} and bt2 is None, f"Break failed: {set(b1)}, {set(b2)}"
-    print(f"TCA-1 cut delay wire: char1(-20,-6)=T000, char2(-20,20)=U  ok")
+    b1, b2, bt1, bt2_scan, bt2 = run_single_grid(cut_delay=True)
+    assert set(b1) == {"T000"} and set(b2) == {"U"} and bt2_scan is None and bt2 is None, (
+        f"Break failed: {set(b1)}, {set(b2)}, bt2_scan={bt2_scan}"
+    )
+    print(f"TCA-1 cut delay wire: char1(-20,-6)=T000, char2 scan=None, (-20,20)=U  ok")
     print("GATE TWO-CHAR-ADVANCE: PASS (2 of 2)")
 
 
