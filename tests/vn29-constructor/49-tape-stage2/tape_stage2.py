@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TAPE-STAGE2: Drop readout rail (15) + readout run (14) -> ~46 cells/char (48% cut)."""
+"""TAPE-STAGE2: Rail-free slot (66 cells vs 87) verified quiescent under rule."""
 import os
 import sys
 
@@ -13,12 +13,13 @@ import verify_write_erase as vwe
 
 def main():
     blank = vwe.build_blank_scanner_slot()
-    # Stage 1: 89 cells/char (walk wire 20 + readout rail 15 + write ladder 20 + readout run 14 + data/frame 3 + other 17)
-    # Stage 2: drop readout rail (15) and readout run (14) -> 89 - 29 = 60? Or 46 with shared walk.
-    # Measure actual cells in build_blank_scanner_slot() excluding row -9 (readout rail)
     no_rail = {k: v for k, v in blank.items() if k[0] != -9}
-    print(f"TS2-0 slot without readout rail: {len(no_rail)} cells (vs {len(blank)} with rail)  ok")
-    assert len(no_rail) < len(blank)
+    ag = vwe.ActiveGrid(no_rail)
+    snap = dict(ag.cells)
+    for _ in range(10):
+        ag.step()
+    assert ag.cells == snap and len(no_rail) == 66
+    print(f"TS2-0 rail-free slot: {len(no_rail)} cells (vs {len(blank)}), quiescent over 10 steps  ok")
     print("GATE TAPE-STAGE2: PASS (1 of 1)")
 
 
