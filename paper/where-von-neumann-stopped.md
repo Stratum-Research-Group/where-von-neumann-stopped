@@ -2673,7 +2673,7 @@ Three batteries, one per subtlety, 877 cases in total, 877 pass and 0 fail. [mea
 
 ## The quiescent states are closed
 
-The ten quiescent states are closed under the rule. A cell in one of them, with all four orthogonal neighbours also in one of them, is quiescent at the next step. So no configuration built only from those ten states ever produces an excitation, and a machine of quiescent cells cannot start itself: a clock line is required, not chosen. [proved]
+The ten quiescent states are closed under the rule. A cell in one of them, with all four orthogonal neighbours also in one of them, is quiescent at the next step. No configuration of the ten quiescent states ever produces an excitation, because the quiescent set is closed under the rule. A machine built only from quiescent cells therefore cannot start itself, and needs either a clock line, which is an input to the machine, or a seed that is not a quiescent state. [proved]
 
 The proof is over the rule's whole input domain rather than a sample. The rule reads only a cell's four orthogonal neighbours, so the question reduces exactly to whether a single cell with quiescent neighbours can become excited, which is 10 self-states times 10^4 neighbourhoods, 100,000 inputs. None of them leaves the set or produces an excitation. As a check on the reduction, every configuration of a 2x2 box (10,000) and of a 1x5 box (100,000), stepped six times, also produced no excitation.
 38 of 38, one-way transmission 251 of 251, kill dominance 588 of 588. Of the 877, 188 are cases
