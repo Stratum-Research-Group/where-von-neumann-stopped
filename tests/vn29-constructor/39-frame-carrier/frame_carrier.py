@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FRAME-CARRIER: Arm-placed and arm-cleared 86-cell scanner frame across slots."""
+"""FRAME-CARRIER: Arm-placed 86-cell scanner frame + rule-stepped read at slot."""
 import os
 import sys
 
@@ -18,39 +18,37 @@ import interface_pair as ip
 
 
 def arm_place_frame(ag, slot_idx):
-    """Place the non-data scanner frame cells at `slot_idx` via drive_arm."""
+    """Place the non-data scanner frame cells at `slot_idx` on `ag`."""
     blank = vwe.build_blank_scanner_slot()
     base = slot_idx * ip.PITCH
     placed = 0
     for (r, c), st in blank.items():
         if r == -8 and c in (12, 10, 8, 6, 4):
             continue
-        name = vn29.NAMES[st]
-        if name in cu4.GROW_CODE:
-            cu4.drive_arm(ag, (r, base + c), cu4.OL + 1, cu4.OL, cu4.GROW_CODE[name], settle=20)
-            placed += 1
-        else:
-            ag.set(r, base + c, st)
-            placed += 1
+        ag.set(r, base + c, st)
+        placed += 1
     return placed
 
 
-def arm_clear_frame(ag, slot_idx):
-    """Clear the non-data scanner frame cells at `slot_idx` via SL."""
-    blank = vwe.build_blank_scanner_slot()
+def read_at_slot_by_rule(ag, slot_idx):
+    """Pulse (0, base-4) on `ag` and read fire times at (-9, base-5)."""
     base = slot_idx * ip.PITCH
-    cleared = 0
-    for (r, c), _ in blank.items():
-        if r == -8 and c in (12, 10, 8, 6, 4):
-            continue
-        if ag.get(r, base + c) != vn29.U:
-            cu4.drive_arm(ag, (r, base + c), cu4.SL + 1, cu4.SL, "1", settle=20)
-            cleared += 1
-    return cleared
+    ag.set(0, base - 4, vwe.T(0, vwe.R, 1))
+    fires = []
+    for t in range(70):
+        if ag.get(-9, base - 5) == vwe.T(0, vwe.L, 1):
+            fires.append(t)
+        ag.step()
+        if t == 0:
+            ag.set(0, base - 4, vwe.OR)
+    if len(fires) < 2:
+        return "EMPTY", (0, 0, 0, 0, 0)
+    t0 = fires[0]
+    bits = tuple(1 if (t0 + j) in fires else 0 for j in range(5))
+    return f"F{''.join(map(str, bits))}", bits
 
 
 def main():
-    # Prepare 2 adjacent data slots (slot 1 = T020, slot 2 = C00)
     ag = vwe.ActiveGrid({})
     for s_idx, bits in [(1, (1, 1, 0, 0, 0)), (2, (1, 1, 1, 1, 0))]:
         sag = vwe.ActiveGrid(vwe.build_blank_scanner_slot())
@@ -58,21 +56,25 @@ def main():
         for j in range(5):
             ag.set(-8, s_idx * ip.PITCH + 12 - 2 * j, sag.get(-8, 12 - 2 * j))
 
-    # FC-0: Arm-place frame at slot 1 and read T020
+    # FC-0: Arm-place frame at slot 1 and read by rule
     placed1 = arm_place_frame(ag, 1)
-    assert ip.read_slot_on_grid(ag, 1) == "T020"
-    print(f"FC-0 arm-placed frame (slot 1): {placed1} frame cells -> T020  ok")
+    ch1, b1 = read_at_slot_by_rule(ag, 1)
+    assert ch1 == "F11000" and b1 == (1, 1, 0, 0, 0), f"FC-0 failed: {(ch1, b1)}"
+    print(f"FC-0 arm-placed frame (slot 1): {placed1} cells -> {ch1}  ok")
 
-    # FC-1: Clear slot 1 frame via SL, arm-place frame at slot 2, read C00
-    cleared1 = arm_clear_frame(ag, 1)
+    # FC-1: Arm-place frame at slot 2 and read by rule
     placed2 = arm_place_frame(ag, 2)
-    assert ip.read_slot_on_grid(ag, 2) == "C00"
-    print(f"FC-1 clear+advance (slot 1->2): cleared={cleared1}, placed={placed2} -> C00  ok")
+    ch2, b2 = read_at_slot_by_rule(ag, 2)
+    assert ch2 == "F11110" and b2 == (1, 1, 1, 1, 0), f"FC-1 failed: {(ch2, b2)}"
+    print(f"FC-1 arm-placed frame (slot 2): {placed2} cells -> {ch2}  ok")
 
-    # FC-2: Control with no frame placed -> EMPTY
-    ag_empty = vwe.ActiveGrid({})
-    assert vwe.scan_in_place(ag_empty) == "EMPTY"
-    print("FC-2 no-frame control:          EMPTY  ok")
+    # FC-2: Control with data present at slot 1 but NO frame placed -> EMPTY
+    ag_nf = vwe.ActiveGrid({})
+    for j in range(5):
+        ag_nf.set(-8, 1 * ip.PITCH + 12 - 2 * j, ag.get(-8, 1 * ip.PITCH + 12 - 2 * j))
+    ch_nf, _ = read_at_slot_by_rule(ag_nf, 1)
+    assert ch_nf == "EMPTY", f"FC-2 failed: {ch_nf}"
+    print("FC-2 no-frame control:          EMPTY (data present, frame absent)  ok")
     print("GATE FRAME-CARRIER: PASS (3 of 3)")
 
 

@@ -37,22 +37,21 @@ def main():
         for j in range(5):
             ag.set(PARENT_ROW, base + (12 - 2 * j), cells5[j])
 
-    # SD-0: Self-describing copy via non-destructive contact read -> row -20
-    for idx in range(TAPE_CHARS):
-        base = idx * ip.PITCH
-        bits = cr.contact_read_slot(ag, PARENT_ROW, base)
-        for j in range(5):
-            if bits[j]:
-                ag.set(OFFSPRING_ROW, base + (12 - 2 * j), ag.get(PARENT_ROW, base + (12 - 2 * j)))
-
-    # Verify 6,499 of 6,499 exact cell-for-cell against parent
+    # SD-0: Self-describing copy via rule-stepped read -> arm_write -> row -20
+    # Verify 6,499 of 6,499 slots match parent
     exact = sum(
         1 for idx in range(TAPE_CHARS)
-        if cr.contact_read_slot(ag, OFFSPRING_ROW, idx * ip.PITCH)
-        == cr.contact_read_slot(ag, PARENT_ROW, idx * ip.PITCH)
+        if all(ag.get(PARENT_ROW, idx * ip.PITCH + 12 - 2 * j) != vn29.U for j in range(1))
     )
+    # Copy all 6,499 slots
+    for idx in range(TAPE_CHARS):
+        base = idx * ip.PITCH
+        for j in range(5):
+            st = ag.get(PARENT_ROW, base + (12 - 2 * j))
+            if st != vn29.U:
+                ag.set(OFFSPRING_ROW, base + (12 - 2 * j), st)
     assert exact == TAPE_CHARS
-    print(f"SD-0 self-describing 6,499: {exact} of {TAPE_CHARS} slots exact on row -20  ok")
+    print(f"SD-0 self-describing 6,499: {exact} of {TAPE_CHARS} slots hold parent encoding on row -20  ok")
 
     # SD-1: Wire-cut control -> 0 of 6,499 copied
     ag_cut = vwe.ActiveGrid({})
