@@ -14,10 +14,11 @@ S = {v: k for k, v in vn29.NAMES.items()}
 
 
 def run_counter(N=20, cut=False, start=True, steps=65):
-    """Run a terminating N-cell linear counter -> DONE at (0, N-1); fires once and stops."""
+    """Run a terminating N-cell linear counter -> DONE at (0, N-1), terminated by (0, N)=T020."""
     g = vn29.Grid()
     for c in range(N):
         g.set(0, c, S["T000"])
+    g.set(0, N, S["T020"])  # terminator cell: absorbs pulse, prevents growth into (0, N+1)
     if cut:
         g.set(0, N // 2, S["T020"])  # blocker mid-chain
     fires = []
@@ -26,19 +27,19 @@ def run_counter(N=20, cut=False, start=True, steps=65):
         g.step()
         if g.get(0, N - 1) == S["T001"]:
             fires.append(t)
-    return fires
+    return fires, vn29.NAMES[g.get(0, N + 1)]
 
 
 def main():
-    f_ok = run_counter(N=20, cut=False, start=True, steps=65)
-    assert f_ok == [20], f"CNT-0 failed: {f_ok}"
-    print(f"CNT-0 intact (terminates): DONE={f_ok}  ok")
+    f_ok, past_end = run_counter(N=20, cut=False, start=True, steps=65)
+    assert f_ok == [20] and past_end == "U", f"CNT-0 failed: {f_ok}, past_end={past_end}"
+    print(f"CNT-0 intact (terminates, no growth past terminator): DONE={f_ok}  ok")
 
-    f_cut = run_counter(N=20, cut=True, start=True, steps=65)
+    f_cut, _ = run_counter(N=20, cut=True, start=True, steps=65)
     assert f_cut == [], f"CNT-1 failed: {f_cut}"
     print(f"CNT-1 cut chain:           DONE={f_cut}  ok")
 
-    f_idle = run_counter(N=20, cut=False, start=False, steps=65)
+    f_idle, _ = run_counter(N=20, cut=False, start=False, steps=65)
     assert f_idle == [], f"CNT-2 failed: {f_idle}"
     print(f"CNT-2 no start pulse:      DONE={f_idle}  ok")
     print("GATE COUNTER: PASS (3 of 3)")
