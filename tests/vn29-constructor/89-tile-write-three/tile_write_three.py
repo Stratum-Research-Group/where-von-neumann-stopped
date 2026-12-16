@@ -24,9 +24,11 @@ def run_three_tile_writes(cut_tile1=False):
         g.set(r0, 3, S["T000"])
         g.set(r0, 4, S["T020"] if (cut_tile1 and idx == 1) else S["T000"])
 
-    for t in range(1, 31):
+    for t in range(1, 101):
         for idx, r0 in enumerate(TILE_ROWS):
             g.set(r0, -1, S["T001"] if t <= DRIVES[idx] else S["U"])
+        if t == 20 and not cut_tile1:
+            g.set(45, 4, S["T020"])  # release write drive so (45, 5) decays C11 -> C00
         g.step()
 
     return [vn29.NAMES[g.get(r0, 5)] for r0 in TILE_ROWS]
@@ -34,8 +36,8 @@ def run_three_tile_writes(cut_tile1=False):
 
 def main():
     out_ok = run_three_tile_writes(cut_tile1=False)
-    assert out_ok == ["T000", "C11", "T000"], f"TWT-0 failed: {out_ok}"
-    print(f"TWT-0 3-tile writes (drives={DRIVES}): {out_ok}  ok")
+    assert out_ok == ["T000", "C00", "T000"], f"TWT-0 failed: {out_ok}"
+    print(f"TWT-0 3-tile writes at t=100 (drives={DRIVES}, released): {out_ok}  ok")
 
     out_brk = run_three_tile_writes(cut_tile1=True)
     assert out_brk == ["T000", "U", "T000"], f"TWT-1 break failed: {out_brk}"
