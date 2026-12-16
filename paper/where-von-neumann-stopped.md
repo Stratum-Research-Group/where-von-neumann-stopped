@@ -3776,7 +3776,7 @@ cells, and `2 / 2` quiescent head forms over `40` steps). [measured] The three d
 `cu/CU_DESIGN.md`) passes `8 / 8` frozen tapes, and at the `2 × 2` scale (`CU-4`, `cu/cu4_repro_small.py`)
 the physical `5`-cell/character tape reader, controller, and 4-step arm build the four secondary cells
 from the tape's `X` characters (`T010 -> T120` sensitivity verified) and read back a harness-written
-offspring tape (`18 / 18` characters, `1`-cell mutation detected; a read-back of built cells rather
+offspring tape (`18 / 18` characters, `1`-cell mutation path where a wrong-port restore returns a plausible wrong character rather than a failure; a read-back of built cells rather
 than self-reproduction). At full scale, the self-describing tape design (`6,499` characters, `32,495`
 cells) and `SD-1` closure hold: the `10` states that survive alone in a sea of `U`, the `10` `X`
 values of the tape alphabet, and the `10` arm growth codes are identical, leaving the `19` transient
