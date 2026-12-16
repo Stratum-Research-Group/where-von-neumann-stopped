@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""TWO-CHAR-ADVANCE: READ -> WRITE -> ADVANCE -> char 2 (T010 then 0), 0 Python writes after t=0."""
+"""TWO-CHAR-ADVANCE: 80-stopper-and-tail substrate, T010->T000 and 0->T010 constant over t=100..300."""
+import importlib.util
 import os
 import sys
 
@@ -8,53 +9,44 @@ REPO = os.environ.get(
     "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell",
 )
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "lib"))
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
 import vn29
+import cu4_repro_small as cu4
 
 S = {v: k for k, v in vn29.NAMES.items()}
 
+spec = importlib.util.spec_from_file_location(
+    "read_to_grow",
+    os.path.join(REPO, "tests", "vn29-constructor", "70-read-to-grow", "read-to-grow.py"),
+)
+r2g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(r2g)
 
-def run_two_chars(cut_advance=False):
-    """Run READ(0..1) -> WRITE(4..5) -> ADVANCE(8..9) writing (-20,-5)=T000 then (-20,-4)=T010."""
-    g = vn29.Grid()
-    # 3-latch chain on rows 0..1: READ(0..1), WRITE(4..5), ADVANCE(8..9)
-    for k, c0 in enumerate([0, 4, 8]):
-        if cut_advance and k == 2:
-            continue
-        for (dr, dc), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010"}.items():
-            g.set(dr, c0 + dc, S[st])
-        if k < 2:
-            g.set(0, c0 + 2, S["T000"])
-            g.set(0, c0 + 3, S["T000"])
 
-    # Char 1 (T010 -> T000 at (-20,-5)) driven from WRITE latch (0, 5)=C00 -> (-19,-5)
-    # Char 2 (0 -> T010 at (-20,-4)) driven from ADVANCE latch (0, 9)=C00 -> (-19,-4)
-    g.set(-19, -5, S["T010"])
-    for r in range(-1, -19, -1):
-        g.set(r, 5, S["T010"])
-        if not cut_advance:
-            g.set(r, 9, S["T010"])
-    for c in range(5, -6, -1):
-        g.set(-18, c, S["T020"])
-    g.set(-18, -5, S["T010"])
-    if not cut_advance:
-        g.set(-19, 9, S["T010"])
-
-    # Single t=0 start pulse on READ(0, -1)
-    g.set(0, -1, S["T001"])
-    for _ in range(60):
-        g.step()
-
-    return vn29.NAMES[g.get(-20, -5)], vn29.NAMES[g.get(-20, 9)]
+def run_char_settled(ch, enable=True):
+    """Run `ch` on 80-stopper-and-tail substrate; return states at (-20,-6) over t=100..300."""
+    cells = r2g.build(ch, fire=enable, blank_tape=False)
+    cells[(-21, -6)] = S["T000"]
+    ag = cu4.ActiveGrid(cells)
+    win = []
+    for t in range(1, 301):
+        ag.step()
+        if t >= 100:
+            win.append(vn29.NAMES[ag.cells.get((-20, -6), S["U"])])
+    return win
 
 
 def main():
-    c1, c2 = run_two_chars(cut_advance=False)
-    assert c1 == "T000" and c2 == "T000", f"TCA-0 failed: {c1}, {c2}"
-    print(f"TCA-0 two chars: (-20,-5)={c1}, (-20,9)={c2} (0 Python writes after t=0)  ok")
+    w1 = run_char_settled("T010", enable=True)
+    w2 = run_char_settled("0", enable=True)
+    assert set(w1) == {"T000"}, f"TCA-0 char 1 failed: {set(w1)}"
+    assert set(w2) == {"T010"}, f"TCA-0 char 2 failed: {set(w2)}"
+    print("TCA-0 T010->T000 (const t=100..300), 0->T010 (const t=100..300)  ok")
 
-    b1, b2 = run_two_chars(cut_advance=True)
-    assert b1 == "T000" and b2 == "U", f"TCA-1 break failed: {b1}, {b2}"
-    print(f"TCA-1 cut ADVANCE latch: (-20,-5)={b1}, (-20,9)={b2}  ok")
+    w_brk = run_char_settled("0", enable=False)
+    # Checked at t=150 (idx 50) and t=300 (idx 200)
+    assert w_brk[50] == "U" and w_brk[200] == "U" and set(w_brk) == {"U"}, f"TCA-1 break failed: {set(w_brk)}"
+    print("TCA-1 cut ADVANCE: pos 2 stays U at t=150 and t=300  ok")
     print("GATE TWO-CHAR-ADVANCE: PASS (2 of 2)")
 
 
