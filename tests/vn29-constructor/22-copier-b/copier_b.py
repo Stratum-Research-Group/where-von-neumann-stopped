@@ -9,15 +9,11 @@ REPO = os.environ.get(
 )
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "lib"))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "15-tape-write-erase"))
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
+import cu0_tape
 import verify_write_erase as vwe
 
-# 14 patterns with >= 2 set bits (scanner requires >= 2 fires; single-bit words read EMPTY)
-PATTERNS_14 = [
-    (1, 1, 0, 0, 0), (1, 0, 1, 0, 0), (1, 0, 0, 1, 0), (1, 0, 0, 0, 1),
-    (0, 1, 1, 0, 0), (0, 1, 0, 1, 0), (0, 1, 0, 0, 1), (0, 0, 1, 1, 0),
-    (0, 0, 1, 0, 1), (0, 0, 0, 1, 1), (1, 1, 1, 0, 0), (1, 1, 0, 1, 0),
-    (1, 0, 1, 1, 0), (1, 1, 1, 1, 0),
-]
+PATTERNS_14 = [tuple(cu0_tape.encode_char(ch)) for ch in cu0_tape.ALPHABET]
 
 
 def scan_fire_bits(ag):
