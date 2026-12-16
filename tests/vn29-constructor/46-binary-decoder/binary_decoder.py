@@ -13,7 +13,7 @@ import vn29
 S = {v: k for k, v in vn29.NAMES.items()}
 
 
-def decode_wired(n_bits, addr, pulse=True, cut_bit=None, del_wire_for=None):
+def decode_wired(n_bits, addr, pulse=True, cut_bit=None, del_wire_for=None, force_quiet=False):
     """Run `n_bits` rails into `2^n_bits` C00 outputs via real wire runs (no g.get copy)."""
     if not pulse or addr < 0 or addr >= (1 << n_bits):
         return [], 0, 0
@@ -47,7 +47,7 @@ def decode_wired(n_bits, addr, pulse=True, cut_bit=None, del_wire_for=None):
 
         # Wire 0 (bit 0): col 0 -> 1 -> 2 -> 3 -> C00(col 4)
         b0 = i & 1
-        is_live0 = ((addr & 1) == b0) and not (cut_bit == 0 and b0 == 1)
+        is_live0 = (not force_quiet) and ((addr & 1) == b0) and not (cut_bit == 0 and b0 == 1)
         put(r_out, 0, "T001" if is_live0 else "T000")
         put(r_out, 1, "T000")
         if del_wire_for == i:
@@ -143,7 +143,13 @@ def main():
         live_del, _, _ = decode_wired(3, i, del_wire_for=i)
         assert live_del == [], f"BD-DEL failed at {i}: {live_del}"
     print("BD-DEL delete wire cell:  8 of 8 outputs darkened when their wire is cut  ok")
-    print("GATE BINARY-DECODER: PASS (4 of 4)")
+
+    # BD-QUIET: Force rails quiet -> every output darkens
+    for a in range(8):
+        live_q, _, _ = decode_wired(3, a, force_quiet=True)
+        assert live_q == [], f"BD-QUIET failed at {a}: {live_q}"
+    print("BD-QUIET forced quiet:    8 of 8 darkened  ok")
+    print("GATE BINARY-DECODER: PASS (5 of 5)")
 
 
 if __name__ == "__main__":
