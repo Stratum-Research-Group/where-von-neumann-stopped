@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""READ-WRITEBACK (Option 2): In-place scan_in_place + erase/write-back + neighbour check."""
+"""READ-WRITEBACK (Option 2): In-place scan_in_place + arm_write_in_place + neighbour check."""
 import os
 import sys
 
@@ -52,7 +52,7 @@ def main():
     assert c1 == "T020" and c2 == "EMPTY", f"WB-1 failed: {(c1, c2)}"
     print(f"WB-1 no-writeback ctrl:     read1={c1}, read2={c2}  ok")
 
-    # WB-2: Cleared-bit overwrite (C00 (1,1,1,1,0) -> T020 (1,1,0,0,0)) via erase-before-write
+    # WB-2: Cleared-bit overwrite (C00 (1,1,1,1,0) -> T020 (1,1,0,0,0)) via arm_write_in_place SL
     bits_c00 = (1, 1, 1, 1, 0)
     restore_frame_in_place(ag)
     vwe.arm_write_in_place(ag, bits_c00)
@@ -61,7 +61,7 @@ def main():
     vwe.arm_write_in_place(ag, bits_t020)
     got_t020 = vwe.scan_in_place(ag)
     assert got_t020 == "T020", f"WB-2 failed: {got_t020}"
-    print(f"WB-2 cleared-bit erase:     C00 -> {got_t020} (bits 2,3 cleared)  ok")
+    print(f"WB-2 cleared-bit SL:        C00 -> {got_t020} (bits 2,3 cleared by SL)  ok")
 
     # WB-3: Neighbour isolation (3 slots at PITCH=22, writeback slot 1, slots 0 & 2 intact)
     nb_ag = vwe.ActiveGrid({})
