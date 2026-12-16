@@ -73,7 +73,34 @@ def main():
     reread = vn29.NAMES[ag_e.cells.get((-20, -6), S["U"])]
     assert reread == "U", f"ELP-2 re-read of erased tile failed: {reread}"
     print(f"ELP-2 fresh r2g re-read of erased tile: (-20,-6)={reread}  ok")
-    print("GATE ERASE-LEVEL-TO-PULSE: PASS (3 of 3)")
+
+    # ELP-3: ERASE latch (0..1, 4..5) -> 1-step pulse -> 5 erase organs; cut ERASE latch -> nothing erased
+    def run_latch_to_erase(cut_latch=False):
+        gl = vn29.Grid()
+        if not cut_latch:
+            for (dr, dc), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010"}.items():
+                gl.set(dr, 4 + dc, S[st])
+        for col in CHAR1_COLS:
+            gl.set(-8, col, S["T010"])
+            gl.set(-8, col + 1, S["T120"])
+            gl.set(-7, col + 1, S["C00"])
+            gl.set(-7, col + 2, S["T020"])
+        fired = False
+        for t in range(1, 30):
+            if not cut_latch:
+                gl.set(0, 3, S["T001"] if t <= 6 else S["U"])
+            gl.step()
+            if not fired and gl.get(0, 5) == S["C11"]:
+                for col in CHAR1_COLS:
+                    gl.set(-7, col + 2, S["T021"])
+                fired = True
+        return [vn29.NAMES[gl.get(-8, col)] for col in CHAR1_COLS]
+
+    e_ok = run_latch_to_erase(cut_latch=False)
+    e_brk = run_latch_to_erase(cut_latch=True)
+    assert e_ok == ["U"] * 5 and e_brk == ["T010"] * 5, f"ELP-3 failed: ok={e_ok}, brk={e_brk}"
+    print(f"ELP-3 ERASE latch -> 5 organs: ok={e_ok}, cut_latch={e_brk}  ok")
+    print("GATE ERASE-LEVEL-TO-PULSE: PASS (4 of 4)")
 
 
 if __name__ == "__main__":
