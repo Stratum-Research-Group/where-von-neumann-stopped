@@ -50,7 +50,23 @@ def main():
     out_brk = run_read_payload("T010", delete_read=True)
     assert out_brk == "U", f"SRP-1 break failed: {out_brk}"
     print(f"SRP-1 delete READ latch: (-20,-6)={out_brk}  ok")
-    print("GATE SEQ-READ-PAYLOAD: PASS (2 of 2)")
+
+    # SRP-2: 1-shot pulse per phase (re-armed for char 2) -> 1 cell at -20, with -21 and -22 both U
+    def run_oneshot_char(char):
+        cells = r2g.build(char, fire=False, blank_tape=False)
+        ag = cu4.ActiveGrid(cells)
+        for t in range(1, 150):
+            # 1-shot pulse at t=1 (re-armed per character)
+            ag.set(0, -4, S["T001"] if t == 1 else S["T000"])
+            ag.step()
+        return [vn29.NAMES[ag.cells.get((r, -6), S["U"])] for r in (-20, -21, -22)]
+
+    col_t010 = run_oneshot_char("T010")
+    col_0 = run_oneshot_char("0")
+    assert col_t010 == ["T000", "U", "U"], f"SRP-2 T010 column failed: {col_t010}"
+    assert col_0 == ["T010", "T000", "U"], f"SRP-2 0 column failed: {col_0}"
+    print(f"SRP-2 2-char 1-shot column: T010->{col_t010}, 0->{col_0}  ok")
+    print("GATE SEQ-READ-PAYLOAD: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
