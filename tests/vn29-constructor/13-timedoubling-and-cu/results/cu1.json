@@ -1,7 +1,7 @@
 {
  "gate": "CU-1",
  "verdict": "PASS",
- "at": "2026-12-15T21:06:15",
+ "at": "2026-12-16T11:45:05",
  "checks": [
   {
    "check": "printed decode 1 + 1011 + 1 + 1111",
@@ -17,8 +17,8 @@
   },
   {
    "check": "operations in that stream",
-   "expected": "25",
-   "measured": "25",
+   "expected": "17",
+   "measured": "17",
    "ok": true
   },
   {
@@ -34,11 +34,23 @@
    "ok": true
   },
   {
-   "check": "all 256 parameter tuples compile to the printed structure",
-   "expected": "256",
-   "measured": "256",
+   "check": "even-beta tuples matching the printed structure",
+   "expected": "128",
+   "measured": "128",
+   "ok": true
+  },
+  {
+   "check": "odd-beta tuples refused",
+   "expected": "128",
+   "measured": "128",
+   "ok": true
+  },
+  {
+   "check": "tuples that did neither",
+   "expected": "0",
+   "measured": "0",
    "ok": true
   }
  ],
- "note": "The expected stream is written out by hand from chapter 25's four steps, not from the compiler: step 1 gives x1+2 and y1+beta, step 2 gives alpha times (alpha-2, alpha-2, 2), step 3 one injection, step 4 y1 and x1+2 retreats."
+ "note": "The expected stream is written out by hand from chapter 25's four steps, not from the compiler: step 1 gives x1+2 and y1+beta, step 2 gives beta / 2 times (alpha-2, alpha-2, 2), step 3 one injection, step 4 y1 and x1+2 retreats."
 }
