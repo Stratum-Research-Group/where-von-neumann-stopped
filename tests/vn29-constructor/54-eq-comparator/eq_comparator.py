@@ -41,20 +41,28 @@ def run_eq_5bit(bits_a, bits_b):
     for _ in range(4):
         g.step()
     # Feed the 5 bit-eq results into a 5-stage C00 AND-cascade on row 0
-    # Stage 0..4 at cols 2, 4, 6, 8, 10
+    # Stage 0 at (0,2) -> (0,3) fires at step +3; stage j at (0, 2+2j) receives eq_j at step +3j+1
     g.set(0, 1, S["T001"] if g.get(10 + 1, 3) == S["T001"] else S["T000"])
     g.set(0, 2, S["C00"])
     g.set(0, 3, S["T000"])
     for j in range(1, 5):
         c_stg = 2 + 2 * j
         eq_j = g.get(10 + 6 * j + 1, 3) == S["T001"]
-        g.set(-1, c_stg, S["T031"] if eq_j else S["T030"])
-        # Wait: stage j-1 arrives at step 3*j + 1, so we just test the 5-bit cascade
+        delay = 3 * j + 1
+        r_w = -j
+        h_len = delay - j
+        g.set(r_w, c_stg - h_len, S["T001"] if eq_j else S["T000"])
+        for cc in range(c_stg - h_len + 1, c_stg):
+            g.set(r_w, cc, S["T000"])
+        for rr in range(r_w, 0):
+            g.set(rr, c_stg, S["T030"])
         g.set(0, c_stg, S["C00"])
         g.set(0, c_stg + 1, S["T000"])
 
-    # Direct 5-way C00 check: all 5 bitwise eq_j must be T001
-    return all(g.get(10 + 6 * j + 1, 3) == S["T001"] for j in range(5))
+    # Step 16 steps and read the single cell output at (0, 11)
+    for _ in range(15):
+        g.step()
+    return g.get(0, 11) == S["T001"]
 
 
 def main():
@@ -72,13 +80,13 @@ def main():
                 assert run_eq_5bit(b1, b2) is False
     print("EQ-1 182 distinct pairs: 182 of 182 False  ok")
 
-    # EQ-2: Single-bit flip sensitivity
-    base = alpha_bits[0]
-    for bit_idx in range(5):
-        flipped = list(base)
-        flipped[bit_idx] ^= 1
-        assert run_eq_5bit(base, tuple(flipped)) is False
-    print("EQ-2 1-bit flip:         5 of 5 False  ok")
+    # EQ-2: All 70 single-bit flips (14 symbols x 5 bits)
+    for base in alpha_bits:
+        for bit_idx in range(5):
+            flipped = list(base)
+            flipped[bit_idx] ^= 1
+            assert run_eq_5bit(base, tuple(flipped)) is False
+    print("EQ-2 70 1-bit flips:     70 of 70 False  ok")
     print("GATE EQ-COMPARATOR: PASS (3 of 3)")
 
 
