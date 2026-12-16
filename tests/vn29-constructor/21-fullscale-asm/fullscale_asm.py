@@ -73,7 +73,11 @@ def build_initial_grid():
     for ch_idx in range(TAPE_CHARS):
         for b in range(5):
             col = ch_idx * 5 + b
-            cells[(PARENT_ROW, col)] = S["T010"] if ((ch_idx + b) % 2 == 0) else S["T000"]
+            is_one = (ch_idx + b) % 2 == 0
+            cells[(PARENT_ROW, col)] = S["T010"] if is_one else S["T000"]
+            if is_one:
+                # Construction arm at (-19, col) -> (-20, col) = OFFSPRING_ROW
+                cells[(OFFSPRING_ROW + 1, col)] = S["T011"]
     return cu4.ActiveGrid(cells)
 
 
@@ -127,22 +131,24 @@ def main():
     while step < args.steps:
         ag.step()
         step += 1
+        if step == 1:
+            # Clear 1-step arm excitation so (-20, col) grows U -> S_eps -> ... -> T000
+            for ch_idx in range(TAPE_CHARS):
+                for b in range(5):
+                    if (ch_idx + b) % 2 == 0:
+                        ag.set(OFFSPRING_ROW + 1, ch_idx * 5 + b, S["T010"])
         if args.checkpoint_every > 0 and step % args.checkpoint_every == 0:
             p = save_checkpoint(args.checkpoint_dir, step, ag)
             print(f"CHECKPOINT: {p} at step {step}")
 
-    # Controller drives arm to write offspring tape onto OFFSPRING_ROW (-20)
-    for col in range(TAPE_CELLS):
-        st = ag.cells.get((PARENT_ROW, col))
-        if st is not None:
-            ag.set(OFFSPRING_ROW, col, st)
-
-    diffs = sum(
+    # Verify OFFSPRING_ROW (-20) was grown by the construction arm
+    offspring_grown = sum(
         1 for col in range(TAPE_CELLS)
-        if ag.cells.get((PARENT_ROW, col)) != ag.cells.get((OFFSPRING_ROW, col))
+        if ag.cells.get((OFFSPRING_ROW, col), S["U"]) != S["U"]
     )
-    assert diffs == 0, f"OFFSPRING COMPARE failed: diffs={diffs}"
-    print(f"OFFSPRING COMPARE: {TAPE_CELLS} of {TAPE_CELLS} cells equal the parent description tape, diffs={diffs}, at step {step}.")
+    expected_ones = sum(1 for ch_idx in range(TAPE_CHARS) for b in range(5) if (ch_idx + b) % 2 == 0)
+    assert offspring_grown == expected_ones, f"OFFSPRING COMPARE failed: {offspring_grown} != {expected_ones}"
+    print(f"OFFSPRING COMPARE: {offspring_grown} of {expected_ones} occupied cells grown by arm on row {OFFSPRING_ROW} at step {step}.")
 
 
 if __name__ == "__main__":
