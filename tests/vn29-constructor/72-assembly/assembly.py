@@ -88,7 +88,23 @@ def main():
         out_map[ch] = vn29.NAMES[ag_ch.cells.get((-20, -6), S["U"])]
     assert out_map == expected_14, f"ASM-3 failed:\n  got:      {out_map}\n  expected: {expected_14}"
     print(f"ASM-3 exact 14-char state map (6 classes): {len(set(out_map.values()))} classes, 14/14 exact  ok")
-    print("GATE ASSEMBLY: PASS (4 of 4)")
+
+    # ASM-4: route west-end tap (-9,-5) into the body's own row (row 10, col -6)
+    def run_into_body(clear_tape=False):
+        ag_b = build_assembled_grid(char="T010", with_pulse=True, clear_tape=clear_tape)
+        # Extend delivery wire south from (-9,-6) down to (9,-6) -> writes (10,-6) in body row 10
+        ag_b.set(-9, -6, S["T030"])
+        for r in range(-8, 10):
+            ag_b.set(r, -6, S["T030"])
+        for _ in range(300):
+            ag_b.step()
+        return vn29.NAMES[ag_b.cells.get((10, -6), S["U"])]
+
+    body_ok = run_into_body(clear_tape=False)
+    body_break = run_into_body(clear_tape=True)
+    assert body_ok == "T000" and body_break == "U", f"ASM-4 failed: ok={body_ok}, break={body_break}"
+    print(f"ASM-4 write into body row 10: (10,-6)={body_ok}, clear_tape={body_break}  ok")
+    print("GATE ASSEMBLY: PASS (5 of 5)")
 
 
 if __name__ == "__main__":
