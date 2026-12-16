@@ -42,7 +42,30 @@ def main():
     b1, b2 = run_two_advances(second_advance=False)
     assert b1 == "T000" and b2 == "U", f"GA-1 break failed: b1={b1}, b2={b2}"
     print(f"GA-1 no second advance break: (-20,-5)={b1}, (-20,-4)={b2}  ok")
-    print("GATE G-ADVANCE: PASS (2 of 2)")
+
+    # GA-2 / GA-3: N=5 advances -> 5 offspring cells (-20, -5..-1), 0 Python writes after t=0
+    def run_n_advances(n=5, drop_last=False):
+        gn = vn29.Grid()
+        for k in range(n):
+            col = -5 + k
+            gn.set(-19, col, S["T010"])
+            if drop_last and k == n - 1:
+                continue
+            delay = 1 + k * 2
+            for r in range(-18, -18 + delay):
+                gn.set(r, col, S["T010"])
+            gn.set(-18 + delay - 1, col, S["T011"])
+        for _ in range(30):
+            gn.step()
+        return [vn29.NAMES[gn.get(-20, -5 + k)] for k in range(n)]
+
+    res5 = run_n_advances(5, drop_last=False)
+    res4 = run_n_advances(5, drop_last=True)
+    assert res5 == ["T000"] * 5, f"GA-2 failed: {res5}"
+    assert res4 == ["T000"] * 4 + ["U"], f"GA-3 break failed: {res4}"
+    print(f"GA-2 N=5 advances: {res5} (0 Python writes after t=0)  ok")
+    print(f"GA-3 drop 5th advance break: {res4}  ok")
+    print("GATE G-ADVANCE: PASS (4 of 4)")
 
 
 if __name__ == "__main__":
