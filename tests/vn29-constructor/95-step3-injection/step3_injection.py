@@ -66,8 +66,9 @@ def build_body_no_step3(xs):
 def main():
     xs = ["U", "U", "T000", "T000"]
 
-    # INJ-0: inject at (-1, 2) -> (-1, 4) becomes non-U within 10 steps
+    # INJ-0: inject at (-1, 2) -> (-1, 4) transitions U -> T000 within 10 steps
     ag_pos = build_body_no_step3(xs)
+    assert ag_pos.get(-1, 4) == cu4.U, "INJ-0: (-1, 4) must be U before injection"
     t001 = next(k for k, v in vn29.NAMES.items() if v == "T001")
     ag_pos.set(-1, 2, t001)
     wrote_step = None
@@ -76,7 +77,7 @@ def main():
         if ag_pos.get(-1, 4) != cu4.U and wrote_step is None:
             wrote_step = t
     assert wrote_step is not None, "INJ-0: (-1, 4) stayed U after injection at (-1, 2)"
-    print(f"INJ-0 inject (-1,2) -> (-1,4)={cu4.NAME_OF[ag_pos.get(-1, 4)]} at step {wrote_step}  ok")
+    print(f"INJ-0 inject (-1,2) -> (-1,4): U->{cu4.NAME_OF[ag_pos.get(-1, 4)]} at step {wrote_step}  ok")
 
     # INJ-1: negative control — inject at neighbouring (-2, 2) -> (-1, 4) stays U
     ag_neg = build_body_no_step3(xs)
@@ -85,7 +86,16 @@ def main():
         ag_neg.step()
     assert ag_neg.get(-1, 4) == cu4.U, f"INJ-1: (-1, 4) became {cu4.NAME_OF[ag_neg.get(-1, 4)]}"
     print("INJ-1 negative control (-2,2) -> (-1,4)=U  ok")
-    print("GATE STEP3-INJECTION: PASS (2 of 2)")
+
+    # INJ-2: body-dependence control — blank (all-U) body, same injection at (-1, 2) -> (-1, 4) stays U
+    ag_blank = build_body_no_step3(["U", "U", "U", "U"])
+    assert ag_blank.get(-1, 4) == cu4.U
+    ag_blank.set(-1, 2, t001)
+    for _ in range(10):
+        ag_blank.step()
+    assert ag_blank.get(-1, 4) == cu4.U, f"INJ-2: blank body wrote (-1, 4)={cu4.NAME_OF[ag_blank.get(-1, 4)]}"
+    print("INJ-2 body-dependence control (all-U body) -> (-1,4)=U  ok")
+    print("GATE STEP3-INJECTION: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
