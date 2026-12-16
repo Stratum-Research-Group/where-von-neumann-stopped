@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""SEQ-READ-PAYLOAD: READ latch drives 70-read-to-grow scanner; deleting READ latch gives U."""
+import importlib.util
+import os
+import sys
+
+REPO = os.environ.get(
+    "WVNS_REPO",
+    "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell",
+)
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "lib"))
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
+import vn29
+import cu4_repro_small as cu4
+
+S = {v: k for k, v in vn29.NAMES.items()}
+
+spec = importlib.util.spec_from_file_location(
+    "read_to_grow",
+    os.path.join(REPO, "tests", "vn29-constructor", "70-read-to-grow", "read-to-grow.py"),
+)
+r2g = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(r2g)
+
+
+def run_read_payload(char, delete_read=False):
+    """Build r2g with fire=False; drive scanner start (0,-4) from READ latch at (0..1, -7..-6)."""
+    cells = r2g.build(char, fire=False, blank_tape=False)
+    if not delete_read:
+        for (r, c), st in {
+            (0, -7): "T000", (0, -6): "C00", (1, -6): "T020", (1, -7): "T010",
+            (0, -5): "T000", (0, -4): "T000",
+        }.items():
+            cells[(r, c)] = S[st]
+
+    ag = cu4.ActiveGrid(cells)
+    for t in range(1, 150):
+        if not delete_read:
+            ag.set(0, -8, S["T001"] if t == 1 else S["U"])
+        ag.step()
+    return vn29.NAMES[ag.cells.get((-20, -6), S["U"])]
+
+
+def main():
+    out_t010 = run_read_payload("T010", delete_read=False)
+    out_0 = run_read_payload("0", delete_read=False)
+    assert out_t010 == "T000" and out_0 == "T010", f"SRP-0 failed: T010->{out_t010}, 0->{out_0}"
+    print(f"SRP-0 READ latch -> scanner: T010->{out_t010}, 0->{out_0}  ok")
+
+    out_brk = run_read_payload("T010", delete_read=True)
+    assert out_brk == "U", f"SRP-1 break failed: {out_brk}"
+    print(f"SRP-1 delete READ latch: (-20,-6)={out_brk}  ok")
+    print("GATE SEQ-READ-PAYLOAD: PASS (2 of 2)")
+
+
+if __name__ == "__main__":
+    main()
