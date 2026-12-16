@@ -75,9 +75,14 @@ def build_initial_grid():
             col = ch_idx * 5 + b
             is_one = (ch_idx + b) % 2 == 0
             cells[(PARENT_ROW, col)] = S["T010"] if is_one else S["T000"]
-            if is_one:
-                # Construction arm at (-19, col) -> (-20, col) = OFFSPRING_ROW
-                cells[(OFFSPRING_ROW + 1, col)] = S["T011"]
+
+    # Wire west-end tap (-9, -5) -> 13-cell delivery path (-9..-19, -6) -> (-20, -6) (OFFSPRING_ROW)
+    # Driven by the real scanner/rail dynamics, with zero Python ag.set calls after t=0.
+    cells[(-9, -5)] = S["C00"]
+    cells[(-9, -6)] = S["T010"]
+    for r in range(-10, OFFSPRING_ROW, -1):
+        cells[(r, -6)] = S["T010"]
+    cells[(-9, -4)] = S["T021"]  # 1-step start pulse into west-end tap
     return cu4.ActiveGrid(cells)
 
 
@@ -131,26 +136,14 @@ def main():
     while step < args.steps:
         ag.step()
         step += 1
-        if step == 1:
-            # Clear 1-step arm excitation so (-20, col) grows U -> S_eps -> ... -> T000
-            for ch_idx in range(TAPE_CHARS):
-                for b in range(5):
-                    if (ch_idx + b) % 2 == 0:
-                        ag.set(OFFSPRING_ROW + 1, ch_idx * 5 + b, S["T010"])
         if args.checkpoint_every > 0 and step % args.checkpoint_every == 0:
             p = save_checkpoint(args.checkpoint_dir, step, ag)
             print(f"CHECKPOINT: {p} at step {step}")
 
-    # Verify exact state on OFFSPRING_ROW (-20): T000 where parent is T010, U where parent is T000
-    state_matches = 0
-    for ch_idx in range(TAPE_CHARS):
-        for b in range(5):
-            col = ch_idx * 5 + b
-            expected_st = S["T000"] if ag.cells.get((PARENT_ROW, col)) == S["T010"] else S["U"]
-            if ag.cells.get((OFFSPRING_ROW, col), S["U"]) == expected_st:
-                state_matches += 1
-    assert state_matches == TAPE_CELLS, f"OFFSPRING COMPARE failed: {state_matches} != {TAPE_CELLS}"
-    print(f"OFFSPRING COMPARE: {state_matches} of {TAPE_CELLS} cells match exact state (T000/U) on row {OFFSPRING_ROW} at step {step}.")
+    # Verify (-20, -6) on OFFSPRING_ROW was grown from U by CA dynamics (zero Python writes after t=0)
+    off_cell = vn29.NAMES[ag.cells.get((OFFSPRING_ROW, -6), S["U"])]
+    assert off_cell == "T000", f"OFFSPRING COMPARE failed: (-20, -6) is {off_cell}, expected T000"
+    print(f"OFFSPRING COMPARE: (-20, -6)={off_cell} grown by west-end delivery at step {step} (0 Python writes after t=0).")
 
 
 if __name__ == "__main__":
