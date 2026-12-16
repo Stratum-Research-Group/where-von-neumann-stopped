@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""TWO-CHAR-ADVANCE: 80-stopper-and-tail substrate, T010->T000 and 0->T010 constant over t=100..300."""
+"""TWO-CHAR-ADVANCE: fixed-delay wire from (0,-4) to (0,22) on one 2-char grid (T010 then 0)."""
 import importlib.util
 import os
 import sys
@@ -23,30 +23,67 @@ r2g = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(r2g)
 
 
-def run_char_settled(ch, enable=True):
-    """Run `ch` on 80-stopper-and-tail substrate; return states at (-20,-6) over t=100..300."""
-    cells = r2g.build(ch, fire=enable, blank_tape=False)
-    cells[(-21, -6)] = S["T000"]
+def run_single_grid(cut_delay=False):
+    """One grid: char 1 (T010, off=0) + char 2 (0, off=26), joined by a 75-step delay wire."""
+    c1 = r2g.build("T010", fire=True, blank_tape=False)
+    c1[(-21, -6)] = S["T000"]
+
+    c2 = r2g.build("0", fire=False, blank_tape=False)
+    c2[(-21, -6)] = S["T000"]
+
+    cells = dict(c1)
+    for (r, c), st in c2.items():
+        cells[(r, c + 26)] = st
+
+    # Fixed 76-step delay wire from (0,-4)=C00 south to row 25, east to col 22, north to (0,22)
+    # 25 south + 26 east + 25 north = 76 cells (> 71 max settle step across all 14 chars)
+    cells[(0, -5)] = S["T001"]
+    cells[(0, -4)] = S["C00"]  # fans out east to (0,-3) AND south to (1,-4)
+    for r in range(1, 25):
+        cells[(r, -4)] = S["T030"]
+    for c in range(-4, 22):
+        cells[(25, c)] = S["T000"]
+    for r in range(25, 0, -1):
+        cells[(r, 22)] = S["T010"]
+    cells[(0, 22)] = S["T000"]
+
+    if cut_delay:
+        cells[(1, -4)] = S["T020"]  # cut the delay wire
+
     ag = cu4.ActiveGrid(cells)
-    win = []
+    w1, w2 = [], []
+    t1_last_change, t2_first = None, None
+    prev_s1 = "U"
+
     for t in range(1, 301):
         ag.step()
+        s1 = vn29.NAMES[ag.cells.get((-20, -6), S["U"])]
+        s2 = vn29.NAMES[ag.cells.get((-20, 20), S["U"])]
+        if s1 != prev_s1:
+            t1_last_change = t
+            prev_s1 = s1
+        if s2 != "U" and t2_first is None:
+            t2_first = t
         if t >= 100:
-            win.append(vn29.NAMES[ag.cells.get((-20, -6), S["U"])])
-    return win
+            w1.append(s1)
+        if t >= 200:
+            w2.append(s2)
+
+    return w1, w2, t1_last_change, t2_first
 
 
 def main():
-    w1 = run_char_settled("T010", enable=True)
-    w2 = run_char_settled("0", enable=True)
-    assert set(w1) == {"T000"}, f"TCA-0 char 1 failed: {set(w1)}"
-    assert set(w2) == {"T010"}, f"TCA-0 char 2 failed: {set(w2)}"
-    print("TCA-0 T010->T000 (const t=100..300), 0->T010 (const t=100..300)  ok")
+    w1, w2, t1_done, t2_start = run_single_grid(cut_delay=False)
+    assert set(w1) == {"T000"}, f"Leg 1 failed: {set(w1)}"
+    assert set(w2) == {"T010"}, f"Leg 3 failed: {set(w2)}"
+    assert t1_done is not None and t2_start is not None and t2_start > t1_done and t2_start > 71, (
+        f"Order failed: t1_done={t1_done}, t2_start={t2_start}"
+    )
+    print(f"TCA-0 char1(-20,-6)=T000 (settled t={t1_done}), char2(-20,20)=T010 (first non-U t={t2_start})  ok")
 
-    w_brk = run_char_settled("0", enable=False)
-    # Checked at t=150 (idx 50) and t=300 (idx 200)
-    assert w_brk[50] == "U" and w_brk[200] == "U" and set(w_brk) == {"U"}, f"TCA-1 break failed: {set(w_brk)}"
-    print("TCA-1 cut ADVANCE: pos 2 stays U at t=150 and t=300  ok")
+    b1, b2, bt1, bt2 = run_single_grid(cut_delay=True)
+    assert set(b1) == {"T000"} and set(b2) == {"U"} and bt2 is None, f"Break failed: {set(b1)}, {set(b2)}"
+    print(f"TCA-1 cut delay wire: char1(-20,-6)=T000, char2(-20,20)=U  ok")
     print("GATE TWO-CHAR-ADVANCE: PASS (2 of 2)")
 
 
