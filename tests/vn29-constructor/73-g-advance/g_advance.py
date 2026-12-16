@@ -65,7 +65,22 @@ def main():
     assert res4 == ["T000"] * 4 + ["U"], f"GA-3 break failed: {res4}"
     print(f"GA-2 N=5 advances: {res5} (0 Python writes after t=0)  ok")
     print(f"GA-3 drop 5th advance break: {res4}  ok")
-    print("GATE G-ADVANCE: PASS (4 of 4)")
+
+    # GA-4: five different characters produce their exact mapped offspring states position by position
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "read_to_grow",
+        os.path.join(REPO, "tests", "vn29-constructor", "70-read-to-grow", "read-to-grow.py"),
+    )
+    r2g = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(r2g)
+
+    five_chars = ["0", ",", ".", "T000", "T010"]
+    expected_five = ["T010", "T020", "T030", "U", "T000"]
+    got_five = [vn29.NAMES[r2g.run(ch, steps=120)[1][-1]] for ch in five_chars]
+    assert got_five == expected_five, f"GA-4 failed: {got_five} != {expected_five}"
+    print(f"GA-4 5 distinct chars {five_chars} -> {got_five}  ok")
+    print("GATE G-ADVANCE: PASS (5 of 5)")
 
 
 if __name__ == "__main__":
