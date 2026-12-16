@@ -35,19 +35,20 @@ def run_min_controller(drive_width, steps=20):
         g.step()
         if g.get(-2, 4) == S["T001"]:
             write_fires.append(t)
-    return write_fires
+    reg_state = tuple(vn29.NAMES[g.get(r, c)] for r, c in [(-4, 2), (-4, 3), (-5, 3), (-5, 2)])
+    return write_fires, reg_state
 
 
 def main():
-    w_ring = run_min_controller(1, steps=20)
-    assert w_ring == []
-    print(f"MC2-0 drive=1 (ring): WRITE={w_ring}  ok")
+    w_ring, reg_ring = run_min_controller(1, steps=20)
+    assert w_ring == [] and reg_ring != ("T001", "C11", "T021", "T031")
+    print(f"MC2-0 drive=1 (ring): WRITE={w_ring}, reg={reg_ring}  ok")
 
-    w_hold = run_min_controller(6, steps=20)
-    assert len(w_hold) >= 2
-    print(f"MC2-1 drive=6 (hold): WRITE={w_hold}  ok")
+    w_hold, reg_hold = run_min_controller(6, steps=20)
+    assert len(w_hold) >= 2 and reg_hold == ("T001", "C11", "T021", "T031")
+    print(f"MC2-1 drive=6 (hold): WRITE={w_hold}, reg={reg_hold}  ok")
 
-    w_ring_30 = run_min_controller(1, steps=30)
+    w_ring_30, _ = run_min_controller(1, steps=30)
     assert w_ring_30 == []
     print("MC2-2 hold ring (30 steps): WRITE=[] (never fires)  ok")
 
