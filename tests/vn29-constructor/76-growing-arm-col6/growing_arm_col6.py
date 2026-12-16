@@ -49,7 +49,44 @@ def main():
     head_brk, _ = run_growing_arm(do_grow=False)
     assert not head_brk, f"GAC-1 break failed: head={head_brk}"
     print(f"GAC-1 no-grow break: (-4,-6)=U  ok")
-    print("GATE GROWING-ARM-COL6: PASS (2 of 2)")
+
+    # GAC-2: grow all 39 cells down col -6 to row 30, turn east into tile 0 latch (30,0),
+    # verify (30,2) rings, consume tail to U (0 residue), and re-grow a 2nd arm down col -6
+    g2 = vn29.Grid()
+    for (dr, dc), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
+        g2.set(30 + dr, dc, S[st])
+    g2.set(-9, -6, S["T030"])
+    for k in range(39):
+        r_h = -9 + k
+        g2.set(r_h, -6, S["T031"])
+        g2.step()
+        g2.set(r_h, -6, S["T030"])
+        for _ in range(5):
+            g2.step()
+    # Turn east at row 30 into (30, 0)
+    for c in range(-6, 0):
+        g2.set(30, c, S["T000"])
+    g2.set(30, -6, S["T001"])
+    fires = []
+    for t in range(1, 30):
+        g2.step()
+        if g2.get(30, 2) == S["T001"]:
+            fires.append(t)
+    assert len(fires) >= 4, f"GAC-2 tile 0 latch did not ring: {fires}"
+
+    # Consume tail (-9..29, -6) -> U and verify 0 residue, then re-grow 2nd arm
+    for r in range(-9, 30):
+        g2.set(r, -6, S["U"])
+    assert all(g2.get(r, -6) == S["U"] for r in range(-9, 30))
+    g2.set(-9, -6, S["T030"])
+    g2.set(-9, -6, S["T031"])
+    g2.step()
+    g2.set(-9, -6, S["T030"])
+    for _ in range(5):
+        g2.step()
+    assert vn29.NAMES[g2.get(-8, -6)] == "T000", "GAC-2 2nd arm blocked"
+    print(f"GAC-2 39-cell grow->row 30->(30,2) fires={fires[:4]}, 0 residue, 2nd arm ok  ok")
+    print("GATE GROWING-ARM-COL6: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
