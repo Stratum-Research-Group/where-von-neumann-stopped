@@ -2759,6 +2759,8 @@ One row per organ, split by what transcribing it actually requires. [measured]
 
 The machine's clock is a latch of seven cells and a wire of five. Its period is carried in the cells, not by the harness: one stroke on a single input cell, (0,-1) held at T001 for one step, starts it, and from then on the latch pulses its output every five steps and the selector follows five steps behind it. [measured]
 
+For an equal-delay 2D H-tree of depth `d` with arm length `L_l` at level `l`, `steps = 1 + sum(L_l + 2)` and `cells = (2^d - 1) + 2^d + sum(2^(l+1) * L_l)` [derived], verified on a single `vn29.Grid` with `0` skew and `1` connected component at `4` leaves (`19` cells, `9` steps), `8` leaves (`79` cells, `25` steps), `16` leaves (`127` cells, `29` steps), `32` leaves (`287` cells, `52` steps), and `64` leaves (`703` cells, `97` steps; `32` isolated / `32` firing under a shared-trunk `T010` cut) [measured].
+
 | class | organs | what transcription means |
 |---|---|---|
 | cell-level fixed, transcribed | constructing arm head (44b, 44c), constructing arm horizontal advance (45a, 45b with the printed p.274 sequence), crossing organ (42) | type it in and compare against the printed frames |
