@@ -293,14 +293,27 @@ def main():
     ctrl_ok = (chars_read == len(parent_tape) and stream == want_stream)
 
     # 3. 29-state arm builds the 2x2 secondary automaton directly from decoded tape xs
-    _, _, _, _, xs_from_tape = cu0_tape.decode(read_chars)
-    built_ok, origin_ok, debris, built_xs = run_arm_construction(0, 0, 2, 2, xs_from_tape)
+    x1, y1, alpha, beta, xs_from_tape = cu0_tape.decode(read_chars)
+    built_ok, origin_ok, debris, built_xs = run_arm_construction(x1, y1, alpha, beta, xs_from_tape)
 
     # 3b. Sensitivity check: changing X[3] from T010 to T120 changes the built cell on the grid
     alt_tape = cu0_tape.encode(0, 0, 2, 2, ["T030", "T020", "T000", "T120"])
-    _, _, _, _, alt_xs = cu0_tape.decode(read_physical_tape(alt_tape))
-    _, _, _, alt_built_xs = run_arm_construction(0, 0, 2, 2, alt_xs)
+    ax1, ay1, aa, ab, alt_xs = cu0_tape.decode(read_physical_tape(alt_tape))
+    _, _, _, alt_built_xs = run_arm_construction(ax1, ay1, aa, ab, alt_xs)
     xs_wired_ok = (alt_built_xs != built_xs and alt_built_xs == alt_xs)
+
+    # 3c. Non-2x2 decoded dimensions: 3x2 and 4x4 (even beta)
+    xs_3x2 = ["T030", "T020", "T000", "T010", "C00", "T000"]
+    t32 = read_physical_tape(cu0_tape.encode(0, 0, 3, 2, xs_3x2))
+    d32 = cu0_tape.decode(t32)
+    b32, o32, deb32, _ = run_arm_construction(*d32)
+    dim32_ok = (d32[2] == 3 and d32[3] == 2 and b32 and o32 and deb32 == 0)
+
+    xs_4x4 = ["T030", "T020", "T000", "T010"] * 4
+    t44 = read_physical_tape(cu0_tape.encode(0, 0, 4, 4, xs_4x4))
+    d44 = cu0_tape.decode(t44)
+    b44, o44, deb44, _ = run_arm_construction(*d44)
+    dim44_ok = (d44[2] == 4 and d44[3] == 4 and b44 and o44 and deb44 == 0)
 
     # 4. Derive offspring tape from the actual built grid cells, write a fresh
     #    physical 29-state tape L_offspring, and read it back through the scanner
@@ -321,6 +334,7 @@ def main():
         ("CU-3 controller stream from physical L", len(want_stream), len(stream), ctrl_ok),
         ("2x2 secondary cells built from tape xs", True, built_ok, built_ok),
         ("X-char change (T010->T120) changes grid", True, xs_wired_ok, xs_wired_ok),
+        ("decoded 3x2 and 4x4 bodies built, 0 debris", True, dim32_ok and dim44_ok, dim32_ok and dim44_ok),
         ("arm withdrawn to origin, 0 debris", 0, debris + (0 if origin_ok else 1), origin_ok and debris == 0),
         ("offspring physical tape read-back == parent", True, offspring_ok, offspring_ok),
         ("1-cell mutation differs at 1 of 18 chars", 1, diff_count, mut_detected),
