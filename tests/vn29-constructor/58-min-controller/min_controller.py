@@ -42,14 +42,18 @@ def run_min_controller(drive_width, steps=20):
 
 def main():
     w_ring, traj_ring = run_min_controller(1, steps=20)
-    assert w_ring == [] and len(set(traj_ring[-5:])) == 5, f"MC2-0 ring trajectory failed: {traj_ring[-5:]}"
-    print(f"MC2-0 drive=1 (ring): WRITE={w_ring}, 5 distinct states in last 5 steps  ok")
+    erase_ring = [s[3] == "T030" for s in traj_ring[5:]]
+    assert w_ring == [] and len(set(traj_ring[-5:])) == 5 and sum(erase_ring) >= 12, (
+        f"MC2-0 ring trajectory failed: {traj_ring[-5:]}"
+    )
+    print(f"MC2-0 drive=1 (ring): WRITE={w_ring}, ERASE(T030)={sum(erase_ring)}/15 steps, 5-state ring  ok")
 
     w_hold, traj_hold = run_min_controller(6, steps=20)
-    assert len(w_hold) >= 2 and all(s == ("T001", "C11", "T021", "T031") for s in traj_hold[5:]), (
+    erase_hold = [s[3] == "T030" for s in traj_hold[5:]]
+    assert len(w_hold) >= 2 and all(s == ("T001", "C11", "T021", "T031") for s in traj_hold[5:]) and sum(erase_hold) == 0, (
         f"MC2-1 hold trajectory failed: {traj_hold[5:]}"
     )
-    print(f"MC2-1 drive=6 (hold): WRITE={w_hold}, constant hold from step 6  ok")
+    print(f"MC2-1 drive=6 (hold): WRITE={w_hold}, ERASE(T030)=0/15 steps, constant hold  ok")
 
     w_zero, traj_zero = run_min_controller(0, steps=20)
     assert w_zero == [] and all(s == ("T000", "C00", "T020", "T030") for s in traj_zero)
