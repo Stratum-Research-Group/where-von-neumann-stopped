@@ -70,14 +70,18 @@ def main():
     for (r, c), st in {(-4, 2): "T000", (-4, 3): "C00", (-5, 3): "T020", (-5, 2): "T030", (-3, 3): "T030"}.items():
         g.set(r, c, S[st])
     w_flip = []
+    traj_flip = []
     for t in range(1, 36):
         g.set(0, -1, S["T001"] if t == 1 else S["U"])
         g.set(-4, 1, S["T001"] if (t == 1 or 11 <= t <= 15) else S["U"])
         g.step()
         if g.get(-2, 4) == S["T001"]:
             w_flip.append(t)
+        traj_flip.append(tuple(vn29.NAMES[g.get(r, c)] for r, c in [(-4, 2), (-4, 3), (-5, 3), (-5, 2)]))
+    assert len(set(traj_flip[5:10])) == 5, f"MC2-3 pre-flip not ringing: {traj_flip[5:10]}"
+    assert all(s == ("T001", "C11", "T021", "T031") for s in traj_flip[15:]), f"MC2-3 post-flip not held: {traj_flip[15:]}"
     assert w_flip == [20, 25, 30, 35], f"expected [20,25,30,35], got {w_flip}"
-    print(f"MC2-3 flip ring->hold at t=11..15: WRITE={w_flip}  ok")
+    print(f"MC2-3 flip ring->hold at t=11..15: WRITE={w_flip} (5-state ring -> constant hold)  ok")
 
     # MC2-4: wire WRITE output (-2,4) to WRITE arm (-2,8); cutting (-2,6) with blocker T020 stops arm
     def run_arm(cut=False):
