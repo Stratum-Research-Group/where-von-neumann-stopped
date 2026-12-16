@@ -27,13 +27,13 @@ def run_counter(N=20, cut=False, start=True, steps=65):
         g.step()
         if g.get(0, N - 1) == S["T001"]:
             fires.append(t)
-    return fires, vn29.NAMES[g.get(0, N + 1)]
+    return fires, (vn29.NAMES[g.get(0, N)], vn29.NAMES[g.get(0, N + 1)])
 
 
 def main():
-    f_ok, past_end = run_counter(N=20, cut=False, start=True, steps=65)
-    assert f_ok == [20] and past_end == "U", f"CNT-0 failed: {f_ok}, past_end={past_end}"
-    print(f"CNT-0 intact (terminates, no growth past terminator): DONE={f_ok}  ok")
+    f_ok, end_cells = run_counter(N=20, cut=False, start=True, steps=65)
+    assert f_ok == [20] and end_cells == ("T020", "U"), f"CNT-0 failed: {f_ok}, end_cells={end_cells}"
+    print(f"CNT-0 intact (terminates, (0,N)=T020, (0,N+1)=U): DONE={f_ok}  ok")
 
     f_cut, _ = run_counter(N=20, cut=True, start=True, steps=65)
     assert f_cut == [], f"CNT-1 failed: {f_cut}"
