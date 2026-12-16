@@ -71,3 +71,14 @@ Status at 23:14. Items 1 and 2 are settled: duplication costs 18,550 cells, 3.2 
 Status at 23:38 (reader closed). FOURTEEN-CHAR-4PHASE (`94ae4a6`, 2/2 PASS) chains all 14 characters in alternating-neighbor order with every tile erased (`U`), and cutting ADVANCE at character 8 leaves the first 8 exact and the last 6 diverged. Remaining: the tiled constructor writing its own offspring row.
 
 Status at 23:47 (constructor mechanical half closed). TILE-WRITE-ONE (`38d5612`, 3/3 PASS), TILE-WRITE-TWO-CELLS (`dc3472d`, 2/2 PASS), TILE-WRITE-TEN (`7b2d914`, 3/3 PASS), and TILE-WRITE-175 (`cb3c1c5`, 2/2 PASS) verify 175 tiles at pitch 25 writing settled `['T000', 'C00']*5` at `t=100` (checked against the child latch rather than a prior run), with local release isolation and local cut-wire breaks. Remaining: reading the book to settle whether 175 of these rows is the full child body or only its first row structure.
+
+## Summary for the paper (16 December 2026)
+
+1. **Character map:** 14 characters to settled states, 10 in a row predicted in advance and all 10 right (`8c670a7`), then all 14 in alternating-neighbor order (`94ae4a6`).
+2. **Four-phase machine on one grid:** Read, erase, write, advance, with a fresh reader showing each consumed tile empty (`U`).
+3. **Two design rules:** A held latch is a level and drives continuously (`50/50` steps); a written cell has to be released to settle (`C11 -> C00`) or it stays excited.
+4. **Gate and break discipline:** Five gates passed while proving nothing (`one_char_transcribe`, `moving_arm`, `fullscale` at `b2a561d`, `sequencer_4phase` as a 13-cell wire, `two_char_advance` as two separate grids), each caught by tracing the grid and requiring specific breaks.
+5. **Tape layout:** Five planes of 175 (`875` cells, one cell per bit position, matching the 25-column character pitch).
+6. **Two defects in the paper:** `a` versus `alpha` is never defined, and the ch.26 pitch sentence is broken by a parenthetical inserted mid-sentence.
+
+**Explicitly not claimed yet:** the child's $\alpha \times \beta$ body, the starting-stimulus injection, and the 875-cell tape equality—none of the three exists yet.
