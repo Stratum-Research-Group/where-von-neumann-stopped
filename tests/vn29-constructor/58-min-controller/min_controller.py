@@ -29,24 +29,31 @@ def run_min_controller(drive_width, steps=20):
         g.set(r, c, S[st])
 
     write_fires = []
+    reg_traj = []
     for t in range(1, steps + 1):
         g.set(0, -1, S["T001"] if t == 1 else S["U"])
         g.set(-4, 1, S["T001"] if t <= drive_width else S["U"])
         g.step()
         if g.get(-2, 4) == S["T001"]:
             write_fires.append(t)
-    reg_state = tuple(vn29.NAMES[g.get(r, c)] for r, c in [(-4, 2), (-4, 3), (-5, 3), (-5, 2)])
-    return write_fires, reg_state
+        reg_traj.append(tuple(vn29.NAMES[g.get(r, c)] for r, c in [(-4, 2), (-4, 3), (-5, 3), (-5, 2)]))
+    return write_fires, reg_traj
 
 
 def main():
-    w_ring, reg_ring = run_min_controller(1, steps=20)
-    assert w_ring == [] and reg_ring != ("T001", "C11", "T021", "T031")
-    print(f"MC2-0 drive=1 (ring): WRITE={w_ring}, reg={reg_ring}  ok")
+    w_ring, traj_ring = run_min_controller(1, steps=20)
+    assert w_ring == [] and len(set(traj_ring[-5:])) == 5, f"MC2-0 ring trajectory failed: {traj_ring[-5:]}"
+    print(f"MC2-0 drive=1 (ring): WRITE={w_ring}, 5 distinct states in last 5 steps  ok")
 
-    w_hold, reg_hold = run_min_controller(6, steps=20)
-    assert len(w_hold) >= 2 and reg_hold == ("T001", "C11", "T021", "T031")
-    print(f"MC2-1 drive=6 (hold): WRITE={w_hold}, reg={reg_hold}  ok")
+    w_hold, traj_hold = run_min_controller(6, steps=20)
+    assert len(w_hold) >= 2 and all(s == ("T001", "C11", "T021", "T031") for s in traj_hold[5:]), (
+        f"MC2-1 hold trajectory failed: {traj_hold[5:]}"
+    )
+    print(f"MC2-1 drive=6 (hold): WRITE={w_hold}, constant hold from step 6  ok")
+
+    w_zero, traj_zero = run_min_controller(0, steps=20)
+    assert w_zero == [] and all(s == ("T000", "C00", "T020", "T030") for s in traj_zero)
+    print("MC2-0b drive=0 (undriven): WRITE=[], register quiescent  ok")
 
     w_ring_30, _ = run_min_controller(1, steps=30)
     assert w_ring_30 == []
@@ -97,9 +104,33 @@ def main():
 
     arm_ok = run_arm(cut=False)
     arm_cut = run_arm(cut=True)
-    assert arm_ok == [14, 19, 24] and arm_cut == [], f"arm_ok={arm_ok}, arm_cut={arm_cut}"
-    print(f"MC2-4 arm intact={arm_ok}, arm cut={arm_cut}  ok")
-    print("GATE MIN-CONTROLLER: PASS (5 of 5)")
+    # Also verify (-2, 9) grows from U when arm is intact and stays U when cut
+    def run_arm_grow(cut=False):
+        ga = vn29.Grid()
+        for (r, c), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010", (0, 2): "T000"}.items():
+            ga.set(r, c, S[st])
+        ga.set(0, 3, S["C00"])
+        ga.set(-1, 3, S["T010"])
+        ga.set(-2, 3, S["C00"])
+        for c in (4, 5, 6, 7, 8):
+            ga.set(-2, c, S["T000"])
+        if cut:
+            ga.set(-2, 6, S["T020"])
+        for (r, c), st in {(-4, 2): "T000", (-4, 3): "C00", (-5, 3): "T020", (-5, 2): "T030", (-3, 3): "T030"}.items():
+            ga.set(r, c, S[st])
+        for t in range(1, 26):
+            ga.set(0, -1, S["T001"] if t == 1 else S["U"])
+            ga.set(-4, 1, S["T001"] if t <= 6 else S["U"])
+            ga.step()
+        return vn29.NAMES[ga.get(-2, 9)]
+
+    grow_ok = run_arm_grow(cut=False)
+    grow_cut = run_arm_grow(cut=True)
+    assert arm_ok == [14, 19, 24] and arm_cut == [] and grow_ok != "U" and grow_cut == "U", (
+        f"arm_ok={arm_ok}, arm_cut={arm_cut}, grow_ok={grow_ok}, grow_cut={grow_cut}"
+    )
+    print(f"MC2-4 arm intact={arm_ok} ((-2,9)->{grow_ok}), arm cut={arm_cut} ((-2,9)->{grow_cut})  ok")
+    print("GATE MIN-CONTROLLER: PASS (6 of 6)")
 
 
 if __name__ == "__main__":
