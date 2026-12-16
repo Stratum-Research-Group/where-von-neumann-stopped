@@ -68,11 +68,13 @@ def main():
     off_ok, tape_ok = run_ten_chars(cut_at=None)
     assert off_ok == EXPECTED_10, f"TC4-0 offspring failed: {off_ok} != {EXPECTED_10}"
     assert tape_ok == ["U"] * 10, f"TC4-0 tape not erased: {tape_ok}"
-    print(f"TC4-0 10-char chain: {off_ok}, all 10 erased (U)  ok")
+    print(f"TC4-0 10-char chain: {list(zip(CHARS_10, off_ok))}, all 10 erased (U)  ok")
 
     off_brk, _ = run_ten_chars(cut_at=4)
-    assert off_brk[:5] == EXPECTED_10[:5] and off_brk[5:] != EXPECTED_10[5:], f"TC4-1 break failed: {off_brk}"
-    print(f"TC4-1 cut ADVANCE at 4: {off_brk[:5]} + {off_brk[5:]} (!= expected)  ok")
+    assert off_brk[:5] == EXPECTED_10[:5] and off_brk[5:] == ["T110", "T020", "T110", "C00", "C00"], (
+        f"TC4-1 break failed: {off_brk}"
+    )
+    print(f"TC4-1 cut ADVANCE at 4: {off_brk[:5]} + {off_brk[5:]}  ok")
     print("GATE TEN-CHAR-4PHASE: PASS (2 of 2)")
 
 
