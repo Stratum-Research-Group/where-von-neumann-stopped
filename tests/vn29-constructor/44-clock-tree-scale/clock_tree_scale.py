@@ -76,7 +76,22 @@ def main():
     test_htree(4, [8, 8, 2, 2], "CTS-16")
     test_htree(5, [16, 16, 4, 4, 1], "CTS-32")
     test_htree(6, [32, 32, 8, 8, 2, 2], "CTS-64")
-    print("GATE CLOCK-TREE-SCALE: PASS (3 of 3)")
+    # CTS-CUT: Cut east branch at level 0 ((0,1)=T010) on 64-leaf H-tree -> 32 fire, 32 isolated
+    g_cut, leaves_cut, _ = build_htree(6, [32, 32, 8, 8, 2, 2])
+    g_cut.set(0, 1, S["T010"])
+    g_cut.set(1, 0, S["T011"])
+    cut_fires = {pos: [] for pos in leaves_cut}
+    for t in range(1, 120):
+        g_cut.step()
+        for pos in leaves_cut:
+            st = g_cut.get(*pos)
+            if vn29.is_T(st) and vn29.t_parts(st)[2] == 1:
+                cut_fires[pos].append(t)
+    firing_32 = sum(1 for v in cut_fires.values() if v == [97])
+    isolated_32 = sum(1 for v in cut_fires.values() if v == [])
+    assert firing_32 == 32 and isolated_32 == 32, f"CTS-CUT failed: {firing_32} fire, {isolated_32} iso"
+    print(f"CTS-CUT shared-trunk cut (64-leaf): {firing_32} fire at step 97, {isolated_32} isolated  ok")
+    print("GATE CLOCK-TREE-SCALE: PASS (4 of 4)")
 
 
 if __name__ == "__main__":
