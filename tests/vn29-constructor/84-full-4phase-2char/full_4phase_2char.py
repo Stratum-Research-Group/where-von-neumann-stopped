@@ -53,39 +53,54 @@ def run_full_4phase(cut_advance=False, cut_erase=False):
         for (dr, dc), st in {(0, 0): "T000", (0, 1): "C00", (1, 1): "T020", (1, 0): "T010"}.items():
             cells[(20 + dr, 12 + dc)] = S[st]
     cells[(-8, 13)] = S["T120"]  # PORT pointing west at (-8, 12)
+    cells[(-8, 39)] = S["T120"]  # PORT pointing west at (-8, 38) (char 2)
 
     ag = cu4.ActiveGrid(cells)
     w1, w2 = [], []
-    erased = False
+    erased1, erased2 = False, False
     for t in range(1, 301):
         if not cut_erase and 75 <= t <= 80:
             ag.set(20, 11, S["T001"])
         elif not cut_erase and t == 81:
             ag.set(20, 11, S["U"])
         ag.step()
-        if not cut_erase and not erased and ag.cells.get((20, 13)) == S["C11"]:
+        if not cut_erase and not erased1 and ag.cells.get((20, 13)) == S["C11"]:
             ag.set(-8, 13, S["T121"])
-            erased = True
+            erased1 = True
+        if not cut_erase and not erased2 and t == 160:
+            ag.set(-8, 39, S["T121"])
+            erased2 = True
         if t >= 100:
             w1.append(vn29.NAMES[ag.cells.get((-20, -6), S["U"])])
         if t >= 200:
             w2.append(vn29.NAMES[ag.cells.get((-20, 20), S["U"])])
     tape1_after = vn29.NAMES[ag.cells.get((-8, 12), S["U"])]
-    return w1, w2, tape1_after
+    tape2_after = vn29.NAMES[ag.cells.get((-8, 38), S["U"])]
+    return w1, w2, tape1_after, tape2_after
 
 
 def main():
-    w1, w2, t1 = run_full_4phase(cut_advance=False, cut_erase=False)
-    assert set(w1) == {"T000"} and set(w2) == {"T010"} and t1 == "U", f"F4P-0 failed: {set(w1)}, {set(w2)}, {t1}"
-    print(f"F4P-0 4-phase 2-char: (-20,-6)=T000, (-20,20)=T010, (-8,12)={t1} (erased)  ok")
+    w1, w2, t1, t2 = run_full_4phase(cut_advance=False, cut_erase=False)
+    assert set(w1) == {"T000"} and set(w2) == {"T010"} and t1 == "U" and t2 == "U", (
+        f"F4P-0 failed: {set(w1)}, {set(w2)}, t1={t1}, t2={t2}"
+    )
+    # Fresh r2g re-read of erased tile -> U
+    ag_re = cu4.ActiveGrid(r2g.build("T010", fire=True, blank_tape=True))
+    ag_re.set(-21, -6, S["T000"])
+    for _ in range(150):
+        ag_re.step()
+    assert vn29.NAMES[ag_re.cells.get((-20, -6), S["U"])] == "U"
+    print(f"F4P-0 4-phase 2-char: (-20,-6)=T000, (-20,20)=T010, (-8,12)={t1}, (-8,38)={t2}, re-read=U  ok")
 
-    b1, b2, bt1 = run_full_4phase(cut_advance=True, cut_erase=False)
+    b1, b2, bt1, _ = run_full_4phase(cut_advance=True, cut_erase=False)
     assert set(b1) == {"T000"} and set(b2) == {"U"} and bt1 == "U", f"F4P-1 cut ADVANCE failed: {set(b1)}, {set(b2)}, {bt1}"
     print("F4P-1 cut ADVANCE:    (-20,-6)=T000, (-20,20)=U, (-8,12)=U  ok")
 
-    e1, e2, et1 = run_full_4phase(cut_advance=False, cut_erase=True)
-    assert set(e1) == {"T000"} and set(e2) == {"T010"} and et1 == "T010", f"F4P-2 cut ERASE failed: {set(e1)}, {set(e2)}, {et1}"
-    print(f"F4P-2 cut ERASE:      (-20,-6)=T000, (-20,20)=T010, (-8,12)={et1} (unerased)  ok")
+    e1, e2, et1, et2 = run_full_4phase(cut_advance=False, cut_erase=True)
+    assert set(e1) == {"T000"} and set(e2) == {"T010"} and et1 == "T010" and et2 == "T010", (
+        f"F4P-2 cut ERASE failed: {set(e1)}, {set(e2)}, et1={et1}, et2={et2}"
+    )
+    print(f"F4P-2 cut ERASE:      (-20,-6)=T000, (-20,20)=T010, (-8,12)={et1}, (-8,38)={et2} (unerased)  ok")
     print("GATE FULL-4PHASE-2CHAR: PASS (3 of 3)")
 
 
