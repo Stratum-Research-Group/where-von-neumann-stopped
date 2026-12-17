@@ -4,7 +4,8 @@
 NOT IN THE API AT THIS COMMIT, stated rather than stubbed:
  (1) cu4.drive_arm(ag, port, on_s, off_s, seq) has no position argument: the ports are the module
      constants S_PORT=(0,-1) and O_PORT=(1,-1), so the arm cannot be told where to write.
- (2) The tape format has no position field: 5 bits per character, 14-character alphabet, no address.
+ (2) cu0_tape.encode/decode DOES pack x1, y1, alpha, beta into the tape; this fixture calls
+     cu4.read_physical_tape directly on 8 raw slot characters without a cu0_tape header.
  (3) There is no readout->arm wire to remove: cu4.read_physical_tape returns Python strings, so the
      readout/arm coupling is a Python call and control 3 has no cells to delete.
  (4) fullscale_asm.py line 46 at this commit is `tile_ag = cu4.ActiveGrid({})`, not a divmod block.
