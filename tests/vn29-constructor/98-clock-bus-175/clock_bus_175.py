@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CLOCK-BUS-175: 1 root pulse -> 175 taps at pitch 25 firing at predicted steps 4 + 26*k."""
+"""CLOCK-BUS-175: 1 root pulse -> 175 taps at pitch 26 firing at predicted steps 4 + 27*k."""
 import os
 import sys
 
@@ -12,8 +12,8 @@ import vn29
 
 S = {v: k for k, v in vn29.NAMES.items()}
 N_TAPS = 175
-PITCH = 25
-PREDICTED = [4 + 26 * k for k in range(N_TAPS)]
+PITCH = 26
+PREDICTED = [4 + 27 * k for k in range(N_TAPS)]
 
 
 def run_bus_175(sever_col=None):
@@ -47,7 +47,7 @@ def main():
     assert f0 == PREDICTED, f"CB175-0 mismatch: first diff at {[i for i,(a,b) in enumerate(zip(f0, PREDICTED)) if a != b][:5]}"
     print(f"CB175-0 1 root pulse -> 175/175 taps fired at predicted steps (4..{PREDICTED[-1]})  ok")
 
-    sever_col = 87 * PITCH + 12
+    sever_col = 87 * PITCH + 13
     f1 = run_bus_175(sever_col=sever_col)
     assert f1[:88] == PREDICTED[:88], "CB175-1 upstream taps altered"
     assert all(x is None for x in f1[88:]), "CB175-1 downstream taps fired after midpoint sever"
