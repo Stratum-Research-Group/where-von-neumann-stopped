@@ -3695,6 +3695,32 @@ So the missing organ is a controller, and its specification is unusually good fo
 has an input format, an output format, an algorithm in four steps, and two of its operations
 already running. [open]
 
+## The cell-level tape reader (MC) and end-to-end join
+
+The cell-level tape reader (`TAPE-READER-MC`, `tests/vn29-constructor/149-tape-reader-mc/tape_reader_mc.py`)
+completes the upstream path into `PP1-STORE-4` with zero Python writes after `t = 0`. A single-tap read
+loop traverses the tape at a `19`-cell bit pitch (`95` cells/character across the `5`-cell character
+frame), feeding a matched `4`-leaf H-tree into `SO1..SO4` (`C(0,0)` unary-chain splitters at `r = 0`
+driving opposite-face `C(0,0)` gates at `r = 2`, separated by `O_D` at `r = 1`). All four organs
+follow five static layout invariants enforced by `set_wire` and `check_parallel_spacing`: (1) vertical
+runs `>= 2` columns apart, (2) horizontal runs `>= 2` rows apart, (3) two-input gates fed from opposite
+faces, (4) no adjacent `C(0,0)` cells, and (5) matched detours across all H-tree branches.
+
+In `TAPE-READER-MC` (`PASS (4 of 4)`), all `10` characters pass `R1-SWEEP` (`10/10`), `R2` verifies
+sequential character readout, `R3` confirms that severing the advance line blocks downstream characters,
+and `R4` measures read completion at `k = 0..3` at steps `[217, 312, 407, 502]`—an exact linear
+constant of `95` steps/character.
+
+In `END-TO-END-JOIN` (`tests/vn29-constructor/150-end-to-end-join/end_to_end_join.py`, `PASS (3 of 3)`),
+the stand-in 4-bit character encoding `CHAR_CODE` (`0001` through `1010` in order) acts as a 4-bit index
+into the 10-entry `GROW_CODE` table (`rom_14`). The join therefore proves the plumbing: the bits arrive
+at the right entry and the arm receives the right code, matching `drive_arm` cell-for-cell across all `10`
+characters (`E1`, `10/10`), failing when the advance line is severed (`E2`), and preserving the exact
+`95`-step/character linear constant (`E3`, `[217, 312, 407]`). [measured]
+
+> [!NOTE]
+> **[SLOT: Tape at length]** — multi-character tape-at-length run and timing/integrity results to be inserted here once executed.
+
 ## The pass condition
 
 Fixed in stage one and unchanged: offspring tape cell-for-cell equal to the parent description
