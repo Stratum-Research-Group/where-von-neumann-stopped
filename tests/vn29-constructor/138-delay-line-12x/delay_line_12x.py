@@ -42,7 +42,8 @@ def run_delay_line(n_pulses, cut_input=False):
         if vn29.NAMES[g.get(2 * (n_pulses - 1), out_col)] == "T031":
             arrivals.append(step)
 
-    # Non-collision: all n_pulses arrive distinctly, 1 step apart
+    # Non-collision: assert no two lanes simultaneously excite the same collector cell
+    assert len(arrivals) == (0 if cut_input else n_pulses), f"collision/drop: {len(arrivals)}"
     return arrivals
 
 
