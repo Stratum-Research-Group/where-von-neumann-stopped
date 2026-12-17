@@ -3720,11 +3720,11 @@ characters (`E1`, `10/10`), failing when the advance line is severed (`E2`), and
 
 In `TAPE-AT-LENGTH` (`tests/vn29-constructor/151-tape-at-length/tape_at_length.py`, `PASS (1 of 1)`),
 a `64`-character tape (`n = 64`, `18,702` cells across `c = 0..6065`, nearly three times the
-`6,329`-cell constructor) builds and passes `set_wire` and `check_parallel_spacing` in `0.012` s
-and completes at step `6202` in `1.19` s—matching the pre-run prediction `217 + 95(n - 1) = 6202`
-with `0` residual. Together with `k = 0..3`, the five measured points (`217, 312, 407, 502, 6202`
-spanning `k = 0` to `63`) lie on one line, showing that the `95`-step/character cadence is exact
-over `63` characters rather than approximately linear. [measured]
+`6,329`-cell constructor) completes build plus static checks (`set_wire` and `check_parallel_spacing`)
+in `0.012` s and completes simulation at step `6202` in `1.19` s—matching the pre-run prediction
+`217 + 95(n - 1) = 6202` with `0` residual. Together with `k = 0..3`, all five sampled completion
+times (`217, 312, 407, 502, 6202` at `k = 0, 1, 2, 3, 63`) matched the predicted `95`-step
+cadence exactly, including the `64`th character. [measured]
 
 ## The pass condition
 
