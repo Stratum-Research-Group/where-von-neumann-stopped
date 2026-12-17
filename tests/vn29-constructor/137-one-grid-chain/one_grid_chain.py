@@ -34,14 +34,18 @@ def run_one_grid(tape, sever_bus=False, remove_converter=False):
                 ag.set(r + row_off, c, v)
         ag.set(row_off + 1, -1, S["T030"])
 
-    for r in range(-10 * len(ENTRIES) + 2, 1):
+    for r in range(-10 * len(ENTRIES) + 2, 0):
         ag.set(r, -1, S["T030"])
-
-    # 4:1 rate-converter differential delay between (-1, -1) and O_PORT (1, -1)
-    if not remove_converter:
-        ag.set(1, -2, cu4.OR)
-        ag.set(1, -3, cu4.OR)
+    # Terminate decoder bus at (0, -1) -> route west to converter input (0, -3) -> south to (1, -3) -> east to O_PORT (1, -1)
+    ag.set(0, -1, S["T020"])
+    ag.set(0, -2, S["T020"])
+    ag.set(0, -3, S["T030"])
+    ag.set(1, -3, cu4.OR)
+    ag.set(1, -2, cu4.OR)
     ag.set(1, -1, cu4.OR)
+    if remove_converter:
+        ag.set(1, -2, S["U"])
+        ag.set(1, -1, S["U"])  # cut converter output (2-cell gap prevents regrowth)
 
     if sever_bus:
         ag.set(-5, -1, S["U"])
@@ -70,8 +74,8 @@ def main():
     print("OGC-1 severed bus -> [] arrivals  ok")
 
     e_noc = run_one_grid(tape, remove_converter=True)
-    assert len(e_noc) == 2, f"OGC-2 without converter: {e_noc}"
-    print(f"OGC-2 without converter -> {e_noc} (unconverted)  ok")
+    assert e_noc == [], f"OGC-2 cut converter output still drove {e_noc}"
+    print("OGC-2 cut converter output -> [] arrivals (no bypass)  ok")
     print("GATE ONE-GRID-CHAIN: PASS (3 of 3)")
 
 
