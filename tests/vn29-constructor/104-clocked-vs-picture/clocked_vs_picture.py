@@ -12,7 +12,7 @@ import vn29
 
 S = {v: k for k, v in vn29.NAMES.items()}
 N_TILES = 175
-PITCH = 25
+PITCH = 26
 
 
 def run_clocked_offspring(tape):
@@ -38,7 +38,7 @@ def run_clocked_offspring(tape):
 
     assert all(v != S["T001"] for v in g.cells.values()), "planted T001 found"
     g.set(0, -1, S["T001"])
-    for _ in range(4600):
+    for _ in range(4800):
         g.step()
     return [vn29.NAMES[g.get(-2, k * PITCH + 6)] for k in range(N_TILES)]
 

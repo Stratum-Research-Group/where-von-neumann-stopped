@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""BUS-TO-TILES-175: 1 root pulse -> 175 quiescent latches at pitch 25 (0 planted T001s)."""
+"""BUS-TO-TILES-175: 1 root pulse -> 175 quiescent latches at pitch 26 (predicted 7 + 27*k)."""
 import os
 import sys
 
@@ -12,7 +12,8 @@ import vn29
 
 S = {v: k for k, v in vn29.NAMES.items()}
 N_TILES = 175
-PITCH = 25
+PITCH = 26
+PREDICTED = [7 + 27 * k for k in range(N_TILES)]
 
 
 def run_bus_to_tiles(sever_col=None):
@@ -41,7 +42,7 @@ def run_bus_to_tiles(sever_col=None):
     outputs = [(-2, k * PITCH + 2) for k in range(N_TILES)]
     fired = [None] * N_TILES
     t001 = S["T001"]
-    for step in range(1, 4600):
+    for step in range(1, 4800):
         g.step()
         for k, pos in enumerate(outputs):
             if fired[k] is None and g.get(*pos) == t001:
@@ -51,11 +52,10 @@ def run_bus_to_tiles(sever_col=None):
 
 def main():
     f0 = run_bus_to_tiles()
-    assert all(x is not None for x in f0), f"BTT-0 missed {sum(x is None for x in f0)} tiles"
-    assert all(f0[i] < f0[i + 1] for i in range(N_TILES - 1)), "BTT-0 out of order"
-    print(f"BTT-0 1 root pulse -> 175/175 quiescent latches fired in order ({f0[0]}..{f0[-1]})  ok")
+    assert f0 == PREDICTED, f"BTT-0 mismatch: {[(i,a,b) for i,(a,b) in enumerate(zip(f0, PREDICTED)) if a != b][:5]}"
+    print(f"BTT-0 1 root pulse -> 175/175 quiescent latches fired at predicted 7+27*k ({f0[0]}..{f0[-1]})  ok")
 
-    sever_col = 87 * PITCH + 12
+    sever_col = 87 * PITCH + 13
     f1 = run_bus_to_tiles(sever_col=sever_col)
     assert f1[:88] == f0[:88], "BTT-1 upstream tiles altered"
     assert all(x is None for x in f1[88:]), "BTT-1 downstream tiles fired"

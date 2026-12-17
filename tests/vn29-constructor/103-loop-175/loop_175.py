@@ -12,7 +12,7 @@ import vn29
 
 S = {v: k for k, v in vn29.NAMES.items()}
 N_TILES = 175
-PITCH = 25
+PITCH = 26
 
 
 def run_loop_175(tape):
@@ -40,7 +40,7 @@ def run_loop_175(tape):
     g.set(0, -1, S["T001"])  # single root pulse
 
     targets = [(-2, k * PITCH + 6) for k in range(N_TILES)]
-    for _ in range(4600):
+    for _ in range(4800):
         g.step()
     return [1 if g.get(*pos) != S["U"] else 0 for pos in targets]
 
