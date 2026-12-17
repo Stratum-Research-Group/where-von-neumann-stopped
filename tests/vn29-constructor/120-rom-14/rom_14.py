@@ -56,9 +56,11 @@ def main():
     for name, code in cu4.GROW_CODE.items():
         got, done_step = run_rom_entry(code)
         assert done_step is not None, f"ROM14-0 {name}: done line did not fire"
+        # Verify exact pulse count matches GROW_CODE[name].count("1")
+        assert got.count("1") == code.count("1"), f"ROM14-0 {name}: pulse count {got.count('1')} != {code.count('1')}"
         seen[name] = (got, done_step)
     assert len(set(seen.values())) == len(cu4.GROW_CODE), "ROM14-0 collision between GROW_CODE entries"
-    print(f"ROM14-0 {len(cu4.GROW_CODE)}/{len(cu4.GROW_CODE)} distinct (train, done_step) pairs emitted on grid  ok")
+    print(f"ROM14-0 {len(cu4.GROW_CODE)}/{len(cu4.GROW_CODE)} distinct (train, done_step) pairs with exact pulse counts  ok")
 
     # ROM14-1: flip 1 tap in T020's ROM -> wrong train
     t020 = cu4.GROW_CODE["T020"]
