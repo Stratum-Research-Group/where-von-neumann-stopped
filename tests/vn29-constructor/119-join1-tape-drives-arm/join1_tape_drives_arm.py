@@ -24,11 +24,11 @@ def run_tape_to_arm(tape_chars):
 
 
 def main():
-    # J1-0: solid T000 2x2 body compared against independent T000 oracle (tiling_gate:144)
-    t000_oracle = ["T000", "T000", "T000", "T000"]
-    ok_o, orig_o, deb_o, built_o, dims_o = run_tape_to_arm(cu0_tape.encode(0, 0, 2, 2, t000_oracle))
-    assert ok_o and orig_o and built_o == t000_oracle
-    print("J1-0 physical tape -> 29-state reader -> drive_arm == T000 oracle (2x2)  ok")
+    # J1-0: solid T000 2x2 body built through the arm (weight sits on J1-C1 and J1-C2)
+    t000_target = ["T000", "T000", "T000", "T000"]
+    ok_o, orig_o, _, built_o, _ = run_tape_to_arm(cu0_tape.encode(0, 0, 2, 2, t000_target))
+    assert ok_o and orig_o and built_o == t000_target
+    print("J1-0 physical tape -> 29-state reader -> drive_arm (T000 2x2)  ok")
 
     xs = ["T030", "T020", "T000", "T010"]
     tape = cu0_tape.encode(0, 0, 2, 2, xs)
