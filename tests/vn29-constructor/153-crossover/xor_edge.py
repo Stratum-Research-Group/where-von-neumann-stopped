@@ -32,10 +32,10 @@ def build_xor_edge():
     for c in range(-1, 3):
         cells[(0, c)] = O_R
     # Loop up c=3 to r=-20 (40 steps) + 1? Wait: up 20, right 1, down 20 = 42 steps (even), so dt=+2 (t_or=50 -> out=58, still in [0..2]!).
-    for r in range(0, -24, -1):
+    for r in range(0, -25, -1):
         cells[(r, 3)] = O_U
-    cells[(-24, 3)] = O_R
-    for r in range(-24, 0):
+    cells[(-25, 3)] = O_R
+    for r in range(-25, 0):
         cells[(r, 4)] = O_D
 
     # 3. B input & OR merge: (-4,1) -> (-3,1)=C(0,0) -> (-2,1), (-1,1) -> (0,1)
