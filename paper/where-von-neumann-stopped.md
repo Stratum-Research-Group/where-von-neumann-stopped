@@ -1646,10 +1646,7 @@ these gates. Three of the four are measured counts over every case in their clas
 bounded search, and it is labelled as a bound throughout.
 
 It also states where the bound stops, because an earlier version of this chapter did not and drew a
-conclusion the book contradicts. Von Neumann's machine does not need a second read. His CU faces the
-opposite problem, that tape characters arrive freely timed while the arm needs rigidly timed pulses,
-and his answer, on pp.281-283, is a static-to-dynamic conversion: read a character once, hold it in a
-periodic pulser, and emit it rigidly as often as needed. Burks gives two designs for it. Nothing in
+conclusion the book contradicts. Burks's Chapter 5 speculation (pp.281-283, completing von Neumann's manuscript) faces the opposite problem, that tape characters arrive freely timed while the arm needs rigidly timed pulses, and his answer is a static-to-dynamic conversion: read a character once, hold it in a periodic pulser (`PP(1)`), and emit it rigidly as often as needed. Burks gives two designs for it, including Figure 53's four-channel graded-delay merge. Note that the book's coded channel (Figs. 27-30) is a shared one-cell bus with a decoder per codeword, whereas our lane merge is a graded-delay merge of separate lanes with no shared bus and no decoder contention. Nothing in
 the machine is read twice.
 
 So the four closures below are closures of a direct read. They bound what a lattice of these gates can
@@ -2930,8 +2927,7 @@ C11, T001, C11. The output is a held level because a frozen excited confluent, G
 along, not because anything circulates. G2 is (1,12) at T130 and stays 0, which matters: a 1 there
 would kill G3 and the block would lose its output. [measured]
 
-So the organ is called a periodic pulser and its latched state is a stationary configuration, and the
-name and the measurement disagree. That is worth saying rather than smoothing over. Nothing inside a
+By von Neumann's definition (p.163), a periodic pulser `PP(i1...in)` of order 1 emits a single `1` every step while on; a frozen confluent holding a level is precisely that, so the name and the measurement agree. Nothing inside a
 latched PP(1) can supply a period to tap, so a counter's period has to be owned by an organ that has
 one, and in this paper that organ is the ordinary loop of the section above, with period
 perimeter + 1. The 11111 sequence comes from a static configuration, delivered when the block is
@@ -3692,7 +3688,7 @@ this whole part is that it is a compute problem, and it is not.
 CU is design, not transcription. Section 5.2 of the book specifies behaviour: a coordinate system
 with an origin, a secondary automaton occupying a rectangle of width a = alpha and height b = beta at (x1, y1), and
 the arm's operations described as sequences of stimuli. The algorithm of chapter 25 says what those
-sequences must be and when. What is not printed is the cell-level machine that reads the description
+sequences must be and when. What is not printed is the cell-level realisation of Burks's block-level machine (pp.281-285, Fig. 53) that reads the description
 tape, computes x1, y1, alpha and beta, and emits the sequences. (The clock is the part of the controller that now exists; any layout putting the selector and the tape unit on one grid must lay data slots from column 100 at pitch 26, because the 28-column scanner frame collides at pitch 25.)
 
 So the missing organ is a controller, and its specification is unusually good for a design job: it
