@@ -85,5 +85,6 @@ Status at 23:47 (constructor mechanical half closed). TILE-WRITE-ONE (`38d5612`,
 9. **Claims & explicit non-claims:**
    - **Claimed (measured):** exhaustive `2x2` (`10,000/10,000`) and `3x2` (`1,000,000/1,000,000`) quiescent arm universality; `175`-tap `CLOCK-BUS-175` (`c271156`, `4..4528`); `BUS-TO-TILES-175` (`4806345`, `0` planted `T001`s); `BUS-READOUT-175` (`0ba8d9f`, `175/175`); `LOOP-175` (`4b088fe`, `175/175`); `FIVE-PLANES-875` (`40cbd60`, `875/875`); `CHILD-SELF-START` (`95e34f9`); `SECOND-GEN-REPRO` (`b2cbddd`); `PROGRAM-TAPE-6499` (`2187d38`); `LEGAL-TAPE-6499` (`4916d21`).
    - **Explicitly not claimed:** bodies with excited `t=0` content, exhaustive `4x4` (`10^16` space, sampled `n=300`), and full-scale `6,499`-char end-to-end 29-state tape equality.
+10. **Control cell write & scaffolding item:** Control-cell write uses the 1-bit clock + demux architecture (`MINIMAL-CONTROLLER` `5f67f72`, erase before write); the "shrink tape scaffolding from 74/89" item is overtaken by the `84 to 86` of `89` (`95%` overhead) correction.
 
 **Explicitly not claimed yet:** full-scale $\alpha \times \beta$ body construction, full-scale starting-stimulus injection, and 875-cell tape equality do not exist yet (the body and injection exist and pass at `2x2`, `3x2`, and `4x4` in `cu4_repro_small.py` at `32e1d85`).
