@@ -3692,11 +3692,10 @@ this whole part is that it is a compute problem, and it is not.
 ## The gap
 
 CU is design, not transcription. Section 5.2 of the book specifies behaviour: a coordinate system
-with an origin, a secondary automaton occupying a rectangle of width a and height b at (x1, y1), and
+with an origin, a secondary automaton occupying a rectangle of width a = alpha and height b = beta at (x1, y1), and
 the arm's operations described as sequences of stimuli. The algorithm of chapter 25 says what those
 sequences must be and when. What is not printed is the cell-level machine that reads the description
-(the clock is the part of the controller that now exists; any layout putting the selector and the tape unit on one grid must lay data slots from column 100 at pitch 25, because the 25-column scanner frame collides with the selector at slot 0).
-tape, computes x1, y1, alpha and beta, and emits the sequences.
+tape, computes x1, y1, alpha and beta, and emits the sequences. (The clock is the part of the controller that now exists; any layout putting the selector and the tape unit on one grid must lay data slots from column 100 at pitch 26, because the 28-column scanner frame collides at pitch 25.)
 
 So the missing organ is a controller, and its specification is unusually good for a design job: it
 has an input format, an output format, an algorithm in four steps, and two of its operations
