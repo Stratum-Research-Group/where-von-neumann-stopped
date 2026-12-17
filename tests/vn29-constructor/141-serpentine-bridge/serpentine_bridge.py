@@ -13,19 +13,23 @@ import vn29
 S = {v: k for k, v in vn29.NAMES.items()}
 
 
+def build_onto(g, origin=(0, 0), n_pulses=4):
+    """Lay SERPENTINE-BRIDGE onto `g` shifted by `origin`."""
+    r0, c0 = origin
+    max_delay = 12 * (n_pulses - 1)
+    out_col = c0 + max_delay + 1
+    for k in range(n_pulses):
+        r = r0 + k * 2
+        for c in range(c0 + 12 * k, out_col):
+            g.set(r, c, S["T000"])
+    for r in range(r0, r0 + 2 * (n_pulses - 1) + 1):
+        g.set(r, out_col, S["T030"])
+    return max_delay, out_col
+
+
 def run_serpentine(n_pulses, cut_input=False):
     g = vn29.Grid()
-    # Folded serpentine: each lane k (0..n_pulses-1) has 6 cols east + 6 cols west = 12*k*1
-    # i.e. lane k starts at col 12*k on row k*2, goes east to out_col = 12*(n_pulses-1)+1
-    # and merges onto vertical T030 collector at out_col, exiting at (2*(n_pulses-1), out_col).
-    max_delay = 12 * (n_pulses - 1)
-    out_col = max_delay + 1
-    for k in range(n_pulses):
-        r = k * 2
-        for c in range(12 * k, out_col):
-            g.set(r, c, S["T000"])
-    for r in range(2 * (n_pulses - 1) + 1):
-        g.set(r, out_col, S["T030"])
+    max_delay, out_col = build_onto(g, origin=(0, 0), n_pulses=n_pulses)
 
     arrivals = []
     feed_steps = {1 + 13 * k: k for k in range(n_pulses)}

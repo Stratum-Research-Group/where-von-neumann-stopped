@@ -12,6 +12,15 @@ import cu0_tape
 import cu4_repro_small as cu4
 
 
+def build_onto(ag, x1=0, sever_wire=False):
+    """Lay arm origin_tip at `x1` onto `ag`."""
+    ag.set(0, x1, cu4.SR)
+    ag.set(0, x1 + 1, cu4.SR)
+    ag.set(1, x1, cu4.OR)
+    ag.set(1, x1 + 1, cu4.OU)
+    ag.set(1, x1 - 1, cu4.U if sever_wire else cu4.OR)
+
+
 def run_growth(x1, sever_wire=False):
     seq = "1100011001101011100"  # v_adv_O: grows new cell(s) north of origin_tip
     # Reference: drive_arm at x1=0 (origin_tip shifted to x1)

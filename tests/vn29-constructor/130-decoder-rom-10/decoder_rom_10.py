@@ -20,30 +20,35 @@ ENTRIES = list(cu4.GROW_CODE.keys())
 CODE_BY_BITS = {tuple(cu0_tape.encode_char(ch)): idx for idx, ch in enumerate(ENTRIES)}
 
 
-def run_decoder_rom_10(ch, sever_bus=False):
-    ag = cu4.ActiveGrid({(0, 0): cu4.SR, (0, 1): cu4.SR, (1, 0): cu4.OR, (1, 1): cu4.OU})
+def build_onto(ag, origin=(0, 0), ch="T020", sever_bus=False):
+    """Lay DECODER-ROM-10 onto `ag` shifted by `origin`."""
+    r0, c0 = origin
     max_span = 0
     for idx, name in enumerate(ENTRIES):
         g_rom, _, span = rom_14.build_rom_grid(cu4.GROW_CODE[name])
         max_span = max(max_span, span)
-        row_off = -10 * (idx + 1)
+        row_off = r0 - 10 * (idx + 1)
         for (r, c), v in g_rom.cells.items():
             if (r, c) != (0, -1):
-                ag.set(r + row_off, c, v)
-        ag.set(row_off + 1, -1, S["T030"])
+                ag.set(r + row_off, c + c0, v)
+        ag.set(row_off + 1, c0 - 1, S["T030"])
 
-    # Shared output bus down col -1 to persistent O_PORT (1, -1)
-    for r in range(-10 * len(ENTRIES) + 2, 1):
-        ag.set(r, -1, S["T030"])
-    ag.set(1, -1, cu4.OR)
+    for r in range(r0 - 10 * len(ENTRIES) + 2, r0 + 1):
+        ag.set(r, c0 - 1, S["T030"])
     if sever_bus:
-        ag.set(-5, -1, S["U"])
+        ag.set(r0 - 5, c0 - 1, S["U"])
 
-    # Select ROM row from 5-bit tape word
     sel_idx = CODE_BY_BITS[tuple(cu0_tape.encode_char(ch))]
-    sel_row = -10 * (sel_idx + 1)
-    ag.set(sel_row, -1, S["T000"])
-    ag.set(sel_row, -2, S["T001"])
+    sel_row = r0 - 10 * (sel_idx + 1)
+    ag.set(sel_row, c0 - 1, S["T000"])
+    ag.set(sel_row, c0 - 2, S["T001"])
+    return max_span
+
+
+def run_decoder_rom_10(ch, sever_bus=False):
+    ag = cu4.ActiveGrid({(0, 0): cu4.SR, (0, 1): cu4.SR, (1, 0): cu4.OR, (1, 1): cu4.OU})
+    max_span = build_onto(ag, origin=(0, 0), ch=ch, sever_bus=sever_bus)
+    ag.set(1, -1, cu4.OR)
 
     exc = []
     for step in range(1, 3 * max_span + 10 * len(ENTRIES) + 20):
