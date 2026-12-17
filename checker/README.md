@@ -73,13 +73,15 @@ def some_claim():
 
 ## What CHK-1 carries
 
+Here `proved` means exhaustion over a finite domain with the count printed.
+
 | claim | paper | earned | why |
 |---|---|---|---|
 | `e0.closure` | proved | proved | all 22^5 = 5,153,632 E0-free neighbourhoods visited, 0 successors in E0 |
 | `ch9.chaining-rule` | proved | proved | the invariant from the rule over all 2 colours x 4 headings; all five table rows obey the parity rule |
 | `ch9.offset-provenance` | measured | measured | one gate body is in the repository (the drawn AND): its offset is derived from the body and the gate runs at that entry |
 | `counter.period-law` | measured | measured | loop period 2(w+h)-3 at seven sizes; the switch at L_fwd+L_ret+20 measured on both sides at N = 1, 2, 3, 4 |
-| `vn29.table` | measured | proved | all 29^5 = 20,511,149 tuples have a successor; the book's nine printed rows reproduce 9 for 9 |
+| `vn29.table` | proved | proved | all 29^5 = 20,511,149 tuples have a successor; the book's nine printed rows reproduce 9 for 9 |
 
 Two of the five disagree with the paper's own badge, and both are reported as findings
 rather than fixed here: `vn29.table` is under-claimed (the table is exhaustive, not
