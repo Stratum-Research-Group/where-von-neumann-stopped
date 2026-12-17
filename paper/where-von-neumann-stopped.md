@@ -3724,9 +3724,7 @@ At the best measured rate, a machine the size of Nobili and Pesavento's 6,329-ce
 extension, not von Neumann's 29-state rule) at period 6.34e10 is 4.0e14 cell-steps (body-only
 arithmetic, so the 4.0e14 projection is against their machine rather than ours), which is 4.1 years of wall clock. The 4.0e14 cell-steps is their machine's period on their machine's body, and the wall clock quoted for it below is a bound on that run rather than a runtime for this one. This machine's own cost is set by its opcode count: one opcode is 40 steps, a build at five arm operations per written cell is 162,475 opcodes or 6.5e6 steps, and at the assembled 648,428 cells that is 4.2e12 cell-steps, about 1.2 hours at the measured rate. Their period applied to this machine's cell count is 4.1e16 cell-steps, about 476 days. The opcode count is an assumption: nothing here measures how many operations a written cell costs, so the hour figure is an order of magnitude. (For comparison, Pesavento's tape as reported in
 Delahaye, *Pour la Science* 411, 2012, is 23 times its body at five cells per character, whereas
-our realised tape unit is 89 cells per character written — 578,416 cells (87 cells per character, 565,418 cells blank), or about 91 times the constructor body,
-about four times larger, because the 15x figure counts data cells alone and is not a buildable
-unit.) That is an upper bound on what this implementation needs and not a verdict: time doubling
+whereas our realised tape unit is 87 cells per character in steady state, 89 once a read's two cells are counted, or 578,416 cells, about 91 times the constructor body. The 15x figure that appears elsewhere counts data cells alone, 15 per character over 6,499 characters, 97,485 cells, and is not a buildable unit.) That is an upper bound on what this implementation needs and not a verdict: time doubling
 collapses exactly the empty space the offspring grows into, and that is where most of the work goes.
 
 The implementation benchmark is 18 runs, channels replicated by steps by block size, with the

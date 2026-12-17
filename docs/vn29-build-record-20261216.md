@@ -41,7 +41,7 @@ ERASE and WRITE set their latches and do nothing else yet. The ring is not close
 
 FULLSCALE-ASM does not reproduce, and the full-scale run is blocked on the sequencer rather than on the body.
 
-The tape scaffolding is 74 replicated cells out of every 89 per character. Dropping the readout rail is dead as an idea: the scan reads the rail cell itself, so with the rail removed the slot cannot be read at all.
+The tape scaffolding is 84 to 86 replicated cells out of every 89 per character (95% overhead; a character's own bits are 3 to 5 cells). Dropping the readout rail is dead as an idea: the scan reads the rail cell itself, so with the rail removed the slot cannot be read at all.
 
 ## Rules the day produced
 
