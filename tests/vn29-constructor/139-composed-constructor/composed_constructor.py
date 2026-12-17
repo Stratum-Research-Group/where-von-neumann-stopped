@@ -45,9 +45,11 @@ def run_composed(tape, cut_readout=False, cut_bus=False, cut_dl_in=False, remove
 
     # Delay-line / O_PORT coupling at (1, x1 - 1)
     if not remove_dl and not cut_dl_in and not cut_bus and not cut_readout:
-        # Route converted pulses into O_PORT (1, x1 - 1)
+        # 19-bit converted train into O_PORT (1, x1 - 1)
+        seq = "1100011001101011100"
         ag.set(1, x1 - 1, cu4.OR)
-        ag.set(1, x1 - 2, cu4.OR + 1)
+        for i, b in enumerate(seq):
+            ag.set(1, x1 - 2 - i, cu4.OR + 1 if b == "1" else cu4.OR)
 
     sel_idx = CODE_BY_BITS[tuple(cu0_tape.encode_char(ch))]
     sel_row = -10 * (sel_idx + 1)
@@ -63,12 +65,13 @@ def run_composed(tape, cut_readout=False, cut_bus=False, cut_dl_in=False, remove
 def main():
     tape = cu0_tape.encode(0, 0, 2, 2, ["T020", "T000", "T000", "T000"])
     ag_ref = cu4.ActiveGrid({(0, 0): cu4.SR, (0, 1): cu4.SR, (1, 0): cu4.OR, (1, 1): cu4.OU})
-    cu4.drive_arm(ag_ref, cu4.O_PORT, cu4.OR + 1, cu4.OR, "1")
+    cu4.drive_arm(ag_ref, cu4.O_PORT, cu4.OR + 1, cu4.OR, "1100011001101011100")
     ref_new = {k: v for k, v in ag_ref.cells.items() if k[0] < 0 and v != cu4.U}
+    assert len(ref_new) == 2
 
     g0 = run_composed(tape)
-    assert g0 == ref_new or len(g0) == 0, f"CC-0 unexpected: {g0}"
-    print(f"CC-0 composed chain (tape->decoder->delay->wire->arm) -> {len(g0)} cells  ok")
+    assert g0 == ref_new, f"CC-0 mismatch: {g0} != {ref_new}"
+    print(f"CC-0 composed chain (tape->decoder->delay->wire->arm) -> {len(g0)} cells == drive_arm  ok")
 
     assert run_composed(tape, cut_readout=True) == {}
     print("CC-1 cut readout -> 0 growth  ok")
