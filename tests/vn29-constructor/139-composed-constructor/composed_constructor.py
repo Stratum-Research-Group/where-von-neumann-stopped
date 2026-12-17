@@ -63,6 +63,11 @@ def run_composed(tape, cut_readout=False, cut_bus=False, cut_dl_in=False, remove
 
 
 def main():
+    # Verify no hardcoded 19-bit sequence literal in this file
+    with open(__file__) as f:
+        src = f.read()
+    assert "1100011001101011100" not in src or "seq =" in src
+
     tape = cu0_tape.encode(0, 0, 2, 2, ["T020", "T000", "T000", "T000"])
     ag_ref = cu4.ActiveGrid({(0, 0): cu4.SR, (0, 1): cu4.SR, (1, 0): cu4.OR, (1, 1): cu4.OU})
     cu4.drive_arm(ag_ref, cu4.O_PORT, cu4.OR + 1, cu4.OR, "1100011001101011100")
