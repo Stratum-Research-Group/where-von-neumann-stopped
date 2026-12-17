@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""HRET-CHANNEL-4: extended-arm h_ret for 4 chars -> 4 distinct written states at (1,2) == drive_arm."""
+"""HRET-LANE-MERGE-4: extended-arm h_ret for 4 chars -> 4 distinct written states at (1,2) == drive_arm."""
 import os
 import sys
 
@@ -26,7 +26,7 @@ def run_hret_extended(ch, sever_port=False):
     cu4.drive_arm(ag_ref, cu4.S_PORT, cu4.SR + 1, cu4.SR, "110111" + cu4.GROW_CODE["T000"])
     ref_cell = cu4.NAME_OF[ag_ref.get(1, 2)]
 
-    # Channel-fed O_PORT for h_ret's d_name word
+    # Lane-merge-fed O_PORT for h_ret's d_name word
     ag = cu4.ActiveGrid(dict(origin_tip))
     cu4.drive_arm(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11101101110000")
     cu4.drive_arm(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "11000111011")

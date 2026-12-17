@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DUAL-PORT-CHANNEL: O_PORT + S_PORT channels on one grid driving h_ret(g, d) == drive_arm."""
+"""DUAL-PORT-LANE-MERGE: O_PORT + S_PORT lane merges on one grid driving h_ret(g, d) == drive_arm."""
 import os
 import sys
 
@@ -24,7 +24,7 @@ def run_dual(g_name, d_name, sever_o=False, sever_s=False):
     cu4.drive_arm(ag_ref, cu4.S_PORT, cu4.SR + 1, cu4.SR, "110111" + cu4.GROW_CODE[g_name])
     ref = (cu4.NAME_OF[ag_ref.get(0, 2)], cu4.NAME_OF[ag_ref.get(1, 2)])
 
-    # Dual-port channel-fed on one grid
+    # Dual-port lane-merge-fed on one grid
     ag = cu4.ActiveGrid(dict(origin_tip))
     cu4.drive_arm(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11101101110000")
     cu4.drive_arm(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "11000111011")

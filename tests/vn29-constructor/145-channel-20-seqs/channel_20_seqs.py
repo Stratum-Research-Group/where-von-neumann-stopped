@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CHANNEL-20-SEQS: 20 sequences (2 ops x 10 GROW_CODE) on 17 shared lanes -> 0 diff, 0 crosstalk."""
+"""LANE-MERGE-20-SEQS: 20 sequences (2 ops x 10 GROW_CODE) on 17 shared lanes -> 0 diff, 0 crosstalk."""
 import os
 import sys
 
@@ -18,7 +18,7 @@ ENTRIES = [(op_name, pref, ch, pref + cu4.GROW_CODE[ch])
            for op_name, pref in OPS for ch in cu4.GROW_CODE.keys()]
 
 
-def build_channel_20(only_idx=None):
+def build_lane_merge_20(only_idx=None):
     g = vn29.Grid()
     max_c = len(ENTRIES) * 3 + 2
     for b in range(17):
@@ -37,7 +37,7 @@ def build_channel_20(only_idx=None):
 
 
 def run_seq(idx, only_self=False, cut_drop=None):
-    g, drops, max_c = build_channel_20(only_idx=idx if only_self else None)
+    g, drops, max_c = build_lane_merge_20(only_idx=idx if only_self else None)
     col = 3 * idx + 1
     seq = ENTRIES[idx][3]
     if cut_drop is not None:
@@ -62,7 +62,7 @@ def run_seq(idx, only_self=False, cut_drop=None):
 
 
 def main():
-    _, total_drops, _ = build_channel_20()
+    _, total_drops, _ = build_lane_merge_20()
     total_diff = 0
     for idx, (op_name, _, ch, seq) in enumerate(ENTRIES):
         s_all, _, pat, cross = run_seq(idx, only_self=False)
