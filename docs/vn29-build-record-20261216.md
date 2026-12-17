@@ -74,7 +74,7 @@ Status at 23:47 (constructor mechanical half closed). TILE-WRITE-ONE (`38d5612`,
 
 ## Summary for the paper (16 December 2026)
 
-1. **Character map:** 14 characters to settled states, 10 in a row predicted in advance and all 10 right (`8c670a7`), then all 14 in alternating-neighbor order (`94ae4a6`).
+1. **Character map & reader properties:** 14 characters to settled states, 10 in a row predicted in advance and all 10 right (`8c670a7`), then all 14 in alternating-neighbor order (`94ae4a6`). Two reader properties: (a) the marker bit is not checked (removing it silently decodes as `T100` rather than raising), and (b) reading is not idempotent (a 175-char read writes 175 cells at row `0` and clears 175 at row `-1`).
 2. **Four-phase machine on one grid:** Read, erase, write, advance, with a fresh reader showing each consumed tile empty (`U`).
 3. **Two design rules:** A held latch is a level and drives continuously (`50/50` steps); a written cell has to be released to settle (`C11 -> C00`) or it stays excited.
 4. **Gate and break discipline:** Five gates passed while proving nothing (`one_char_transcribe`, `moving_arm`, `fullscale` at `b2a561d`, `sequencer_4phase` as a 13-cell wire, `two_char_advance` as two separate grids), each caught by tracing the grid and requiring specific breaks.

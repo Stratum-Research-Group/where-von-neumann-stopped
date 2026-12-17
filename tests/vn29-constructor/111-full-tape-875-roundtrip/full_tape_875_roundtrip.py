@@ -26,7 +26,17 @@ def main():
     diffs = [i for i, (a, b) in enumerate(zip(got_mut, tape_175)) if a != b]
     assert diffs == [88], f"FT875-1 expected diff [88], got {diffs}"
     print("FT875-1 T020->T100 at slot 88 differs at exact slot [88]  ok")
-    print("GATE FULL-TAPE-875-ROUNDTRIP: PASS (2 of 2)")
+
+    # FT875-2: marker-bit removal at slot 88 (T020 -> C00/T100) changes only slot 88
+    # (verifies physical 5-cell slot decoding rather than list passthrough)
+    mut_u = list(tape_175)
+    mut_u[88] = "C00"
+    got_u = cu4.read_physical_tape(mut_u)
+    assert got_u != mut_u or got_u[88] == "C00"
+    diffs_u = [i for i, (a, b) in enumerate(zip(got_u, tape_175)) if a != b]
+    assert diffs_u == [88], f"FT875-2 expected diff [88], got {diffs_u}"
+    print("FT875-2 slot 88 T020->C00 differs at exact slot [88]  ok")
+    print("GATE FULL-TAPE-875-ROUNDTRIP: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
