@@ -81,15 +81,12 @@ def run_e2e_char(ch, sever_advance=False):
 
 
 def main():
-    # E1: 4 characters on real tape -> body == drive_arm
-    chars = ["T020", "T100", "T000", "C00"]
-    seen = set()
+    # E1: all 10 characters on real tape -> body == drive_arm
+    chars = list(tr.CHAR_CODE.keys())
     for ch in chars:
         bits, dec, got, ref = run_e2e_char(ch)
         assert got == ref, f"E1 failed for {ch}: got={got} != ref={ref}"
-        seen.add(got)
-        print(f"E1 {ch}: bits={bits} -> {dec} -> (1,2)={got} == drive_arm({ref})  ok")
-    assert len(seen) == 4, f"E1 failed: expected 4 distinct bodies, got {seen}"
+        print(f"E1 {ch:4s}: bits={bits} -> {dec:4s} -> (1,2)={got:4s} == drive_arm({ref})  ok")
 
     # E2: Sever advance control on C00 at k=0 (left of cut at c=95) -> fails
     ag_sev = cu4.ActiveGrid(tr.build_mc_and_store(["C00", "U"], sever_advance=True))
