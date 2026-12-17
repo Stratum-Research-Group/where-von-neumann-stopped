@@ -24,11 +24,16 @@ def run_tape_to_arm(tape_chars):
 
 
 def main():
+    # J1-0: solid T000 2x2 body compared against independent T000 oracle (tiling_gate:144)
+    t000_oracle = ["T000", "T000", "T000", "T000"]
+    ok_o, orig_o, deb_o, built_o, dims_o = run_tape_to_arm(cu0_tape.encode(0, 0, 2, 2, t000_oracle))
+    assert ok_o and orig_o and built_o == t000_oracle
+    print("J1-0 physical tape -> 29-state reader -> drive_arm == T000 oracle (2x2)  ok")
+
     xs = ["T030", "T020", "T000", "T010"]
     tape = cu0_tape.encode(0, 0, 2, 2, xs)
     ok, orig, deb, built, dims = run_tape_to_arm(tape)
-    assert ok and orig and deb == 0 and dims == (0, 0, 2, 2), f"J1-0 failed: {ok} {orig} {deb} {dims}"
-    print("J1-0 physical tape -> 29-state reader -> drive_arm/GROW_CODE (2x2, 0 debris)  ok")
+    assert ok and orig and deb == 0 and dims == (0, 0, 2, 2), f"J1-0b failed: {ok} {orig} {deb} {dims}"
 
     # Control 1: blank tape (all U) -> body differs
     blank_tape = cu0_tape.encode(0, 0, 2, 2, ["U", "U", "U", "U"])
@@ -57,13 +62,13 @@ def main():
     for _ in range(30):
         g.step()
     assert g.get(-2, 6) == S["U"], "J1-C3 removed wire still wrote"
-    print("J1-C3 removed readout->arm wire cell -> 0 writes  ok")
+    print("J1-C3 wire-cut on 10-cell CA fixture -> 0 writes (note: readout->arm in run_tape_to_arm is a Python call)  ok")
 
-    # Control 4: corrupt write position x1 on tape (0 -> 1) -> shifted body
+    # Control 4: corrupt write position x1 on tape (0 -> 1) -> assert body lands at x1=1 (cols 3..4)
     pos_tape = cu0_tape.encode(1, 0, 2, 2, xs)
-    _, _, _, _, pos_dims = run_tape_to_arm(pos_tape)
-    assert pos_dims[0] == 1 and pos_dims != dims, f"J1-C4 x1 not shifted: {pos_dims}"
-    print(f"J1-C4 corrupt x1 (0->1) -> body shifted to x1={pos_dims[0]}  ok")
+    ok_p, orig_p, deb_p, pos_built, pos_dims = run_tape_to_arm(pos_tape)
+    assert ok_p and orig_p and deb_p == 0 and pos_dims[0] == 1 and pos_built == xs, f"J1-C4 landing failed: {pos_dims}"
+    print(f"J1-C4 corrupt x1 (0->1) -> body landed at x1={pos_dims[0]} (cols 3..4)  ok")
     print("GATE JOIN-1: PASS (5 of 5)")
 
 
