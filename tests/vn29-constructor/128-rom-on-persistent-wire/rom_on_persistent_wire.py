@@ -24,8 +24,10 @@ def run_rom_persistent(ch, sever_wire=False):
         ag.set(r - 10, c, v)
     ag.set(-9, -1, S["T030"])
     for r in range(-8, 1):
-        ag.set(r, -1, S["U"] if (sever_wire and r == -5) else S["T030"])
+        ag.set(r, -1, S["T030"])
     ag.set(1, -1, cu4.OR)  # persistent O_PORT wire
+    if sever_wire:
+        ag.set(-5, -1, S["U"])  # remove wire cell from built grid
 
     exc = []
     for step in range(1, 3 * span + 30):
