@@ -10,11 +10,13 @@ REPO = os.environ.get(
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "lib"))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "130-decoder-rom-10"))
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "141-serpentine-bridge"))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "133-arm-growth-at-pos"))
 import arm_growth_at_pos
 import cu0_tape
 import cu4_repro_small as cu4
 import decoder_rom_10
+import serpentine_bridge
 
 
 def run_composed(tape, cut_readout=False, cut_bus=False, cut_wire=False):
@@ -26,6 +28,7 @@ def run_composed(tape, cut_readout=False, cut_bus=False, cut_wire=False):
 
     ag = cu4.ActiveGrid({})
     max_span = decoder_rom_10.build_onto(ag, origin=(0, 0), ch=ch, sever_bus=cut_bus)
+    serpentine_bridge.build_onto(ag, origin=(20, 0), n_pulses=4)
     arm_growth_at_pos.build_onto(ag, x1=x1, sever_wire=cut_wire)
     if cut_wire:
         ag.set(0, -1, cu4.U)
