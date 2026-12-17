@@ -57,9 +57,17 @@ def main():
     trains = {}
     for ch in ENTRIES:
         exc = run_decoder_rom_10(ch)
+        code = cu4.GROW_CODE[ch]
+        if code:
+            recon = ["0"] * len(code)
+            t0 = exc[0]
+            for k, t in enumerate(exc):
+                i = (t - t0 - k) // 4
+                recon[i] = "1"
+            assert "".join(recon) == code, f"DR10-0 {ch}: {''.join(recon)} != {code}"
         trains[ch] = exc
     assert len(set(trains.values())) == len(ENTRIES), f"DR10-0 collision: {trains}"
-    print(f"DR10-0 10/10 GROW_CODE characters emitted distinct trains on one fixed grid  ok")
+    print(f"DR10-0 10/10 GROW_CODE characters reconstructed to exact GROW_CODE[ch] on one fixed grid  ok")
 
     sev = run_decoder_rom_10("T020", sever_bus=True)
     assert sev == (), f"DR10-1 severed bus still drove {sev}"
