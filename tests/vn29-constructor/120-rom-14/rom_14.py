@@ -15,12 +15,10 @@ import vn29
 S = {v: k for k, v in vn29.NAMES.items()}
 
 
-def run_rom_entry(bits, flip_idx=None):
-    """Build a quiescent delay-line ROM for `bits` and trigger with 1 root pulse."""
+def build_rom_grid(bits, flip_idx=None):
+    """Build the quiescent delay-line ROM grid for `bits`."""
     g = vn29.Grid()
     n = len(bits)
-    # Row 0: eastbound spine (T000 spacers at odd cols, C00/T000 taps at even cols 2*i);
-    # Row 1: westbound data rail (T020); Row -1 at col 2*n: separate `done` line (T010)
     span = 2 * (n + 1) + 1
     for c in range(span):
         if c == 2 * n:
@@ -37,6 +35,12 @@ def run_rom_entry(bits, flip_idx=None):
     g.set(-1, 2 * n, S["T010"])  # separate done line
     g.set(1, -1, S["T020"])
     g.set(0, -1, S["T001"])  # single trigger pulse
+    return g, n, span
+
+
+def run_rom_entry(bits, flip_idx=None):
+    """Build a quiescent delay-line ROM for `bits` and trigger with 1 root pulse."""
+    g, n, span = build_rom_grid(bits, flip_idx=flip_idx)
 
     out_col = -1
     train = []
