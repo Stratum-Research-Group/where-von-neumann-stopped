@@ -56,8 +56,14 @@ def main():
     for name, code in cu4.GROW_CODE.items():
         got, done_step = run_rom_entry(code)
         assert done_step is not None, f"ROM14-0 {name}: done line did not fire"
-        # Verify exact pulse count matches GROW_CODE[name].count("1")
-        assert got.count("1") == code.count("1"), f"ROM14-0 {name}: pulse count {got.count('1')} != {code.count('1')}"
+        # Reconstruct bitstring from arrival steps (each spacer=2, each C00 tap adds +1)
+        pulses = [idx for idx, ch in enumerate(got) if ch == "1"]
+        recon = ["0"] * len(code)
+        for k, t in enumerate(pulses):
+            # First pulse arrives at t=3 (i=0); each i adds 4 steps (2 east + 2 west), each prior C00 adds +1
+            i = (t - 3 - k) // 4
+            recon[i] = "1"
+        assert "".join(recon) == code, f"ROM14-0 {name}: reconstructed {''.join(recon)} != {code}"
         seen[name] = (got, done_step)
     assert len(set(seen.values())) == len(cu4.GROW_CODE), "ROM14-0 collision between GROW_CODE entries"
     print(f"ROM14-0 {len(cu4.GROW_CODE)}/{len(cu4.GROW_CODE)} distinct (train, done_step) pairs with exact pulse counts  ok")
