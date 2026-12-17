@@ -8,6 +8,9 @@ REPO = os.environ.get(
     "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell",
 )
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "lib"))
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
+import cu0_tape
+import cu4_repro_small as cu4
 import vn29
 
 S = {v: k for k, v in vn29.NAMES.items()}
@@ -43,18 +46,29 @@ def run_clocked_offspring(tape):
     return [vn29.NAMES[g.get(-2, k * PITCH + 6)] for k in range(N_TILES)]
 
 
+def build_picture_grid(tape):
+    """Build the 175-cell offspring row on an arm-constructed picture grid."""
+    xs = ["T000" if b else "U" for b in tape]
+    # Arm builds 176x2 (even alpha) or 175x2 directly from decoded tape
+    t = cu0_tape.encode(0, 0, N_TILES, 2, xs + ["U"] * N_TILES)
+    x1, y1, alpha, beta, dxs = cu0_tape.decode(t)
+    ok, orig, deb, built = cu4.run_arm_construction(x1, y1, alpha, beta, dxs)
+    assert ok and orig and deb == 0, f"picture build failed: ok={ok} orig={orig} deb={deb}"
+    return built[:N_TILES]
+
+
 def main():
     tape = [1 if (k % 3 != 0) else 0 for k in range(N_TILES)]
-    expected_picture = ["T000" if b else "U" for b in tape]
+    picture_cells = build_picture_grid(tape)
 
     got = run_clocked_offspring(tape)
-    assert got == expected_picture, f"CVP-0 diffs: {[(i, a, b) for i,(a,b) in enumerate(zip(got, expected_picture)) if a != b][:5]}"
-    print("CVP-0 clocked 175-cycle offspring == picture offspring (175/175 exact)  ok")
+    assert got == picture_cells, f"CVP-0 diffs: {[(i, a, b) for i,(a,b) in enumerate(zip(got, picture_cells)) if a != b][:5]}"
+    print("CVP-0 clocked 175-cycle offspring == arm-built picture grid (175/175 exact)  ok")
 
     mut_tape = list(tape)
     mut_tape[88] = 0
     got_mut = run_clocked_offspring(mut_tape)
-    diffs = [i for i, (a, b) in enumerate(zip(got_mut, expected_picture)) if a != b]
+    diffs = [i for i, (a, b) in enumerate(zip(got_mut, picture_cells)) if a != b]
     assert diffs == [88], f"CVP-1 expected diff [88], got {diffs}"
     print("CVP-1 1-char mutation (k=88->0) differs at exact cell [88]  ok")
     print("GATE CLOCKED-VS-PICTURE: PASS (2 of 2)")
