@@ -3535,9 +3535,7 @@ This chapter establishes the first organ operation reproduced from the book, and
 other four are. The horizontal advance of the constructing arm was recovered from von Neumann's own
 printed stimulus sequence on p.274 and runs on the simulator. The other four operations CU must
 emit were reconstructed from the printed prose and the transition rule, and each is documented with
-the page it comes from and the test it passes. The vertical advance is the weakest of the four: it
-runs but does not reach the printed frames, and it is recorded as neither an organ failure nor a
-validation.
+the page it comes from and the test it passes. The vertical advance is the weakest of the five: from the three ports the figure crops it runs but does not reach the printed frames, and it is recorded as neither an organ failure nor a validation. Both frames are reached once the feed enters from outside the crop, which the section below establishes.
 
 The distinction is not bookkeeping. It is the difference between a sentence the paper can write and
 one it cannot: the arm's five operations were not all transcribed from Burks and executed, and a
@@ -3546,7 +3544,7 @@ paper that said so would be overstating the record by four operations.
 | operation CU emits | where the sequence is printed | class of evidence |
 | --- | --- | --- |
 | horizontal advance | p.274, in full: 11101101110000 | prose, confirmed by Fig. 45 once decoded. Solid, and reproduced |
-| vertical advance | only Fig. 46's symbol string; no prose sequence anywhere | figure only, and that figure's frames do not reproduce. Weakest of the five, and the operation CU emits most often |
+| vertical advance | only Fig. 46's symbol string; no prose sequence anywhere | figure only, and from the figure's three cropped ports its frames do not reproduce; both are reached from a feed outside the crop, below. Weakest of the five, and the operation CU emits most often |
 | horizontal retreat, gamma and delta | one instance, p.275: gamma = C gives 1101111111, with the substitution rule on p.281 | prose, but the figure is the wrong one |
 | vertical retreat, gamma and delta | no sequence printed; p.277 gives only its length, 47 | a length, not a sequence |
 | injection | Fig. 49 | unread |
