@@ -3718,8 +3718,10 @@ at the right entry and the arm receives the right code, matching `drive_arm` cel
 characters (`E1`, `10/10`), failing when the advance line is severed (`E2`), and preserving the exact
 `95`-step/character linear constant (`E3`, `[217, 312, 407]`). [measured]
 
-> [!NOTE]
-> **[SLOT: Tape at length]** — multi-character tape-at-length run and timing/integrity results to be inserted here once executed.
+In `TAPE-AT-LENGTH` (`tests/vn29-constructor/151-tape-at-length/tape_at_length.py`, `PASS (1 of 1)`),
+a `64`-character tape (`n = 64`, `18,702` cells across `c = 0..6065`) builds and passes `set_wire`
+and `check_parallel_spacing` in `0.012` s and completes at step `6202` in `1.19` s—matching the
+pre-run prediction `217 + 95(n - 1) = 6202` with `0` residual. [measured]
 
 ## The pass condition
 
