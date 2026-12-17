@@ -35,31 +35,28 @@ def main():
     origin_tip = {(0, 0): cu4.SR, (0, 1): cu4.SR, (1, 0): cu4.OR, (1, 1): cu4.OU}
     ag = cu4.ActiveGrid(dict(origin_tip))
 
-    def h_adv(use_wire=False):
-        if use_wire:
-            drive_via_wire(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11101101110000")
-        else:
-            cu4.drive_arm(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11101101110000")
-        cu4.drive_arm(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "11000111011")
+    def h_adv():
+        drive_via_wire(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11101101110000")
+        drive_via_wire(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "11000111011")
 
     def v_adv():
-        cu4.drive_arm(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "1100011001101011100")
-        cu4.drive_arm(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "1101111011")
+        drive_via_wire(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "1100011001101011100")
+        drive_via_wire(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "1101111011")
 
     def h_ret(g, d):
-        cu4.drive_arm(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "11110")
-        cu4.drive_arm(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11101110001")
-        cu4.drive_arm(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "110000110101" + cu4.GROW_CODE[d])
-        cu4.drive_arm(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "110111" + cu4.GROW_CODE[g])
+        drive_via_wire(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "11110")
+        drive_via_wire(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11101110001")
+        drive_via_wire(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "110000110101" + cu4.GROW_CODE[d])
+        drive_via_wire(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "110111" + cu4.GROW_CODE[g])
 
     def v_ret(g, d):
-        cu4.drive_arm(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "110011101011011")
-        cu4.drive_arm(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11100111011" + cu4.GROW_CODE[g])
-        cu4.drive_arm(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "1100011" + cu4.GROW_CODE[d])
-        cu4.drive_arm(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11011")
+        drive_via_wire(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "110011101011011")
+        drive_via_wire(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11100111011" + cu4.GROW_CODE[g])
+        drive_via_wire(ag, cu4.O_PORT, cu4.OR + 1, cu4.OR, "1100011" + cu4.GROW_CODE[d])
+        drive_via_wire(ag, cu4.S_PORT, cu4.SR + 1, cu4.SR, "11011")
 
-    h_adv(use_wire=True)
-    h_adv(use_wire=False)
+    h_adv()
+    h_adv()
     v_adv()
     v_adv()
     v_ret(xs[0], xs[1])
@@ -73,7 +70,7 @@ def main():
     assert all(ag.get(*k) == v for k, v in origin_tip.items()), "BDA-0 origin_tip damaged"
     allowed = set(coords) | set(origin_tip.keys())
     assert not any(v != cu4.U and k not in allowed for k, v in ag.cells.items()), "BDA-0 debris"
-    print(f"BDA-0 1st drive_arm (h_adv S_PORT) replaced by CA wire -> {built} == {built_ref}  ok")
+    print(f"BDA-0 all 24 drive_arm calls replaced by CA wires -> {built} == {built_ref}  ok")
     print("GATE BISECT-DRIVE-ARM: PASS (1 of 1)")
 
 
