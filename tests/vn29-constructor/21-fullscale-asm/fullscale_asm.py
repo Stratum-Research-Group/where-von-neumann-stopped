@@ -24,12 +24,16 @@ REPO = os.environ.get(
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
 sys.path.insert(1, os.path.join(REPO, "tests", "vn29-constructor", "07-clock-sizing-and-boundary"))
 sys.path.insert(2, os.path.join(REPO, "tests", "vn29-constructor", "149-tape-reader-mc"))
+sys.path.insert(3, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
+sys.path.insert(4, os.path.join(REPO, "tests", "vn29-constructor", "09-decoder-and-recognizer"))
 import cu4_repro_small as cu4
 import vn29
 import tape_reader_mc as tr
+import reader_b3_routed as rbr
+import decoder
 
 ARM_R = 50
-ARM_C = 10
+ARM_C = 30
 
 
 def config_identity(ch, sever_write):
@@ -62,26 +66,64 @@ def load_checkpoint(path, expected_ident):
 
 
 def build_single_grid(ch="T020", sever_write=False):
-    """Build tape, MC reader, PP1-STORE-4, and arm on ONE ActiveGrid at t=0."""
-    cells = tr.build_mc_and_store([ch], sever_advance=False)
+    """Build tape, MC reader, PP1-STORE-4 (rbr c0=-8, R_STORE_3=20), P(v_adv_O) sequencer, and arm."""
+    cells = rbr.build_routed([ch], attach_readout=True)
 
-    # Place arm origin_tip at (ARM_R, ARM_C) on the same ActiveGrid (disjoint from reader r <= 20)
+    # Layout bounds (disjoint):
+    #   R_TAPE / exit1_tap : r=-10..20, c=0..80
+    #   so_bus / j=0..2    : r=0..16,   c=-133..61
+    #   so_delay_3         : r=1..54,   c=-14..-13
+    #   pp1_3 (j=3)        : r=20..26,  c=-8..5
+    #   readout_gate       : r=22..24,  c=6..9
+    #   strobe_delay       : r=25..135, c=7..71
+    #   P(v_adv_O)         : r=40..53,  c=-10..28
+    #   arm                : r=50..51,  c=30..31
+    #   child_region       : r=49,      c=30..31
+
+    # On-grid ~283-step strobe delay into (24, 7) at c=70..71, returning west on r=27
+    cells[(27, 71)] = vn29.T(0, vn29.DIR_DOWN, 1)
+    for r in range(28, 135):
+        cells[(r, 71)] = tr.O_D
+    cells[(135, 71)] = tr.O_L
+    for r in range(135, 27, -1):
+        cells[(r, 70)] = tr.O_U
+    for c in range(70, 7, -1):
+        cells[(27, c)] = tr.O_L
+    cells[(27, 7)] = tr.O_U
+    cells[(26, 7)] = tr.O_U
+    cells[(25, 7)] = tr.O_U
+
+    # Place P(v_adv_O) sequencer feeding O_PORT (51, 9)
+    p_cells, in_pos, out_pos = decoder.build_pulser("1100011001101011100")
+    dr = (ARM_R + 1) - out_pos[0]
+    dc = (ARM_C - 2) - out_pos[1]
+    for (r, c), s in p_cells.items():
+        cells[(r + dr, c + dc)] = s
+    if sever_write:
+        cells.pop((ARM_R + 1, ARM_C - 2), None)
+    else:
+        cells[(ARM_R + 1, ARM_C - 1)] = cu4.OR
+
+    # Route readout (22, 9) -> (22, 72) -> (137, 72) -> (137, ic) -> in_pos (53, ic)
+    ir, ic = in_pos[0] + dr, in_pos[1] + dc
+    for c in range(10, 72):
+        assert (22, c) not in cells, f"Collision at (22, {c})"
+        cells[(22, c)] = tr.O_R
+    for r in range(22, 137):
+        assert (r, 72) not in cells, f"Collision at ({r}, 72)"
+        cells[(r, 72)] = tr.O_D
+    for c in range(72, ic, -1):
+        assert (137, c) not in cells, f"Collision at (137, {c})"
+        cells[(137, c)] = tr.O_L
+    for r in range(137, ir, -1):
+        assert (r, ic) not in cells, f"Collision at ({r}, {ic})"
+        cells[(r, ic)] = tr.O_U
+
+    # Place 4-cell arm at (50, 10)..(51, 11)
     cells[(ARM_R + 0, ARM_C + 0)] = cu4.SR
     cells[(ARM_R + 0, ARM_C + 1)] = cu4.SR
     cells[(ARM_R + 1, ARM_C + 0)] = cu4.OR
     cells[(ARM_R + 1, ARM_C + 1)] = cu4.OU
-
-    # Wire PP(1) store b_0..b_3 (at r=12, c0+13) down to arm O_PORT at (ARM_R+1, ARM_C)
-    # via a single merge rail at c=82 (unless sever_write cuts the write link at (ARM_R+1, 82))
-    for r in range(12, ARM_R + 2):
-        cells[(r, 82)] = tr.O_D
-    for c in range(82, ARM_C, -1):
-        if sever_write and c == ARM_C + 2:
-            continue
-        cells[(ARM_R + 1, c)] = tr.O_L
-    # Connect b_3 at (12, 79) -> (12, 82)
-    for c in range(80, 83):
-        cells[(12, c)] = tr.O_R
 
     return cu4.ActiveGrid(cells)
 
@@ -100,32 +142,40 @@ def run_single_grid(ch="T020", sever_write=False, steps=320, ckpt_dir=None, ckpt
             os.makedirs(ckpt_dir, exist_ok=True)
             save_checkpoint(ag, os.path.join(ckpt_dir, "ckpt_latest.json"), s, ident)
 
-    # Read child/arm-port region on the same ActiveGrid
-    child_state = cu4.NAME_OF[ag.get(ARM_R + 1, ARM_C + 2)]
+    # Read child region above arm at row 49: (49, 10) and (49, 11)
+    child_state = f"{cu4.NAME_OF[ag.get(ARM_R - 1, ARM_C)]},{cu4.NAME_OF[ag.get(ARM_R - 1, ARM_C + 1)]}"
     return ag, child_state
 
 
 def self_test():
-    # F1: Straight-through single-grid run
-    ag1, child1 = run_single_grid("T020", sever_write=False, steps=320)
-    assert child1 != "U", f"F1 failed: child region untouched ({child1})"
-    print(f"F1 single-grid T020 -> child({ARM_R+1},{ARM_C+2})={child1}  ok")
+    # F0: Store bits before rail (t=270)
+    ag_s0, _ = run_single_grid("T020", sever_write=False, steps=270)
+    assert rbr.read_bits(ag_s0) == [0, 1, 0, 0], f"F0 failed: T020 store={rbr.read_bits(ag_s0)}"
+    ag_s1, _ = run_single_grid("T030", sever_write=False, steps=270)
+    assert rbr.read_bits(ag_s1) == [0, 1, 0, 1], f"F0 failed: T030 store={rbr.read_bits(ag_s1)}"
 
-    # F2: Sever only the arm write link -> child region differs / fails
-    ag2, child2 = run_single_grid("T020", sever_write=True, steps=320)
-    assert child2 != child1, f"F2 failed: child={child2} == {child1} despite severed write link"
-    print(f"F2 sever write link -> child({ARM_R+1},{ARM_C+2})={child2} != {child1} (control failed)  ok")
+    # F1: Straight-through single-grid run (T030 writes child, T020 stays U, host silent after t=0)
+    ag1, child1 = run_single_grid("T030", sever_write=False, steps=900)
+    assert child1 == "T030,T020", f"F1 failed: child={child1}"
+    _, child_t020 = run_single_grid("T020", sever_write=False, steps=900)
+    assert child_t020 == "U,U", f"F1 failed: T020 wrote child ({child_t020})"
+    print(f"F1 single-grid T030 -> child(49,30..31)={child1} (T020={child_t020})  ok")
+
+    # F2: Sever only the sequencer->arm port -> child stays U,U
+    ag2, child2 = run_single_grid("T030", sever_write=True, steps=900)
+    assert child2 == "U,U", f"F2 failed: child={child2} despite severed sequencer"
+    print(f"F2 sever write link -> child(49,10..11)={child2} (control failed)  ok")
 
     # F3: Fresh-process kill & resume mid-write + identity verification
     with tempfile.TemporaryDirectory() as tmpdir:
         subprocess.run(
-            [sys.executable, __file__, "--char", "T020", "--steps", "160",
-             "--checkpoint-dir", tmpdir, "--checkpoint-every", "160"],
+            [sys.executable, __file__, "--char", "T030", "--steps", "450",
+             "--checkpoint-dir", tmpdir, "--checkpoint-every", "450"],
             check=True,
         )
         # Verify mismatched flags are rejected
         bad = subprocess.run(
-            [sys.executable, __file__, "--char", "T100", "--steps", "160",
+            [sys.executable, __file__, "--char", "T100", "--steps", "450",
              "--checkpoint-dir", tmpdir, "--resume"],
             capture_output=True, text=True,
         )
@@ -133,15 +183,15 @@ def self_test():
 
         # Resume with matching flags to 320
         subprocess.run(
-            [sys.executable, __file__, "--char", "T020", "--steps", "160",
+            [sys.executable, __file__, "--char", "T030", "--steps", "450",
              "--checkpoint-dir", tmpdir, "--resume"],
             check=True,
         )
         ag_resumed, step_r = load_checkpoint(
-            os.path.join(tmpdir, "ckpt_latest.json"), config_identity("T020", False)
+            os.path.join(tmpdir, "ckpt_latest.json"), config_identity("T030", False)
         ) if os.path.exists(os.path.join(tmpdir, "ckpt_latest.json")) else (None, 0)
         # Also run in-process resume to compare full ActiveGrid
-        ag_resumed2, child_r = run_single_grid("T020", sever_write=False, steps=160, ckpt_dir=tmpdir, resume=True)
+        ag_resumed2, child_r = run_single_grid("T030", sever_write=False, steps=450, ckpt_dir=tmpdir, resume=True)
         assert ag1.cells == ag_resumed2.cells, "F3 failed: resumed grid differs from straight-through"
         assert child_r == child1, f"F3 failed: {child_r} != {child1}"
         print(f"F3 fresh-process kill/resume + identity check: exact grid match ({len(ag1.cells)} cells)  ok")
