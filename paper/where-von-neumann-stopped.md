@@ -2701,6 +2701,31 @@ The ten quiescent states are closed under the rule. A cell in one of them, with 
 
 The proof is over the rule's whole input domain rather than a sample. The rule reads only a cell's four orthogonal neighbours, so the question reduces exactly to whether a single cell with quiescent neighbours can become excited, which is 10 self-states times 10^4 neighbourhoods, 100,000 inputs. None of them leaves the set or produces an excitation. As a check on the reduction, every configuration of a 2x2 box (10,000) and of a 1x5 box (100,000), stepped six times, also produced no excitation.
 
+## Only destruction suppresses a signal
+
+In this rule a signal can be passed, merged, delayed and combined, and it can be stopped in one way only: by
+destroying the cell that carries it. This was checked over the rule's whole transition table rather than sampled.
+For each of the 20 transmission and confluent states, each of the 21^4 neighbourhoods of inert, transmission or
+confluent cells, and each way of raising one neighbour's excitation from 0 to 1, the next state of the cell was
+compared before and after, 7,408,800 pairs in all. In 219,952 of them the cell stops being excited, and in every
+one of those it becomes U: a special transmission state killing an ordinary transmission state or a confluent, or
+an ordinary state killing a special one. In none does a surviving cell stop being excited because a neighbour became
+excited. [proved] (`RULE-MONOTONICITY`, `tests/vn29-constructor/153-crossover/rule_monotonicity_gate.py`, `2111389`)
+
+Two things follow, and one does not. There is no windowed or non-destructive inhibit, so any control logic that needs
+"this signal unless that one" has to destroy a cell and rebuild it. And a gate built that way can look reusable
+without being so: the inhibit gate of chapter 23 survives repeated use only because the cell it kills is T000, which
+is exactly what a lone pulse rebuilds, so the blocked token heals it. Checked over five consecutive trains, the
+target cell is destroyed and rebuilt during every inhibited train and never during a pass train, while its state
+at rest and the whole grid are identical to the start after each one. A test of the output, or of the cell at rest,
+cannot see this. [measured] (`INHIBIT-REUSE-PROBE`, `c58be21`)
+
+What does not follow is that the rule cannot compute. Confluent states are an AND over the cells pointing at them, so
+a level source that can be switched off, such as a PP(1) start-stop latch, does gate a pulse. The result bounds what
+control the rule expresses with a pulse and a gate; it does not bound what a machine built from latches can do. The
+scope of the check is the effect of excited neighbours on one cell for one step; it does not cover changes in which
+cells point where, or the construction path through U and the sensitised states, which is destructive anyway.
+
 ## What the sensitivity analysis adds
 
 The analysis is not decoration: it finds cases nobody thought to write. [measured]
@@ -5352,6 +5377,15 @@ reproduction: every gate here is a self-test inside one repository, on one machi
 ## What this chapter does not establish
 
 It does not establish offspring at full scale: the one full-scale run returned without any.
+It does not establish a handshake. Completion of an arm operation is not observed on the grid: the controller still
+starts the second train of an operation a measured distance after the first. The obstacle is not that the arm shows no
+sign of finishing. In a real 2 x 2 build (27 trains, 282 driven bits) the arm's persistent structure differs after every
+train and settles, after the last pulse, in 26 of 27, and stays put for 25 to 33 of the 32 settle ticks. But a quiescent
+cell emits nothing, so structure cannot be read by a pulse without perturbing the arm, and no cell is excited exactly once
+at the end of any train (0 of 27). What the arm does emit is activity that ends 2 to 7 ticks after the last drive pulse
+on the first 17 trains and runs through the whole settle on the last 10, with quiet gaps of at most 2 ticks inside it. Detecting its
+end is the same missing-pulse problem as detecting the end of the drive train, and by chapter 22 the rule offers no
+non-destructive inhibit to solve it with. [measured] (`arm_completion_probe.py`, `153-crossover/`)
 It does not establish that the reconstruction is the book's controller: it is a reconstruction of the
 behaviour the book specifies, not a transcription of cells the book prints, and the book's controller
 remains a block diagram. And it does not establish that the chain scales, because one opcode sequence
