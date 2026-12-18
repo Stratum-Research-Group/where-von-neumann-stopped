@@ -43,3 +43,25 @@ Notes for a later reader:
   (a confluent costs 3 steps against 1 for a wire cell, per `03-pulser-and-class-converter`) plus one extra cell on the
   readout run, but the two contributions were not separately measured.
 - The head cells are the arm's head advancing one row after a single `v_adv` train. They are not offspring.
+
+## `ongrid_vadv_gate.py`: timing before and after the clock rewire
+
+This gate has its own layout, separate from layouts A and B above. It was rewired from a calibrated delay to the
+measured clock slot (`arm_clock.py`: `SLOT = 38`, from `L_MAX 19`, `TAIL_MAX 11`, `P_MIN 24`, `MARGIN 8`).
+
+| quantity | before (`39815ce`) | after |
+|---|---|---|
+| S-train trigger delay behind the O-train trigger | 63 cells, re-measured on every run | `SLOT` = 38 cells, from `arm_clock.py`, never re-measured |
+| trigger-to-port latency, O / S | 73 / 61 (the 12 difference was absorbed into the 63) | 73 / 73, equalised by a 6-row bump in the S feed and checked by GV-0 |
+| O train starts at the port | t = 73 | t = 73 |
+| S train starts at the port | t = 124 (O start + 19 + 32 settle) | t = 111 (O start + SLOT) |
+| reference arm | `drive_arm` with a 32-tick settle after each train | `drive_arm` with `SLOT - len` settle, so trains start SLOT apart |
+| final grid outside the machinery | 6 cells, equals the reference | the same 6 cells; equals both the clocked reference and the settle-32 reference |
+| checks | 4 of 4 | 6 of 6 (adds latency equality, and a control that a too-short gap gives a wrong result) |
+
+The rewire touched only this gate. `fullscale_asm.py` (layout B) drives a single train from the readout and has no S-train or
+delay line, so none of its figures above change. Every gate in `153-crossover/` and `21-fullscale-asm/` was re-run after the
+rewire. Twelve pass with the same counts as before. Four fail, and for the reasons already recorded: `FULL-CHILD` (2 cells,
+6,329 required), `TILING-6329` (2 cells grown), `MISSING-PULSE-DETECTOR` (no inhibit primitive; see its docstring and chapter 22),
+and `post_read_loop_test.py`, whose intact run still leaves `('T020','U')` where `('T030','T020')` is asserted and has not been
+fixed.
