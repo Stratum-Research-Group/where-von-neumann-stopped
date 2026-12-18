@@ -54,8 +54,19 @@ def main():
     csev = (cu4.NAME_OF[ag_sev.get(49, 30)], cu4.NAME_OF[ag_sev.get(49, 31)])
     assert csev == ("U", "U"), f"Sever failed: {csev}"
 
-    print(f"TILING-6329: body={TARGET_BODY_CELLS} -> after_write={len(ag30.cells)}, T030={c30}, T020={c20}, sever={csev}")
-    print("GATE TILING-6329: PASS (3 of 3)")
+    # Negative control: 2-cell writer + 4,801 filler cells MUST fail the before/after child-region diff (newly_written == 2 != 6329)
+    import full_child_gate as fcg
+    ag_pad = build_tiled_6329("T030", sever_write=False)
+    before_pad = fcg.snapshot_child_region(ag_pad)
+    for _ in range(900):
+        ag_pad.step()
+    after_pad = fcg.snapshot_child_region(ag_pad)
+    newly_written_pad = {p: v for p, v in after_pad.items() if p not in before_pad or before_pad[p] != v}
+    assert len(newly_written_pad) == 2 and len(newly_written_pad) != TARGET_BODY_CELLS, (
+        f"Filler negative control unexpected: {len(newly_written_pad)}"
+    )
+    print(f"TILING-6329 filler negative control: newly_written={len(newly_written_pad)} != {TARGET_BODY_CELLS} (rejected as required)  ok")
+    print("GATE TILING-6329: PASS (4 of 4)")
 
 
 if __name__ == "__main__":
