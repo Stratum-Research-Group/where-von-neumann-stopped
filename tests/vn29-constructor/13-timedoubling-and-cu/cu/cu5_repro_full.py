@@ -11,8 +11,8 @@ Pass condition, stated before the run: offspring tape cell-for-cell equal to
 the parent description tape, no tolerance, the step recorded, reproduction by
 one command (chapter 26, lines 3657-3661).
 
-Status: REDUCED-SCALE CHAIN PASS (4/4); FULL-SCALE REPRODUCTION NOT RUN
-until the full-scale run completes.
+Status: REDUCED-SCALE CHAIN PASS (4/4); FULL-SCALE REPRODUCTION NOT ACHIEVED
+(the one full-scale run returned without offspring).
 
 Run:  python3 cu/cu5_repro_full.py
 """
@@ -69,8 +69,8 @@ def main():
     cu5_end_to_end_gate.main()
     return gate.refused("CU-5", "reproduction at scale",
                         "chapter 26, lines 3657-3661: the paper's pass condition",
-                        "Reduced-scale chain passed (4/4), but full-scale reproduction "
-                        "has not yet completed (NOT RUN).")
+                        "Reduced-scale chain passed (4/4). The one full-scale run returned "
+                        "without offspring (it advanced the arm head only); reproduction NOT ACHIEVED.")
 
 
 if __name__ == "__main__":
