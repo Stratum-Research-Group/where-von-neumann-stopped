@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
-"""FULLSCALE-ASM: Single-grid assembled constructor + distinct parent/offspring regions.
+"""ASM-HEAD-ADVANCE: single-grid assembly; the gate measures the arm head advancing (not offspring).
 
 One ActiveGrid, zero writes after t=0, zero Python drive_arm calls:
   - Parent tape on R_TAPE = -10, MC reader, PP1-STORE-4, and construction arm on the same grid.
   - Checkpoint/resume saves full ActiveGrid state + config identity hash (rejects mismatched flags).
   - Self-test:
-      F1: Straight-through run -> separate child region matches expected state.
-      F2: Sever arm write link only -> child region comparison fails.
-      F3: Fresh-process kill & resume mid-write -> exact grid & child match with straight-through.
+      F1: Straight-through run -> the two cells above the arm match the expected head advance.
+      F2: Sever arm write link only -> head-advance comparison fails.
+      F3: Fresh-process kill & resume mid-write -> exact grid & head match with straight-through.
 """
 import argparse
 import hashlib
@@ -78,7 +78,7 @@ def build_single_grid(ch="T020", sever_write=False):
     #   strobe_delay       : r=25..135, c=7..71
     #   P(v_adv_O)         : r=40..53,  c=-10..28
     #   arm                : r=50..51,  c=30..31
-    #   child_region       : r=49,      c=30..31
+    #   arm_head_advance : r=49,      c=30..31
 
     # On-grid ~283-step strobe delay into (24, 7) at c=70..71, returning west on r=27
     cells[(27, 71)] = vn29.T(0, vn29.DIR_DOWN, 1)
@@ -149,9 +149,9 @@ def run_single_grid(ch="T020", sever_write=False, steps=320, ckpt_dir=None, ckpt
             os.makedirs(ckpt_dir, exist_ok=True)
             save_checkpoint(ag, os.path.join(ckpt_dir, "ckpt_latest.json"), s, ident)
 
-    # Read child region above arm at row 49: (49, 10) and (49, 11)
-    child_state = f"{cu4.NAME_OF[ag.get(ARM_R - 1, ARM_C)]},{cu4.NAME_OF[ag.get(ARM_R - 1, ARM_C + 1)]}"
-    return ag, child_state
+    # Read the two cells above the arm origin: (49, 30) and (49, 31)
+    head_state = f"{cu4.NAME_OF[ag.get(ARM_R - 1, ARM_C)]},{cu4.NAME_OF[ag.get(ARM_R - 1, ARM_C + 1)]}"
+    return ag, head_state
 
 
 def self_test():
@@ -161,17 +161,17 @@ def self_test():
     ag_s1, _ = run_single_grid("T030", sever_write=False, steps=270)
     assert rbr.read_bits(ag_s1) == [0, 1, 0, 1], f"F0 failed: T030 store={rbr.read_bits(ag_s1)}"
 
-    # F1: Straight-through single-grid run (T030 writes child, T020 stays U, host silent after t=0)
-    ag1, child1 = run_single_grid("T030", sever_write=False, steps=900)
-    assert child1 == "T030,T020", f"F1 failed: child={child1}"
-    _, child_t020 = run_single_grid("T020", sever_write=False, steps=900)
-    assert child_t020 == "U,U", f"F1 failed: T020 wrote child ({child_t020})"
-    print(f"F1 single-grid T030 -> child(49,30..31)={child1} (T020={child_t020})  ok")
+    # F1: Straight-through single-grid run (T030 advances the arm head, T020 stays U, host silent after t=0)
+    ag1, head1 = run_single_grid("T030", sever_write=False, steps=900)
+    assert head1 == "T030,T020", f"F1 failed: head={head1}"
+    _, head_t020 = run_single_grid("T020", sever_write=False, steps=900)
+    assert head_t020 == "U,U", f"F1 failed: T020 advanced the arm head ({head_t020})"
+    print(f"F1 single-grid T030 -> head(49,30..31)={head1} (T020={head_t020})  ok")
 
-    # F2: Sever only the sequencer->arm port -> child stays U,U
-    ag2, child2 = run_single_grid("T030", sever_write=True, steps=900)
-    assert child2 == "U,U", f"F2 failed: child={child2} despite severed sequencer"
-    print(f"F2 sever write link -> child(49,10..11)={child2} (control failed)  ok")
+    # F2: Sever only the sequencer->arm port -> head stays U,U
+    ag2, head2 = run_single_grid("T030", sever_write=True, steps=900)
+    assert head2 == "U,U", f"F2 failed: head={head2} despite severed sequencer"
+    print(f"F2 sever write link -> head(49,30..31)={head2} (control failed)  ok")
 
     # F3: Fresh-process kill & resume mid-write + identity verification
     with tempfile.TemporaryDirectory() as tmpdir:
@@ -198,12 +198,12 @@ def self_test():
             os.path.join(tmpdir, "ckpt_latest.json"), config_identity("T030", False)
         ) if os.path.exists(os.path.join(tmpdir, "ckpt_latest.json")) else (None, 0)
         # Also run in-process resume to compare full ActiveGrid
-        ag_resumed2, child_r = run_single_grid("T030", sever_write=False, steps=450, ckpt_dir=tmpdir, resume=True)
+        ag_resumed2, head_r = run_single_grid("T030", sever_write=False, steps=450, ckpt_dir=tmpdir, resume=True)
         assert ag1.cells == ag_resumed2.cells, "F3 failed: resumed grid differs from straight-through"
-        assert child_r == child1, f"F3 failed: {child_r} != {child1}"
+        assert head_r == head1, f"F3 failed: {head_r} != {head1}"
         print(f"F3 fresh-process kill/resume + identity check: exact grid match ({len(ag1.cells)} cells)  ok")
 
-    print("GATE FULLSCALE-ASM: PASS (3 of 3)")
+    print("GATE ASM-HEAD-ADVANCE: PASS (3 of 3)")
 
 
 def main():
@@ -220,7 +220,7 @@ def main():
     if args.self_test:
         self_test()
     else:
-        _, child = run_single_grid(
+        _, head = run_single_grid(
             ch=args.char,
             sever_write=args.sever_write,
             steps=args.steps,
@@ -228,7 +228,7 @@ def main():
             ckpt_every=args.checkpoint_every,
             resume=args.resume,
         )
-        print(f"FULLSCALE-ASM char={args.char} steps={args.steps} -> child={child}")
+        print(f"ASM-HEAD-ADVANCE char={args.char} steps={args.steps} -> head={head}")
 
 
 if __name__ == "__main__":

@@ -3761,7 +3761,7 @@ cell: the 6,400-cell configuration took 831,473 cell-steps and 31.5 seconds. [me
 run is the tape, not the compute. A 6,400-cell configuration needs a 6,570-character tape, against a
 self-describing design that closes at 6,499 characters, 25,996 data bits and 32,495 cells for a
 6,329-cell constructor. The 6,329 is Nobili and Pesavento's published body, and it is the size the
-tape is built to describe. The constructor assembled in this repository is 1,528 cells. The
+tape is built to describe. The constructor assembled in this repository is 1,528 cells at `cf77519`. The
 description runs out before the arm does.
 
 The frontier is the arm, not the alphabet. An excited cell decays to its quiescent form in one step,
@@ -3848,7 +3848,7 @@ in `0.012` s and completes simulation at step `6202` in `1.19` s—matching the 
 `217 + 95(n - 1) = 6202` with `0` residual. Together with `k = 0..3`, all five sampled completion
 times (`217, 312, 407, 502, 6202` at `k = 0, 1, 2, 3, 63`) matched the predicted `95`-step
 cadence exactly, including the `64`th character. [measured] The tape is sized for the published
-machine. Nothing here builds a 6,329-cell grid; the assembled constructor is 1,528 cells and the
+machine. Nothing here builds a 6,329-cell grid; the assembled constructor is 1,528 cells at `cf77519` and the
 tape-length result is a statement about the tape, not about the assembly.
 
 ## The pass condition
@@ -3962,7 +3962,7 @@ the builder itself fills as rail wire, and asserted only that the value was not 
 then worked by deleting that same cell, so it compared a placed cell with the same cell removed.
 Both checks passed while the store output was dead and the arm never moved. The gate now asserts a
 value in a region the builder leaves empty, requires that value to depend on the tape character,
-and severs the sequencer rather than a cell the check reads. At `cf77519` `FULLSCALE-ASM` passes 3
+and severs the sequencer rather than a cell the check reads. At `cf77519` `ASM-HEAD-ADVANCE` passes 3
 of 3: `T030` leaves `(49,30)=T030` and `(49,31)=T020` (the arm's head advancing one row, not offspring) while `T020` leaves both `U`; severing the
 sequencer leaves both `U`; and a fresh-process kill and resume over 450 plus 450 steps reproduces
 the grid exactly at 1,530 cells. The earlier 3 of 3 was vacuous. It was not a bug that has since
@@ -5433,7 +5433,7 @@ over, with a two-hot ring caught at the first tick (2 of 2, `1638612`). [measure
 The handshake. The controller must not advance until the arm has finished, and the arm must not be
 driven mid-operation. The done signal fans out to ten cells; severing the arm leaves the arm head
 unmoved with the done line still populated, and severing upstream empties the done line
-(`OP-DONE-FANOUT`, 4 of 4, `226d641`). [measured]
+(`OP-DONE-HEAD-ADVANCE`, 4 of 4, `226d641`). [measured]
 
 The halt. A machine that stops issuing pulses is not a machine that has stopped. `HALT` separates the
 two: with the stop issued, PP(1) runs a nineteen-pulse tail, reaches quiescence at t = 82 and leaves
@@ -5447,7 +5447,7 @@ Each of those is a claim about a part. None of them is a claim about the machine
 The parts are assembled on one grid: the tape reader, the store, the sequencer and the
 arm. After the grid is built the host issues nothing, and the tape drives the arm.
 
-`CU5-END-TO-END` is the gate that says so, and its four assertions are chosen to make the claim
+`CU5-HEAD-ADVANCE-CHAIN` is the gate that says so, and its four assertions are chosen to make the claim
 falsifiable (4 of 4, `6807d2b`). The character `T030` leaves `('T030','T020')` in the two cells above the arm origin (the head advancing one row)
 while `T020` leaves `('U','U')`, so the advance depends on the tape and not on the assembly merely
 being present. Severing the control leaves `('U','U')`, so the advance depends on the sequencer. The
@@ -5460,9 +5460,9 @@ outside. What it does not yet have is an arm that builds what the tape describes
 
 It is also where this work learned the difference between a test and a test that can fail. Until 18
 December the self-test passed while the store output was dead and the arm never moved (chapter 26
-records the case). `FULLSCALE-ASM` now asserts a value in a region the builder leaves empty, requires
+records the case). `ASM-HEAD-ADVANCE` now asserts a value in a region the builder leaves empty, requires
 that value to depend on the tape character, and severs the sequencer rather than a cell the check
-reads; it passes 3 of 3 at `cf77519` on a 1,530-cell grid, including a fresh-process kill and resume
+reads; it passes 3 of 3 at `cf77519` on a 1,530-cell grid (the layout with the overwritten confluent), including a fresh-process kill and resume
 that reproduces the grid exactly. [measured]
 
 ## The full-scale reproduction, and where the work stops
@@ -5477,7 +5477,11 @@ the result. `CU-5` refuses with exit code 4 until a full-scale reproduction prod
 right to refuse: the reduced-scale chain passes 4 of 4 and does not stand in for it. [measured]
 
 The run was made on 18 December on a 566,946-cell grid: 710,000,000 steps in 6.65 hours, checkpointing
-every two million steps, a peak active set of 28 cells, 566,948 cells at the end. The 6.65-hour run
+every two million steps, a peak active set of 28 cells, 566,948 cells at the end. These figures belong
+to the layout of `fullscale_asm.py` at `cf77519`, in which the pulser's terminal confluent is
+overwritten by a plain wire cell (a recorded defect in that file). They are pinned to that layout, not
+to the machine: a re-run on a corrected layout will differ in timing, and that is not a regression.
+The 6.65-hour run
 exercised the carrier at full scale. It did not produce offspring: the two cells written are the arm's
 head advancing one row, and the scaffolding is withdrawn later. [measured]
 

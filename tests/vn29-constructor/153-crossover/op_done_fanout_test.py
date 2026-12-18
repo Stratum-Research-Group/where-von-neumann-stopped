@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""OP-DONE-FANOUT-TEST: C(0,0) split off P(v_adv_O) -> arm O_PORT + op-done lane."""
+"""OP-DONE-HEAD-ADVANCE-TEST: C(0,0) split off P(v_adv_O) -> arm O_PORT + op-done lane."""
 import os
 import sys
 
@@ -52,16 +52,16 @@ def run_fanout(sever_arm=False, sever_upstream=False):
 
 def main():
     c0, c1, op0 = run_fanout(sever_arm=False)
-    print(f"FANOUT intact: child=({c0}, {c1}), op_done(53,28)={op0[:5]}.. (n={len(op0)})")
+    print(f"FANOUT intact: head=({c0}, {c1}), op_done(53,28)={op0[:5]}.. (n={len(op0)})")
     s0, s1, op1 = run_fanout(sever_arm=True)
-    print(f"FANOUT sever_arm     : child=({s0}, {s1}), op_done(53,28)={op1[:5]}.. (n={len(op1)})")
+    print(f"FANOUT sever_arm     : head=({s0}, {s1}), op_done(53,28)={op1[:5]}.. (n={len(op1)})")
     u0, u1, op2 = run_fanout(sever_upstream=True)
-    print(f"FANOUT sever_upstream: child=({u0}, {u1}), op_done(53,28)={op2}")
+    print(f"FANOUT sever_upstream: head=({u0}, {u1}), op_done(53,28)={op2}")
     assert c0 == "T030" and c1 == "T020", f"Intact failed: ({c0}, {c1})"
     assert s0 == "U" and s1 == "U", f"Sever_arm failed: ({s0}, {s1})"
     assert u0 == "U" and u1 == "U" and op2 == [], f"Sever_upstream failed: ({u0}, {u1}), op2={op2}"
     assert len(op0) > 0 and op0 == op1, f"Op-done mismatch: {len(op0)} vs {len(op1)}"
-    print("GATE OP-DONE-FANOUT: PASS (4 of 4)")
+    print("GATE OP-DONE-HEAD-ADVANCE: PASS (4 of 4)")
 
 
 if __name__ == "__main__":

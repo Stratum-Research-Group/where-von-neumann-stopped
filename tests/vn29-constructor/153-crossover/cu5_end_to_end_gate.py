@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""CU5-END-TO-END-GATE: Host silent after t=0, tape->store->sequencer->arm->child + sever + halt + stall."""
+"""CU5-HEAD-ADVANCE-CHAIN: Host silent after t=0, tape->store->sequencer->arm head advance + sever + halt + stall."""
 import os
 import sys
 
@@ -24,13 +24,13 @@ def main():
     for _ in range(900):
         ag_t030.step()
     c30 = (cu4.NAME_OF[ag_t030.get(49, 30)], cu4.NAME_OF[ag_t030.get(49, 31)])
-    assert c30 == ("T030", "T020"), f"CU5-1 failed: T030 child={c30}"
+    assert c30 == ("T030", "T020"), f"CU5-1 failed: T030 head={c30}"
 
     ag_t020 = fa.build_single_grid("T020", sever_write=False)
     for _ in range(900):
         ag_t020.step()
     c20 = (cu4.NAME_OF[ag_t020.get(49, 30)], cu4.NAME_OF[ag_t020.get(49, 31)])
-    assert c20 == ("U", "U"), f"CU5-1 failed: T020 child={c20}"
+    assert c20 == ("U", "U"), f"CU5-1 failed: T020 head={c20}"
     print(f"CU5-1 host-silent write: T030={c30}, T020={c20}  ok")
 
     # CU5-2: Sever sequencer->arm -> nothing written (U,U)
@@ -38,8 +38,8 @@ def main():
     for _ in range(900):
         ag_sev.step()
     csev = (cu4.NAME_OF[ag_sev.get(49, 30)], cu4.NAME_OF[ag_sev.get(49, 31)])
-    assert csev == ("U", "U"), f"CU5-2 failed: severed child={csev}"
-    print(f"CU5-2 sever control: child={csev}  ok")
+    assert csev == ("U", "U"), f"CU5-2 failed: severed head={csev}"
+    print(f"CU5-2 sever control: head={csev}  ok")
 
     # CU5-3 & CU5-4: Halt with 19-pulse tail -> 0 excited; stall (no Stop) -> >0 excited
     import halt_gate_test as hgt
@@ -51,7 +51,7 @@ def main():
     assert quiet_s is None and rem_s > 0, f"CU5-4 failed: quiet={quiet_s}, rem={rem_s}"
     print(f"CU5-4 stall control: quiet_at={quiet_s}, excited={rem_s}  ok")
 
-    print("GATE CU5-END-TO-END: PASS (4 of 4)")
+    print("GATE CU5-HEAD-ADVANCE-CHAIN: PASS (4 of 4)")
 
 
 if __name__ == "__main__":
