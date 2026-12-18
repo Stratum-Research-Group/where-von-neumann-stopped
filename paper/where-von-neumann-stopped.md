@@ -3710,7 +3710,7 @@ tape, computes x1, y1, alpha and beta, and emits the sequences. (The book's cont
 So the book's missing organ is a controller, and its specification is unusually good for a design
 job: it has an input format, an output format, an algorithm in four steps, and two of its operations
 already running. [open] The reconstruction supplies a controller of that specification and gates it
-at reduced scale; what remains open is the full-scale run.
+at reduced scale; what remains open is a full-scale run that produces offspring.
 
 ## The cell-level tape reader (MC) and end-to-end join
 
@@ -3752,10 +3752,10 @@ tape, no tolerance, the step recorded, reproduction by one command. [measured] a
 not yet as a result.
 
 The assembly is now attempted and its gate passes, so the alternative outcome no longer applies to it.
-What is still open is the full-scale run. The book's controller is not cell-carried. The
+What is still open is a full-scale run that produces offspring. The book's controller is not cell-carried. The
 reconstruction's controller exists in two forms: a Python model that passes `CU-3` on `8 / 8` frozen
 tapes, and a cell-carried chain of tape reader, store, sequencer and arm that passes its end-to-end
-gate `4 of 4` at reduced scale. Nothing here has run it at full scale.
+gate `4 of 4` at reduced scale. The one full-scale run to date exercised the carrier only (chapter 37).
 
 ## The compute, measured
 
@@ -3854,10 +3854,10 @@ its controller and the gates that hold them are chapter 37's to describe. [measu
 Until 18 December the self-test could not fail. Its first check read the cell at `(51,12)`, which
 the builder itself fills as rail wire, and asserted only that the value was not `U`; its control
 then worked by deleting that same cell, so it compared a placed cell with the same cell removed.
-Both checks passed while the store output was dead and no child was written. The gate now asserts a
+Both checks passed while the store output was dead and the arm never moved. The gate now asserts a
 value in a region the builder leaves empty, requires that value to depend on the tape character,
 and severs the sequencer rather than a cell the check reads. At `cf77519` `FULLSCALE-ASM` passes 3
-of 3: `T030` writes `(49,30)=T030` and `(49,31)=T020` while `T020` leaves both `U`; severing the
+of 3: `T030` leaves `(49,30)=T030` and `(49,31)=T020` (the arm's head advancing one row, not offspring) while `T020` leaves both `U`; severing the
 sequencer leaves both `U`; and a fresh-process kill and resume over 450 plus 450 steps reproduces
 the grid exactly at 1,530 cells. The earlier 3 of 3 was vacuous. It was not a bug that has since
 been fixed, and no result should be cited from it.
@@ -4925,7 +4925,7 @@ parent's `18`-character tape exactly (`1`-cell deletion breaks the match at `1 /
 constructor does not write that tape, so this is a read-back of the built cells, not
 self-reproduction. At full scale, `SD-1` closes the `6,499`-character (`32,495`-cell) tape alphabet
 over the `10` quiescent rest states (a running constructor is not nameable, only a resting one).
-`CU-5` reports `REFUSED` (exit code `4`) for want of the full-scale run, not for want of an assembly
+`CU-5` reports `REFUSED` (exit code `4`) for want of a full-scale run that produces offspring, not for want of an assembly
 or a controller: the assembled constructor exists at `cf77519` and its gate passes 3 of 3, and the
 controller is carried on the grid at `f272905`. The repeated-tile build it replaced was removed at
 `c38c246`.
@@ -4935,7 +4935,7 @@ Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-a
 light-cone safe via multi-level `res_step`, parent-free with `<= 1.80` branching and `1.10x` node
 growth across a `64x` empty-gap range, and projecting `4.0e14` cell-steps to `3.1`–`4.6` days at the
 slowest measured rung (chapter 26); that projection is the 32-state machine's, and this machine's own opcode count is about 1.2 hours at the assembled cell count, which is not settled (chapter 26), on an assumed five operations per written cell. What remains open on throughput is a compiled C port of
-`hashdouble`, to run on the assembled `CU` once the full-scale run completes.
+`hashdouble`, to run on the assembled `CU` once a full-scale run produces offspring.
 
 ## The multi-ant lattice
 
@@ -5281,8 +5281,8 @@ tick, at most one tap active per tick, and a strict order over the eight taps, t
 over, with a two-hot ring caught at the first tick (2 of 2, `1638612`). [measured]
 
 The handshake. The controller must not advance until the arm has finished, and the arm must not be
-driven mid-operation. The done signal fans out to ten cells; severing the arm leaves the child
-unwritten with the done line still populated, and severing upstream empties the done line
+driven mid-operation. The done signal fans out to ten cells; severing the arm leaves the arm head
+unmoved with the done line still populated, and severing upstream empties the done line
 (`OP-DONE-FANOUT`, 4 of 4, `226d641`). [measured]
 
 The halt. A machine that stops issuing pulses is not a machine that has stopped. `HALT` separates the
@@ -5294,22 +5294,22 @@ Each of those is a claim about a part. None of them is a claim about the machine
 
 ## The chain, end to end
 
-The parts are assembled on one grid: the tape reader, the store, the sequencer, the arm and the
-child. After the grid is built the host issues nothing, and the tape drives the arm.
+The parts are assembled on one grid: the tape reader, the store, the sequencer and the
+arm. After the grid is built the host issues nothing, and the tape drives the arm.
 
 `CU5-END-TO-END` is the gate that says so, and its four assertions are chosen to make the claim
-falsifiable (4 of 4, `6807d2b`). The character `T030` writes `('T030','T020')` at the child site
-while `T020` leaves `('U','U')`, so the write depends on the tape and not on the assembly merely
-being present. Severing the control leaves `('U','U')`, so the write depends on the sequencer. The
+falsifiable (4 of 4, `6807d2b`). The character `T030` leaves `('T030','T020')` in the two cells above the arm origin (the head advancing one row)
+while `T020` leaves `('U','U')`, so the advance depends on the tape and not on the assembly merely
+being present. Severing the control leaves `('U','U')`, so the advance depends on the sequencer. The
 halt arrives at genuine quiescence, `tail_pulses=19`, `quiet_at=82`, `final_excited=0`; and a stall
 that does not halt gives `quiet_at=None` and `final_excited=6`. [measured]
 
 That is the thing the book does not have: a description tape at cell level, a controller reading it
-on the grid, and an arm writing a child the tape asked for, with nothing driving the run from
-outside.
+on the grid, and an arm that advances when the tape asks, with nothing driving the run from
+outside. What it does not yet have is an arm that builds what the tape describes.
 
 It is also where this work learned the difference between a test and a test that can fail. Until 18
-December the self-test passed while the store output was dead and no child was written (chapter 26
+December the self-test passed while the store output was dead and the arm never moved (chapter 26
 records the case). `FULLSCALE-ASM` now asserts a value in a region the builder leaves empty, requires
 that value to depend on the tape character, and severs the sequencer rather than a cell the check
 reads; it passes 3 of 3 at `cf77519` on a 1,530-cell grid, including a fresh-process kill and resume
@@ -5317,23 +5317,27 @@ that reproduces the grid exactly. [measured]
 
 ## The full-scale reproduction, and where the work stops
 
-The chain above is at reduced scale: one opcode sequence, a four-cell arm, a two-cell child. The pass
+The chain above is at reduced scale: one opcode sequence, a four-cell arm, and a head advance of two cells. The pass
 condition of chapter 26 is not at that scale. It is the offspring tape, cell for cell, at the size
 the tape describes.
 
 What exists for that run is the assembled constructor, the self-describing tape design and the
 time-doubling stepper that makes the run days rather than years (chapter 26). What does not exist is
-the result. `CU-5` refuses with exit code 4 until the full-scale reproduction completes, and it is
+the result. `CU-5` refuses with exit code 4 until a full-scale reproduction produces offspring, and it is
 right to refuse: the reduced-scale chain passes 4 of 4 and does not stand in for it. [measured]
 
-The run itself started on 18 December on a 566,946-cell grid, checkpointing every two million steps,
-projected at about five hours. It has not returned. [open]
+The run was made on 18 December on a 566,946-cell grid: 710,000,000 steps in 6.65 hours, checkpointing
+every two million steps, a peak active set of 28 cells, 566,948 cells at the end. The 6.65-hour run
+exercised the carrier at full scale. It did not produce offspring: the two cells written are the arm's
+head advancing one row, and the scaffolding is withdrawn later. [measured]
 
-If it returns and the offspring matches the parent tape cell for cell, the pass condition is met at
-the size the tape describes, and the claim the book leaves open becomes a result: a cell-level
-constructor that reads its own description and builds. If it returns a mismatch, the gates above
-stand as part-by-part results and the failure names the link that broke, which is what a chain of
-gates is for.
+A run whose offspring matched the parent tape cell for cell would meet the pass condition at the size
+the tape describes, and the claim the book leaves open would become a result. This run is not that.
+It shows the carrier holds at scale: 710 million steps with a bounded active set, and a checkpoint
+that resumes to an exact grid match. It also names what is missing. A real 2 x 2 body costs 27 trains
+on the arm's two ports (`CU-4`, measured), and only one opcode's two trains have been put on the
+grid and compared cell for cell with the host-driven arm (`ONGRID-VADV`, 4 of 4, `39815ce`). There is
+no executor that steps the arm through a whole opcode stream, and no tiling of the body. [measured]
 
 Three things would still not follow. It would not be self-reproduction: the constructor does not
 write its own tape, and the read-back of chapter 26 is a read-back of built cells (chapter 34). It
@@ -5343,7 +5347,7 @@ reproduction: every gate here is a self-test inside one repository, on one machi
 
 ## What this chapter does not establish
 
-It does not establish that the full-scale run succeeds, and nothing here should be read as if it had.
+It does not establish offspring at full scale: the one full-scale run returned without any.
 It does not establish that the reconstruction is the book's controller: it is a reconstruction of the
 behaviour the book specifies, not a transcription of cells the book prints, and the book's controller
 remains a block diagram. And it does not establish that the chain scales, because one opcode sequence
@@ -5379,7 +5383,7 @@ which are schematics. Someone building on this machine now has the parts as cell
 drawings, and a protocol that refuses to print PASS on an organ that is not there. The protocol is
 the part worth copying: it is what makes a negative a result.
 
-The running chain is the second. A description tape at cell level drives an arm that writes a child,
+The running chain is the second. A description tape at cell level drives an arm,
 with the host silent after t = 0 and controls for sever, halt and stall (chapter 37). It is small on
 purpose: it re-runs in under a second, and its four assertions are the kind another implementation
 can be held to. A benchmark is a set of claims that can fail, not a set of numbers.
@@ -5433,6 +5437,6 @@ six-colour rule space, 24^6 = 191,102,976 rules, is unsearched, where the five-c
 (chapter 4). Both would fall to compute, and neither is a question about what is true.
 
 What remains is not a research question, and calling it one would be a way of not doing it. The
-full-scale reproduction has not completed (chapter 37). The tape compiler has not been written. There
+full-scale reproduction has not been achieved (chapter 37). The tape compiler has not been written. There
 is no compiled stepper. No gate in this paper has been reproduced independently, on another machine,
 by someone who did not write it.

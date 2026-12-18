@@ -94,6 +94,13 @@ def build_single_grid(ch="T020", sever_write=False):
     cells[(25, 7)] = tr.O_U
 
     # Place P(v_adv_O) sequencer feeding O_PORT (51, 9)
+    # KNOWN ISSUE (found 18 Dec, verified by inspection): decoder.build_pulser returns a terminal
+    # confluent at out_pos+1. With out_pos placed at (ARM_R+1, ARM_C-2) that confluent lands on
+    # (ARM_R+1, ARM_C-1), and the "seq_to_arm" write below replaces it with a plain wire cell, silently:
+    # only the readout wire in this function is collision-guarded. So this layout is NOT the pulser as
+    # designed (the confluent adds 2 steps of latency). ongrid_vadv_gate.py in 153-crossover places its
+    # pulsers without the overwrite. Fixing it here changes the machine every gate in this directory was
+    # measured on, so it is deliberately not changed in the same commit as this note.
     p_cells, in_pos, out_pos = decoder.build_pulser("1100011001101011100")
     dr = (ARM_R + 1) - out_pos[0]
     dc = (ARM_C - 2) - out_pos[1]
