@@ -4277,7 +4277,7 @@ tested:
 | runs of 40 that form a highway | 0 | 0 | 0 | 0 | 1 | 4 | 9 | 23 | 30 | 34 | 38 | 40 |
 
 [measured] The fraction rises from 0 at 4 cells to 1 at 32, and the rise is graded rather than a step.
-Timing is a separate measurement, and from 28 cells up the runs that fire fire at the open-plane time.
+Timing is a separate measurement, and from 28 cells up the runs that fire do so at the open-plane time.
 Chapter 21 turns this into a theorem and attributes the 19 correctly.
 
 The cage exponent is not a property of the ant. It is 3.0 for clouds of half-width 8 and falls to
@@ -5067,7 +5067,7 @@ Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-a
 light-cone safe via multi-level `res_step`, parent-free with `<= 1.80` branching and `1.10x` node
 growth across a `64x` empty-gap range, and projecting `4.0e14` cell-steps to `3.1`–`4.6` days at the
 slowest measured rung (chapter 26); that projection is the 32-state machine's, and this machine's own opcode count is about 1.2 hours at the assembled cell count, which is not settled (chapter 26), on an assumed five operations per written cell. What remains open on throughput is a compiled C port of
-`hashdouble` once a cell-level `CU` assembly exists to run on it.
+`hashdouble`, to run on the assembled `CU` once the full-scale run completes.
 
 ## The multi-ant lattice
 
@@ -5342,19 +5342,6 @@ to the script that does, and no result in the directory lacks a script that prin
 `provenance_audit.txt`, message 1a278aeda89b7a9a, and the citations it changed are chapter 23's period
 table and chapter 24's arm.
 
-=== PLACEMENT NOTE - NOT PART OF THE CHAPTER, DELETE BEFORE INSERT ===
-Goes in as chapter 37, after chapter 36 (Reproduction, and the record) and before chapter 38, the
-coda, so that the paper ends on the closing pair rather than on the record. Chapter 36 keeps its
-number. The contents list needs entries for 37 and 38, and chapter 36's "message ids by chapter"
-line needs both.
-It is additive: nothing in chapter 36 is superseded or absorbed.
-Chapter 26's section "Order of work, and the CU gate harness" covers the same material in list
-form and should be trimmed to a pointer once this chapter exists; chapter 34's constructor entry
-keeps the open-problems framing and needs no change.
-Two front-matter sentences will understate the paper once this chapter is in: "What this is" says
-Part IV is "stopped where the book stops", and Figure 1's caption says the same. Both need a clause.
-=== END NOTE ===
-
 # 37 The controller, and the chain that runs
 
 <p align="center">
@@ -5520,13 +5507,6 @@ Commands: `python3 phase_ring_rom_test.py`, `python3 halt_gate_test.py`,
 Where the numbers appear: each gate prints its own expected and measured value and its verdict line;
 `CU-5`'s refusal is the `REFUSED` verdict of `cu/cu5_repro_full.py`.
 
-=== PLACEMENT NOTE - NOT PART OF THE CHAPTER, DELETE BEFORE INSERT ===
-Goes in as chapter 38, after chapter 37 (the controller and the chain) and last in the paper.
-Chapter 36 (Reproduction, and the record) keeps its number and its place, since the paper now ends
-on the closing pair rather than on the record. The contents list needs entries for 37 and 38, and
-chapter 36's "message ids by chapter" line needs both.
-=== END NOTE ===
-
 # 38 What this opens, and what it does not
 
 <p align="center">
@@ -5600,6 +5580,6 @@ six-colour rule space, 24^6 = 191,102,976 rules, is unsearched, where the five-c
 (chapter 4). Both would fall to compute, and neither is a question about what is true.
 
 What remains is not a research question, and calling it one would be a way of not doing it. The
-full-scale reproduction has not been run (chapter 37). The tape compiler has not been written. There
+full-scale reproduction has not completed (chapter 37). The tape compiler has not been written. There
 is no compiled stepper. No gate in this paper has been reproduced independently, on another machine,
 by someone who did not write it.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Insert the project logo and one chapter banner per chapter into the clean paper source.
 
-The illustrated Markdown is a presentation variant: the clean source plus 37
+The illustrated Markdown is a presentation variant: the clean source plus 39
 centered <img> blocks (1 logo + 1 per chapter). Nothing else changes.
 
     python3 scripts/build_illustrated.py \

@@ -556,7 +556,7 @@ MAIN_CONCEPTS = [
 
 
 # ---------------------------------------------------------------------------
-# 36 DISTINCT CHAPTER EMBLEMS & CHAPTER TYPOGRAPHY
+# 38 DISTINCT CHAPTER EMBLEMS & CHAPTER TYPOGRAPHY
 # ---------------------------------------------------------------------------
 
 def wrap_chapter_title(title_text: str, font, max_w_px: float):
@@ -628,7 +628,7 @@ def render_chapter_typography(draw: ImageDraw.ImageDraw, ch_num: int, ch_title: 
         draw.text((int(SUB_X * scale), int((sub_y0 + j * sub_lead) * scale)), sline, font=font_sub, fill=INK)
 
 
-# --- 36 Unique Mathematical Emblem Generators (ch01..ch36) ---
+# --- 38 Unique Mathematical Emblem Generators (ch01..ch38) ---
 
 def ch01_emblem(ov, cx, cy, s):
     """Ch 1: Cells, quiescence, update — Finite active core inside quiescent grid U vs single walker."""
