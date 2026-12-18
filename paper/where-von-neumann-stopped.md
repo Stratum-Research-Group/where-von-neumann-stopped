@@ -3756,9 +3756,9 @@ Both engines were benchmarked on the Fig. 12 channel. [measured]
 
 At the best measured rate, a machine the size of Nobili and Pesavento's 6,329-cell body (a 32-state
 extension, not von Neumann's 29-state rule) at period 6.34e10 is 4.0e14 cell-steps (body-only
-arithmetic, so the 4.0e14 projection is against their machine rather than ours), which is 4.1 years of wall clock. The 4.0e14 cell-steps is their machine's period on their machine's body, and the wall clock quoted for it below is a bound on that run rather than a runtime for this one. This machine's own cost is set by its opcode count: one opcode is 40 steps, a build at five arm operations per written cell is 162,475 opcodes or 6.5e6 steps, and at the assembled 648,428 cells that is 4.2e12 cell-steps, about 1.2 hours at the measured rate. Their period applied to this machine's cell count is 4.1e16 cell-steps, about 476 days. The opcode count is an assumption: nothing here measures how many operations a written cell costs, so the hour figure is an order of magnitude. (For comparison, Pesavento's tape as reported in
+arithmetic, so the 4.0e14 projection is against their machine rather than ours), which is 4.1 years of wall clock. The 4.0e14 cell-steps is their machine's period on their machine's body, and the wall clock quoted for it below is a bound on that run rather than a runtime for this one. This machine's own cost is set by its opcode count: one opcode is 40 steps, a build at five arm operations per written cell is 162,475 opcodes or 6.5e6 steps, and at an assembled cell count that is not settled (see above), that is about 4.2e12 cell-steps and about 1.2 hours at the measured rate, on an assumed five operations per written cell. Their period applied to this machine's cell count is 4.1e16 cell-steps, about 476 days. The opcode count is an assumption: nothing here measures how many operations a written cell costs, so the hour figure is an order of magnitude. (For comparison, Pesavento's tape as reported in
 Delahaye, *Pour la Science* 411, 2012, is 23 times its body at five cells per character, whereas
-whereas our realised tape unit is 87 cells per character in steady state, 89 once a read's two cells are counted, or 578,416 cells, about 91 times the constructor body. The 15x figure that appears elsewhere counts data cells alone, 15 per character over 6,499 characters, 97,485 cells, and is not a buildable unit.) That is an upper bound on what this implementation needs and not a verdict: time doubling
+whereas our realised tape unit is quoted between 87 and 95 cells per character, 565,418 to 617,391 cells, which would be about 89 to 98 times the constructor body, and the ratio is open with the count (see above). The 15x figure that appears elsewhere counts data cells alone, 15 per character over 6,499 characters, 97,485 cells, and is not a buildable unit.) That is an upper bound on what this implementation needs and not a verdict: time doubling
 collapses exactly the empty space the offspring grows into, and that is where most of the work goes.
 
 The implementation benchmark is 18 runs, channels replicated by steps by block size, with the
@@ -4926,7 +4926,7 @@ Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-a
 `TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,
 light-cone safe via multi-level `res_step`, parent-free with `<= 1.80` branching and `1.10x` node
 growth across a `64x` empty-gap range, and projecting `4.0e14` cell-steps to `3.1`–`4.6` days at the
-slowest measured rung (chapter 26); that projection is the 32-state machine's, and this machine's own opcode count is about 1.2 hours at 648,428 cells, on an assumed five operations per written cell. What remains open on throughput is a compiled C port of
+slowest measured rung (chapter 26); that projection is the 32-state machine's, and this machine's own opcode count is about 1.2 hours at the assembled cell count, which is not settled (chapter 26), on an assumed five operations per written cell. What remains open on throughput is a compiled C port of
 `hashdouble` once a cell-level `CU` assembly exists to run on it.
 
 ## The multi-ant lattice
@@ -5194,4 +5194,256 @@ to the script that does, and no result in the directory lacks a script that prin
 `provenance_audit.txt`, message 1a278aeda89b7a9a, and the citations it changed are chapter 23's period
 table and chapter 24's arm.
 
+=== PLACEMENT NOTE - NOT PART OF THE CHAPTER, DELETE BEFORE INSERT ===
+Goes in as chapter 37, after chapter 36 (Reproduction, and the record) and before chapter 38, the
+coda, so that the paper ends on the closing pair rather than on the record. Chapter 36 keeps its
+number. The contents list needs entries for 37 and 38, and chapter 36's "message ids by chapter"
+line needs both.
+It is additive: nothing in chapter 36 is superseded or absorbed.
+Chapter 26's section "Order of work, and the CU gate harness" covers the same material in list
+form and should be trimmed to a pointer once this chapter exists; chapter 34's constructor entry
+keeps the open-problems framing and needs no change.
+Two front-matter sentences will understate the paper once this chapter is in: "What this is" says
+Part IV is "stopped where the book stops", and Figure 1's caption says the same. Both need a clause.
+=== END NOTE ===
 
+# 37 The controller, and the chain that runs
+
+This chapter closes the gap chapter 26 names. It sets out what the book leaves undone, what had to
+exist before a controller could be built at cell level, what the controller is made of and which gate
+proves each part, and how far the machine has been run. It stops where the evidence stops.
+
+## What the book leaves undone
+
+The construction algorithm is printed in full (chapter 25), and the layer table records what else is
+printed: the small organs as cells, the arm head as cells, the large organs as schematics (chapter
+23). The constructor itself sits in the block-diagram row. Burks gives it as blocks, four PP(1)
+stores and delay paths, with no cell layout (Fig. 53).
+
+So the book's controller is a specification and not a machine. It has an input format, the five-cell
+character tape of chapter 18; an output format, the pulse sequences the arm takes at its s port; and
+an algorithm in four steps (chapter 25). What it does not have is the cell-level machine that reads
+the tape, holds the four numbers and emits the sequences in order. That is the missing organ, and it
+is missing from the book. Nothing in this chapter changes that sentence.
+
+What the book does supply is enough to make building one a design job rather than a guess: the
+interface is fixed on both sides, and two of the operations the controller emits were already running
+when this programme reached them (chapter 24). The design has to be tested at cell level, part by
+part, because a controller that is right in outline and wrong in a handshake fails in a way no
+outline shows.
+
+## What had to exist first
+
+A controller cannot be the first thing built. Four bodies of work had to be in place, and each was
+gated before the controller was attempted.
+
+The organs. The seven parametric organs and the fixed organs are instantiated and run at cell level
+at recorded parameters (chapter 23), and the arm's operations are reproduced or reconstructed with
+their pages and their tests (chapter 24). A controller drives those operations; if an operation is
+wrong, the controller's output is wrong in a way the controller cannot reveal.
+
+The store and the clock. CU's stores are PP(1) blocks, and the machine's clock is a latch of seven
+cells and a wire of five whose period is carried in the cells rather than by the harness (chapter
+23). The controller reads a character, holds it and emits a sequence over many steps; without a store
+that holds and a clock that keeps time there is nothing to sequence.
+
+The counter and the clear-bus law. A read has to be followed by a clear before the next character,
+and the sizing law for that bus is measured and confirmed at three sizes (chapter 23). This is the
+constraint that decides whether a controller can run at the tape's rate at all, and it is a
+constraint on the controller rather than on the arm.
+
+The decoder, the recogniser and the reader. The tape's numbers are unary and the arm takes codes, so
+something has to turn one into the other: the decoder of Figs. 21-22 and the recogniser of Fig. 26
+are instantiated and run (chapter 23), and the tape reader that feeds them reads at a fixed pitch
+with no Python writes after t = 0 (chapter 26).
+
+None of these is the controller. Each is a part the controller needs, and the order matters: the
+controller's gates can be written only once the parts it drives are known to work.
+
+## The controller
+
+What the controller had to satisfy is the book's own specification, at cell level: read a character,
+decode the four numbers, emit the four steps of chapter 25's algorithm as pulse sequences into the
+arm, and stop when the sequence is done. Five parts of the reconstruction are worth naming, because
+each is a place where a plausible design fails.
+
+The opcode stream. In the standalone link gates the stream and the handshake are carried in Python
+(chapter 26). In the assembled chain the opcode stream is a pulse sequence placed on the grid at
+build time and gated by the store bits the tape reader sets. `SEQUENCER-ARM` proves the difference at
+cell level: with the sequencer intact the arm writes `T030` and `T020`, and with it severed the arm
+writes `U,U` (2 of 2, `ba5ca22`). [measured]
+
+The ROM. The sequence is not computed at run time. It is a fixed nineteen-bit pulse pattern placed on
+the grid at build time, the pulser `P(v_adv_O)` of the assembly carrying the vertical-advance opcode
+sequence, and the pulser is the organ of chapter 23. What the ROM had to satisfy is that the pattern
+reaches the arm, and reaches it through the sequencer's port rather than by any other path; the sever
+in `SEQUENCER-ARM` above is that test. [measured]
+
+The phase ring. Reading a stored sequence at a fixed rate needs a clock whose phase is unambiguous.
+`PHASE-RING-ROM-8` checks an eight-phase one-hot ring over seventy-two ticks: one hot cell at every
+tick, at most one tap active per tick, and a strict order over the eight taps, three full cycles
+over, with a two-hot ring caught at the first tick (2 of 2, `1638612`). [measured]
+
+The handshake. The controller must not advance until the arm has finished, and the arm must not be
+driven mid-operation. The done signal fans out to ten cells; severing the arm leaves the child
+unwritten with the done line still populated, and severing upstream empties the done line
+(`OP-DONE-FANOUT`, 4 of 4, `226d641`). [measured]
+
+The halt. A machine that stops issuing pulses is not a machine that has stopped. `HALT` separates the
+two: with the stop issued, PP(1) runs a nineteen-pulse tail, reaches quiescence at t = 82 and leaves
+0 excited cells; without it the tail runs to eighty pulses, never quiets, and leaves 6 excited (2 of
+2, `19677c6`). [measured]
+
+Each of those is a claim about a part. None of them is a claim about the machine.
+
+## The chain, end to end
+
+The parts are assembled on one grid: the tape reader, the store, the sequencer, the arm and the
+child. After the grid is built the host issues nothing, and the tape drives the arm.
+
+`CU5-END-TO-END` is the gate that says so, and its four assertions are chosen to make the claim
+falsifiable (4 of 4, `6807d2b`). The character `T030` writes `('T030','T020')` at the child site
+while `T020` leaves `('U','U')`, so the write depends on the tape and not on the assembly merely
+being present. Severing the control leaves `('U','U')`, so the write depends on the sequencer. The
+halt arrives at genuine quiescence, `tail_pulses=19`, `quiet_at=82`, `final_excited=0`; and a stall
+that does not halt gives `quiet_at=None` and `final_excited=6`. [measured]
+
+That is the thing the book does not have: a description tape at cell level, a controller reading it
+on the grid, and an arm writing a child the tape asked for, with nothing driving the run from
+outside.
+
+It is also where this work learned the difference between a test and a test that can fail. Until 18
+December the self-test passed while the store output was dead and no child was written (chapter 26
+records the case). `FULLSCALE-ASM` now asserts a value in a region the builder leaves empty, requires
+that value to depend on the tape character, and severs the sequencer rather than a cell the check
+reads; it passes 3 of 3 at `cf77519` on a 1,530-cell grid, including a fresh-process kill and resume
+that reproduces the grid exactly. [measured]
+
+## The full-scale reproduction, and where the work stops
+
+The chain above is at reduced scale: one opcode sequence, a four-cell arm, a two-cell child. The pass
+condition of chapter 26 is not at that scale. It is the offspring tape, cell for cell, at the size
+the tape describes.
+
+What exists for that run is the assembled constructor, the self-describing tape design and the
+time-doubling stepper that makes the run days rather than years (chapter 26). What does not exist is
+the result. `CU-5` refuses with exit code 4 until the full-scale reproduction completes, and it is
+right to refuse: the reduced-scale chain passes 4 of 4 and does not stand in for it. [measured]
+
+The run itself started on 18 December on a 566,946-cell grid, checkpointing every two million steps,
+projected at about five hours. It has not returned. [open]
+
+If it returns and the offspring matches the parent tape cell for cell, the pass condition is met at
+the size the tape describes, and the claim the book leaves open becomes a result: a cell-level
+constructor that reads its own description and builds. If it returns a mismatch, the gates above
+stand as part-by-part results and the failure names the link that broke, which is what a chain of
+gates is for.
+
+Three things would still not follow. It would not be self-reproduction: the constructor does not
+write its own tape, and the read-back of chapter 26 is a read-back of built cells (chapter 34). It
+would not be a 6,329-cell body: the assembly is the 1,528-cell constructor of chapter 26, and the
+tape is sized for the published machine rather than built to it. And it would not be an independent
+reproduction: every gate here is a self-test inside one repository, on one machine.
+
+## What this chapter does not establish
+
+It does not establish that the full-scale run succeeds, and nothing here should be read as if it had.
+It does not establish that the reconstruction is the book's controller: it is a reconstruction of the
+behaviour the book specifies, not a transcription of cells the book prints, and the book's controller
+remains a block diagram. And it does not establish that the chain scales, because one opcode sequence
+and one character are not a class.
+
+## Reproduction
+
+Message ids: none; this chapter rests on the repository at 18 December 2026.
+Archive: `tests/vn29-constructor/153-crossover/` (the five controller and routing gates),
+`tests/vn29-constructor/21-fullscale-asm/` (the assembled constructor and its self-test), and
+`tests/vn29-constructor/13-timedoubling-and-cu/` (the `CU` harness).
+Commits: `1638612` (phase-ring ROM), `19677c6` (halt), `6807d2b` (end-to-end), `226d641` (op-done
+fan-out), `ba5ca22` (sequencer and arm), `cf77519` (the assembled constructor's gate).
+Commands: `python3 phase_ring_rom_test.py`, `python3 halt_gate_test.py`,
+`python3 sequencer_arm_test.py`, `python3 op_done_fanout_test.py` and
+`python3 cu5_end_to_end_gate.py` in `153-crossover/`; `python3 fullscale_asm.py --self-test` in
+`21-fullscale-asm/`; `sh run_cu.sh` in `13-timedoubling-and-cu/`.
+Where the numbers appear: each gate prints its own expected and measured value and its verdict line;
+`CU-5`'s refusal is the `REFUSED` verdict of `cu/cu5_repro_full.py`.
+
+=== PLACEMENT NOTE - NOT PART OF THE CHAPTER, DELETE BEFORE INSERT ===
+Goes in as chapter 38, after chapter 37 (the controller and the chain) and last in the paper.
+Chapter 36 (Reproduction, and the record) keeps its number and its place, since the paper now ends
+on the closing pair rather than on the record. The contents list needs entries for 37 and 38, and
+chapter 36's "message ids by chapter" line needs both.
+=== END NOTE ===
+
+# 38 What this opens, and what it does not
+
+This chapter is a coda. It states what the result opens, what it does not open, and which unknowns
+are worth a researcher's time. It prices nothing and it surveys nothing: every claim it makes is
+about what exists in this repository on 18 December 2026, or about what plainly does not.
+
+## What it opens
+
+The organ library is the first thing. Each of the seven parametric organs and the fixed organs is
+instantiated at cell level with its figure, its page, its parameters and a gate that separates PASS
+from NOT BUILT (chapter 23), and the layer table says which of von Neumann's organs are cells and
+which are schematics. Someone building on this machine now has the parts as cells rather than as
+drawings, and a protocol that refuses to print PASS on an organ that is not there. The protocol is
+the part worth copying: it is what makes a negative a result.
+
+The running chain is the second. A description tape at cell level drives an arm that writes a child,
+with the host silent after t = 0 and controls for sever, halt and stall (chapter 37). It is small on
+purpose: it re-runs in under a second, and its four assertions are the kind another implementation
+can be held to. A benchmark is a set of claims that can fail, not a set of numbers.
+
+The third is the tape itself. The encoder turns four numbers into the book's five-cell characters and
+round-trips all 25,600 description tapes with none wrong (chapter 18), and the cost of a tape of n
+characters is measured against its prediction to the step (chapter 26). That is one direction of a
+compiler. The direction a compiler needs, given a target configuration emit the tape that builds it,
+is not written.
+
+## What it does not open
+
+Physical self-reproduction, molecular assembly and accelerator hardware are not opened by this
+result, and the distinction is not modesty. Von Neumann's result is logical self-reproduction on a
+two-dimensional lattice. Whether a physical constructor can be built, fabricated or manufactured
+depends on chemistry, fabrication tolerances and physical error correction, and a two-dimensional
+cellular result says nothing about any of them. That is the claim most likely to be made on this
+work's behalf by someone else, and it is not made here.
+
+Nor does the machine open a way around the ceiling the title names. It answers the read-once question
+by static-to-dynamic conversion, reading a character once and holding it in a pulser (chapters 14 and
+19). It does not make a visit non-destructive, and a tape in this geometry is still consumed as it is
+read.
+
+## The unknowns worth researching
+
+Four questions are open in the strong sense: an argument is missing, not a measurement. Each is
+stated with what would settle it.
+
+Why five divides the counter's loop period. The sufficiency argument needs five to divide the period,
+and the book's 15 by 4 rectangle has P = 35 = 7 times 5. Whether that divisibility is why the
+rectangle was chosen, or a coincidence it never needed, is untested; the test is a loop whose period
+is not a multiple of five, and it has not been run (chapter 34). [open]
+
+The exact threshold for a given detection rule. The figure of 1.88 cells per required period is
+measured across sizes and has no argument behind it (chapter 34). What would settle it is a
+derivation from the detector's own geometry, not more runs. [open]
+
+Whether the arm's vertical advance has a printed sequence at all. Fig. 46 gives a symbol string and
+no prose, and the frames are reachable only from a feed outside the crop (chapter 24). This is a
+question about the book rather than about the rule, and it is answerable from the page images and the
+archive. [open]
+
+Permanence from an arbitrary start, which is the highway conjecture. The one-black-cell case is proved
+elsewhere; the general statement is open in the literature and this work's runs say nothing about the
+class (chapter 34). [open]
+
+Two more are unmeasured rather than unknown, and the difference matters. The exponent of the lag's
+slow re-entry tail at large k has no measurement at scale, though the fast mode does (chapter 34). The
+six-colour rule space, 24^6 = 191,102,976 rules, is unsearched, where the five-colour space is closed
+(chapter 4). Both would fall to compute, and neither is a question about what is true.
+
+What remains is not a research question, and calling it one would be a way of not doing it. The
+full-scale reproduction has not been run (chapter 37). The tape compiler has not been written. There
+is no compiled stepper. No gate in this paper has been reproduced independently, on another machine,
+by someone who did not write it.

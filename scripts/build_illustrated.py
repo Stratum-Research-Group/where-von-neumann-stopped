@@ -9,7 +9,7 @@ centered <img> blocks (1 logo + 1 per chapter). Nothing else changes.
         --out paper/where-von-neumann-stopped.illustrated.md \
         --assets ../assets
 
-Exit status 0 on success, 2 if the source does not contain the 36 chapter
+Exit status 0 on success, 2 if the source does not contain the 38 chapter
 headings the banners need.
 """
 import argparse
@@ -19,7 +19,7 @@ import sys
 
 LOGO_ALT = "Where Von Neumann Stopped, A Visit Flips the Cell \u2014 Stratum Research Group"
 CHAPTER = re.compile(r"^# (\d+) (.+)$")
-CHAPTERS = 36
+CHAPTERS = 38
 
 
 def block(src, alt):
