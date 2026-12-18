@@ -4,8 +4,8 @@ Generate:
   1. The 7 core project logos (assets/logos/wvns_logo_01..07) + promote Concept 03
      (Von Neumann's 29-State Confluent & Missing CU) as the main repository logo:
      assets/logo.png, assets/logo.jpg, assets/where_von_neumann_stopped_logo.{png,jpg}.
-  2. 36 distinct chapter logos (assets/chapters/ch01..ch36.{png,jpg}), one tailored
-     specifically to the subject matter of each of the 36 chapters of
+  2. 38 distinct chapter logos (assets/chapters/ch01..ch38.{png,jpg}), one tailored
+     specifically to the subject matter of each of the 38 chapters of
      where-von-neumann-stopped.md, with the chapter title as the headline and
      "Where Von Neumann Stopped / Stratum Research Group" (or matching Dioptra
      layout: Emblem | Chapter Title + Stratum Research Group) in exact 1376x768
@@ -1327,6 +1327,50 @@ def ch36_emblem(ov, cx, cy, s):
     draw_node(d, (cx, cy), 15 * s, filled=True)
 
 
+def ch37_emblem(ov, cx, cy, s):
+    """Ch 37: The controller, and the chain that runs — one hot phase on an eight-node ring, and a write outside it."""
+    d = ImageDraw.Draw(ov)
+    r = 122 * s
+    pts = []
+    for k in range(8):
+        ang = -math.pi / 2 + k * (2 * math.pi / 8)
+        pts.append((cx + r * math.cos(ang), cy + r * math.sin(ang)))
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=INK, width=int(6 * s))
+    for k, p in enumerate(pts):
+        if k == 1:
+            draw_node(d, p, 15 * s, filled=True)
+        else:
+            draw_node(d, p, 9.5 * s, filled=False, stroke_w=5 * s)
+    # the tape: a line of five cells entering from the left, ticks below it
+    x0 = cx - r - 118 * s
+    x1 = cx - r
+    draw_line(d, (x0, cy), (x1, cy), 6 * s)
+    for k in range(5):
+        tx = x0 + k * 18 * s
+        draw_line(d, (tx, cy), (tx, cy + 18 * s), 5 * s)
+    # the arm: from the one hot phase, out and down, writing two cells
+    hx, hy = pts[1]
+    ax = cx + 182 * s
+    draw_line(d, (hx, hy), (ax, hy), 7 * s)
+    draw_line(d, (ax, hy), (ax, hy + 94 * s), 7 * s)
+    for k in range(2):
+        bx = ax - 22 * s + k * 40 * s
+        d.rectangle([bx, hy + 94 * s, bx + 26 * s, hy + 120 * s], outline=INK, width=int(6 * s))
+
+
+def ch38_emblem(ov, cx, cy, s):
+    """Ch 38: What this opens, and what it does not — one origin, three departures: opened, barred, unresolved."""
+    d = ImageDraw.Draw(ov)
+    ox, oy = cx - 78 * s, cy + 6 * s
+    draw_node(d, (ox, oy), 17 * s, filled=True)
+    draw_arrow(d, (ox + 22 * s, oy - 14 * s), (ox + 208 * s, oy - 98 * s), 7.5 * s, 26 * s)
+    draw_line(d, (ox + 22 * s, oy), (ox + 204 * s, oy), 7.5 * s)
+    draw_line(d, (ox + 204 * s, oy - 30 * s), (ox + 204 * s, oy + 30 * s), 7.5 * s)
+    p1 = (ox + 186 * s, oy + 100 * s)
+    draw_dashed_line(d, (ox + 22 * s, oy + 14 * s), p1, 6.5 * s, 12 * s, 9 * s)
+    draw_node(d, (p1[0] + 18 * s, p1[1] + 9 * s), 14 * s, filled=False, stroke_w=6 * s)
+
+
 CHAPTERS = [
     (1, "Cells, quiescence, update", ch01_emblem),
     (2, "Transmission states, ordinary and special, and why they exist", ch02_emblem),
@@ -1364,6 +1408,8 @@ CHAPTERS = [
     (34, "Open problems", ch34_emblem),
     (35, "Corrections", ch35_emblem),
     (36, "Reproduction, and the record", ch36_emblem),
+    (37, "The controller, and the chain that runs", ch37_emblem),
+    (38, "What this opens, and what it does not", ch38_emblem),
 ]
 
 
@@ -1399,16 +1445,16 @@ def main() -> None:
                 comp.save(assets_dir / f"{stem}.png")
             print("    -> Promoted Von Neumann's 29-State Confluent & Missing CU to assets/logo.{png,jpg}")
 
-    print(f"[*] Building 36 chapter-specific logos in {chapters_dir}...")
+    print(f"[*] Building {len(CHAPTERS)} chapter-specific logos in {chapters_dir}...")
     for ch_num, ch_title, fn in CHAPTERS:
         ov = Image.new("RGBA", (W_S, H_S), (0, 0, 0, 0))
         fn(ov, EMBLEM_CX * SCALE, EMBLEM_CY * SCALE, SCALE)
         render_chapter_typography(ImageDraw.Draw(ov), ch_num, ch_title, scale=SCALE)
         slug = f"ch{ch_num:02d}"
         save_logo(ov, base_bg, chapters_dir / f"{slug}.png", chapters_dir / f"{slug}.jpg")
-        print(f"    [{ch_num:02d}/36] {slug}.jpg — {ch_title}")
+        print(f"    [{ch_num:02d}/{len(CHAPTERS)}] {slug}.jpg — {ch_title}")
 
-    print("[+] Complete: main repo logo + 7 project logos + 36 chapter logos generated.")
+    print(f"[+] Complete: main repo logo + 7 project logos + {len(CHAPTERS)} chapter logos generated.")
 
 
 if __name__ == "__main__":
