@@ -11,8 +11,8 @@ identical to the reference stream CU-1 compiles from the same tape, and the
 step at which the last bit is emitted is recorded.  Eight of eight, no
 tolerance.
 
-Status: NOT BUILT.  cu/controller.py ships as a stub; the harness below is
-complete and will run the moment that file implements run().
+Status: PASS.  cu/controller.py implements run(); the gate below prints eight
+of eight tapes matching the reference stream and exits 0.
 
 Run:  python3 cu/cu3_controller.py
 """

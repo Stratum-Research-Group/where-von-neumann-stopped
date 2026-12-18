@@ -40,14 +40,14 @@ measured bound of about **5.5 days** for the paper's 4.0e14 cell-steps, with
 the fastest rung at 0.0025 days (the gate prints its own number; it moves a
 little between runs because the smallest rung is a 7 ms timing).
 
-**Step 2, CU (6 gates: 3 runnable, 3 harnesses).** The description tape
+**Step 2, CU (6 gates: 5 runnable, 1 refused until the full-scale run).** The description tape
 reproduces chapter 18's own numbers (20 characters, 100 cells, 0 of 25,600 tapes
 wrong); the four printed steps of chapter 25 compile to a 25-operation schedule;
 the arm's horizontal advance reproduces all 14 of chapter 24's state checks at
-the paper's own step numbers and its final block. The controller, the small
-reproduction and the full reproduction report NOT BUILT: chapter 26 makes a
-named missing organ a result, and no gate here prints PASS on an organ that does
-not exist.
+the paper's own step numbers and its final block. The controller and the small
+reproduction pass (CU-3, CU-4, exit 0). The full reproduction runs the
+reduced-scale end-to-end chain, 4 of 4, and refuses (exit 4) until the full-scale
+run completes.
 
 **The order is enforced in code.** CU-5, the only gate that would spend real
 compute, refuses with exit code 4 unless `results/td5.json` exists, says PASS,
@@ -74,7 +74,7 @@ lib/hashdouble.py  the recursive doubling stepper
 lib/corpus.py      the frozen patterns
 lib/gate.py        verdict shape and exit codes
 td/td0..td6        step 1 gates
-cu/cu0..cu5        step 2 gates; cu/controller.py is the stub CU-3 tests
+cu/cu0..cu5        step 2 gates; cu/controller.py implements the CU-3 controller
 expected/          the reference digests TD-0 checks
 results/           written at run time
 ```

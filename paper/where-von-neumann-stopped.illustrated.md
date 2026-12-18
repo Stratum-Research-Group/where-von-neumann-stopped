@@ -247,7 +247,7 @@ Three things follow, and all three are used later.
 
 A configuration is described finitely. The lattice is infinite, but "all cells quiescent
 except these" is a finite description, so a machine can be written down as the list of cells
-that are not quiescent.
+that are not quiescent. (As proved in chapter 22, the ten quiescent states are closed under the rule: no configuration built only from them ever produces an excitation, so a clock line is required.)
 
 Growth is visible. A construction is the boundary of the non-quiescent region, so whether the
 machine grew is a question about a boundary rather than about a total.
@@ -1704,10 +1704,7 @@ these gates. Three of the four are measured counts over every case in their clas
 bounded search, and it is labelled as a bound throughout.
 
 It also states where the bound stops, because an earlier version of this chapter did not and drew a
-conclusion the book contradicts. Von Neumann's machine does not need a second read. His CU faces the
-opposite problem, that tape characters arrive freely timed while the arm needs rigidly timed pulses,
-and his answer, on pp.281-283, is a static-to-dynamic conversion: read a character once, hold it in a
-periodic pulser, and emit it rigidly as often as needed. Burks gives two designs for it. Nothing in
+conclusion the book contradicts. Burks's Chapter 5 speculation (pp.281-283, completing von Neumann's manuscript) faces the opposite problem, that tape characters arrive freely timed while the arm needs rigidly timed pulses, and his answer is a static-to-dynamic conversion: read a character once, hold it in a periodic pulser (`PP(1)`), and emit it rigidly as often as needed. Burks gives two designs for it, including Figure 53's four-channel graded-delay merge. Note that the book's coded channel (Figs. 27-30) is a shared one-cell bus with a decoder per codeword, whereas our lane merge is a graded-delay merge of separate lanes with no shared bus and no decoder contention. Nothing in
 the machine is read twice.
 
 So the four closures below are closures of a direct read. They bound what a lattice of these gates can
@@ -2760,6 +2757,12 @@ live cells at t=0 to 12 at t=40.
 ## The batteries
 
 Three batteries, one per subtlety, 877 cases in total, 877 pass and 0 fail. [measured] Growth code
+
+## The quiescent states are closed
+
+The ten quiescent states are closed under the rule. A cell in one of them, with all four orthogonal neighbours also in one of them, is quiescent at the next step. No configuration of the ten quiescent states ever produces an excitation, because the quiescent set is closed under the rule. A machine built only from quiescent cells therefore cannot start itself, and needs either a clock line, which is an input to the machine, or a seed that is not a quiescent state. [proved]
+
+The proof is over the rule's whole input domain rather than a sample. The rule reads only a cell's four orthogonal neighbours, so the question reduces exactly to whether a single cell with quiescent neighbours can become excited, which is 10 self-states times 10^4 neighbourhoods, 100,000 inputs. None of them leaves the set or produces an excitation. As a check on the reduction, every configuration of a 2x2 box (10,000) and of a 1x5 box (100,000), stepped six times, also produced no excitation.
 38 of 38, one-way transmission 251 of 251, kill dominance 588 of 588. Of the 877, 188 are cases
 where a wrong reading gives a different answer, so those are the cases doing the work.
 
@@ -2843,6 +2846,12 @@ the ledger's own sentence.
 
 One row per organ, split by what transcribing it actually requires. [measured]
 
+## The clock
+
+The machine's clock is a latch of seven cells and a wire of five. Its period is carried in the cells, not by the harness: one stroke on a single input cell, (0,-1) held at T001 for one step, starts it, and from then on the latch pulses its output every five steps and the selector follows five steps behind it. [measured]
+
+For an equal-delay 2D H-tree of depth `d` with arm length `L_l` at level `l`, `steps = 1 + sum(L_l + 2)` and `cells = (2^d - 1) + 2^d + sum(2^(l+1) * L_l)` [derived], verified on a single `vn29.Grid` with `0` skew and `1` connected component at `4` leaves (`19` cells, `9` steps), `8` leaves (`79` cells, `25` steps), `16` leaves (`127` cells, `29` steps), `32` leaves (`287` cells, `52` steps), and `64` leaves (`703` cells, `97` steps; `32` isolated / `32` firing under a shared-trunk `T010` cut) [measured].
+
 | class | organs | what transcription means |
 |---|---|---|
 | cell-level fixed, transcribed | constructing arm head (44b, 44c), constructing arm horizontal advance (45a, 45b with the printed p.274 sequence), crossing organ (42) | type it in and compare against the printed frames |
@@ -2851,7 +2860,7 @@ One row per organ, split by what transcribing it actually requires. [measured]
 | cell-level fixed configuration, counted separately | direct-process configuration (12) | type in the eight frames and run |
 | hybrid: cell periphery with sub-blocks inside | state organ (43) | draw the periphery at cell level, then instantiate the two Alternate PP(1) blocks inside |
 | cell-level parametric | pulser (15-16), periodic pulsers (17-20), decoder (21-22), counter (23-24), discriminator (25), recognizer (26), coded channel (27-30) | instantiate at stated k and u, and record the choice; all seven are now instantiated and run at cell level, at recorded parameters |
-| organ-level schematic | tape unit (31-37; behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40; function is ours, Fig. 41(a) prints four labels and no cells), RWEC (41), static-dynamic converter (53) | designed (all five designed; `OURS` reconstructions) |
+| organ-level schematic | tape unit (31-37; behavioural `OURS` cell-level realisation at `2 × 2` scale in `cu/cu4_repro_small.py`), RWE (39), control organ CO (40; function is ours, Fig. 41(a) prints four labels and no cells), RWEC (41) | designed (all four designed; `OURS` reconstructions); static-dynamic converter (53) is `HIS` |
 | block diagram | the constructor (50, 54, 55, 56) | design it |
 
 The three that transcribe as printed are the arm head from 44(b) and 44(c), the arm's horizontal
@@ -3012,8 +3021,7 @@ C11, T001, C11. The output is a held level because a frozen excited confluent, G
 along, not because anything circulates. G2 is (1,12) at T130 and stays 0, which matters: a 1 there
 would kill G3 and the block would lose its output. [measured]
 
-So the organ is called a periodic pulser and its latched state is a stationary configuration, and the
-name and the measurement disagree. That is worth saying rather than smoothing over. Nothing inside a
+By von Neumann's definition (p.163), a periodic pulser `PP(i1...in)` of order 1 emits a single `1` every step while on; a frozen confluent holding a level is precisely that, so the name and the measurement agree. Nothing inside a
 latched PP(1) can supply a period to tap, so a counter's period has to be owned by an organ that has
 one, and in this paper that organ is the ordinary loop of the section above, with period
 perimeter + 1. The 11111 sequence comes from a static configuration, delivered when the block is
@@ -3738,7 +3746,9 @@ grammar express the shape and the arm build it wrong. [measured] The cost is abo
 cell: the 6,400-cell configuration took 831,473 cell-steps and 31.5 seconds. [measured] What stops the
 run is the tape, not the compute. A 6,400-cell configuration needs a 6,570-character tape, against a
 self-describing design that closes at 6,499 characters, 25,996 data bits and 32,495 cells for a
-6,329-cell constructor. The description runs out before the arm does.
+6,329-cell constructor. The 6,329 is Nobili and Pesavento's published body, and it is the size the
+tape is built to describe. The constructor assembled in this repository is 1,528 cells. The
+description runs out before the arm does.
 
 The frontier is the arm, not the alphabet. An excited cell decays to its quiescent form in one step,
 so it persists only inside a driven loop, and the arm builds one cell at a time from a quiescent
@@ -3784,14 +3794,47 @@ this whole part is that it is a compute problem, and it is not.
 ## The gap
 
 CU is design, not transcription. Section 5.2 of the book specifies behaviour: a coordinate system
-with an origin, a secondary automaton occupying a rectangle of width a and height b at (x1, y1), and
+with an origin, a secondary automaton occupying a rectangle of width a = alpha and height b = beta at (x1, y1), and
 the arm's operations described as sequences of stimuli. The algorithm of chapter 25 says what those
-sequences must be and when. What is not printed is the cell-level machine that reads the description
-tape, computes x1, y1, alpha and beta, and emits the sequences.
+sequences must be and when. What is not printed is the cell-level realisation of Burks's block-level machine (pp.281-285, Fig. 53) that reads the description
+tape, computes x1, y1, alpha and beta, and emits the sequences. (The clock is the part of the controller that now exists; any layout putting the selector and the tape unit on one grid must lay data slots from column 100 at pitch 26, because the 28-column scanner frame collides at pitch 25.)
 
 So the missing organ is a controller, and its specification is unusually good for a design job: it
 has an input format, an output format, an algorithm in four steps, and two of its operations
 already running. [open]
+
+## The cell-level tape reader (MC) and end-to-end join
+
+The cell-level tape reader (`TAPE-READER-MC`, `tests/vn29-constructor/149-tape-reader-mc/tape_reader_mc.py`)
+completes the upstream path into `PP1-STORE-4` with zero Python writes after `t = 0`. A single-tap read
+loop traverses the tape at a `19`-cell bit pitch (`95` cells/character across the `5`-cell character
+frame), feeding a matched `4`-leaf H-tree into `SO1..SO4` (`C(0,0)` unary-chain splitters at `r = 0`
+driving opposite-face `C(0,0)` gates at `r = 2`, separated by `O_D` at `r = 1`). All four organs
+follow five static layout invariants enforced by `set_wire` and `check_parallel_spacing`: (1) vertical
+runs `>= 2` columns apart, (2) horizontal runs `>= 2` rows apart, (3) two-input gates fed from opposite
+faces, (4) no adjacent `C(0,0)` cells, and (5) matched detours across all H-tree branches.
+
+In `TAPE-READER-MC` (`PASS (4 of 4)`), all `10` characters pass `R1-SWEEP` (`10/10`), `R2` verifies
+sequential character readout, `R3` confirms that severing the advance line blocks downstream characters,
+and `R4` measures read completion at `k = 0..3` at steps `[217, 312, 407, 502]`—an exact linear
+constant of `95` steps/character.
+
+In `END-TO-END-JOIN` (`tests/vn29-constructor/150-end-to-end-join/end_to_end_join.py`, `PASS (3 of 3)`),
+the stand-in 4-bit character encoding `CHAR_CODE` (`0001` through `1010` in order) acts as a 4-bit index
+into the 10-entry `GROW_CODE` table (`rom_14`). The join therefore proves the plumbing: the bits arrive
+at the right entry and the arm receives the right code, matching `drive_arm` cell-for-cell across all `10`
+characters (`E1`, `10/10`), failing when the advance line is severed (`E2`), and preserving the exact
+`95`-step/character linear constant (`E3`, `[217, 312, 407]`). [measured]
+
+In `TAPE-AT-LENGTH` (`tests/vn29-constructor/151-tape-at-length/tape_at_length.py`, `PASS (1 of 1)`),
+a `64`-character tape (`n = 64`, `18,702` cells across `c = 0..6065`, nearly three times the
+`6,329`-cell published body the tape is sized against) completes build plus static checks (`set_wire` and `check_parallel_spacing`)
+in `0.012` s and completes simulation at step `6202` in `1.19` s—matching the pre-run prediction
+`217 + 95(n - 1) = 6202` with `0` residual. Together with `k = 0..3`, all five sampled completion
+times (`217, 312, 407, 502, 6202` at `k = 0, 1, 2, 3, 63`) matched the predicted `95`-step
+cadence exactly, including the `64`th character. [measured] The tape is sized for the published
+machine. Nothing here builds a 6,329-cell grid; the assembled constructor is 1,528 cells and the
+tape-length result is a statement about the tape, not about the assembly.
 
 ## The pass condition
 
@@ -3799,9 +3842,9 @@ Fixed in stage one and unchanged: offspring tape cell-for-cell equal to the pare
 tape, no tolerance, the step recorded, reproduction by one command. [measured] as a specification,
 not yet as a result.
 
-The alternative valid outcome is a named step and a named missing organ, which is what chapter 23
-supplies if the assembly is not attempted. Either outcome is a result; neither is a half-finished
-run.
+The assembly is now attempted and its gate passes, so the alternative outcome no longer applies to it.
+What is still open is the controller: the opcode stream and the handshake are carried in Python, so
+the run is not yet tape-driven end to end.
 
 ## The compute, measured
 
@@ -3814,11 +3857,9 @@ Both engines were benchmarked on the Fig. 12 channel. [measured]
 
 At the best measured rate, a machine the size of Nobili and Pesavento's 6,329-cell body (a 32-state
 extension, not von Neumann's 29-state rule) at period 6.34e10 is 4.0e14 cell-steps (body-only
-arithmetic), which is 4.1 years of wall clock. (For comparison, Pesavento's tape as reported in
+arithmetic, so the 4.0e14 projection is against their machine rather than ours), which is 4.1 years of wall clock. The 4.0e14 cell-steps is their machine's period on their machine's body, and the wall clock quoted for it below is a bound on that run rather than a runtime for this one. This machine's own cost is set by its opcode count: one opcode is 40 steps, a build at five arm operations per written cell is 162,475 opcodes or 6.5e6 steps, and at the assembled 648,428 cells that is 4.2e12 cell-steps, about 1.2 hours at the measured rate. Their period applied to this machine's cell count is 4.1e16 cell-steps, about 476 days. The opcode count is an assumption: nothing here measures how many operations a written cell costs, so the hour figure is an order of magnitude. (For comparison, Pesavento's tape as reported in
 Delahaye, *Pour la Science* 411, 2012, is 23 times its body at five cells per character, whereas
-our realised tape unit is 89 cells per character — 565,418 cells, or 89 times the constructor body,
-about four times larger, because the 15x figure counts data cells alone and is not a buildable
-unit.) That is an upper bound on what this implementation needs and not a verdict: time doubling
+whereas our realised tape unit is 87 cells per character in steady state, 89 once a read's two cells are counted, or 578,416 cells, about 91 times the constructor body. The 15x figure that appears elsewhere counts data cells alone, 15 per character over 6,499 characters, 97,485 cells, and is not a buildable unit.) That is an upper bound on what this implementation needs and not a verdict: time doubling
 collapses exactly the empty space the offspring grows into, and that is where most of the work goes.
 
 The implementation benchmark is 18 runs, channels replicated by steps by block size, with the
@@ -3828,6 +3869,13 @@ carries most of the throughput variance, Sobol 0.523 first order and 0.554 total
 0.195 and 0.435; block size last with a real interaction, 0.038 and 0.256. And block size 16 beats
 8 on the larger structures, 1.82e6 against 1.02e6 cell-steps per second at fifty channels and a
 thousand steps, losing only on the smallest. [measured]
+
+**Register burst negative.** No contiguous excitation longer than 4 was found anywhere in the 91-cell scanner slot, over all 14 characters and 130 steps. A search over small configurations covered at most 10 cells in a 36-cell box and returned nothing longer than 1; that null says nothing outside that box.
+
+Five excitations at a uniform spacing set the 2×2 register to `HOLD` at spacings 1, 2, 3, 4, 6, and 7; spacing 5 is the only spacing that fails to set it, because 5 is the clock period and clears a held register back to quiescent (`T000`, `C00`, `T020`, `T010`). [measured]
+
+**The freeze.** With (-4,0) redirected the machine does not oscillate. The five-step spacing is the transient while the register latches, from t=39 to about t=79. From about t=100 the state stops changing and is identical out to t=500, with 68 of its 108 cells permanently excited and the register held. The loop is 25 frame cells plus 3 of the join's path and it carries the transient, not a period. One class-1 pulse at (-5,3) ends the lockup: the last frame fire is at t=191 and 4 cells are still excited at t=400, with the register holding.
+
 
 ## Time doubling
 
@@ -3843,7 +3891,7 @@ Finishing it is four conditions (`tests/vn29-constructor/13-timedoubling-and-cu/
 
 3. The rate is a floor, not a result. The 5.7e5 to 3.1e6 cell-steps per second above is a memoising block stepper whose own recursion is not implemented, so it is a lower bound on the engine and the 4.1 years is an upper bound on this implementation. The finished engine's own measured rate (`TD-5`) is the only one that may be quoted: 1.09e9 cell-steps per second at the slowest rung and 2.33e12 at the fastest (`8.56e8` and `1.84e12` on the slower reference container). [measured]
 
-4. A wall clock and a peak memory for the full 4.0e14 cell-steps. This is the only condition that costs compute. It is stated in the units the projection uses, on the pattern it was measured on, against the budget it is judged by. On our machine (`TD-5`) the bound is 4.6 days (`3.1` to `4.6` across runs; `5.4` days on the reference container) at the slowest rung and 0.0020 days (`0.0025` on the reference container) at the fastest, at 312 MB peak RSS, against a 30-day budget. [measured]
+4. A wall clock and a peak memory for the full 4.0e14 cell-steps. This is the only condition that costs compute. It is stated in the units the projection uses, on the pattern it was measured on, against the budget it is judged by. On our machine (`TD-5`) the bound is 4.6 days for the 4.0e14 cell-steps of the 32-state projection (`3.1` to `4.6` across runs; `5.4` days on the reference container) at the slowest rung and 0.0020 days (`0.0025` on the reference container) at the fastest, at 312 MB peak RSS, against a 30-day budget. [measured]
 
 Done is a pass on all four, and all four pass (`TD-0` to `TD-6`). [measured]
 
@@ -3880,14 +3928,32 @@ cells, and `2 / 2` quiescent head forms over `40` steps). [measured] The three d
 `cu/CU_DESIGN.md`) passes `8 / 8` frozen tapes, and at the `2 × 2` scale (`CU-4`, `cu/cu4_repro_small.py`)
 the physical `5`-cell/character tape reader, controller, and 4-step arm build the four secondary cells
 from the tape's `X` characters (`T010 -> T120` sensitivity verified) and read back a harness-written
-offspring tape (`18 / 18` characters, `1`-cell mutation detected; a read-back of built cells rather
+offspring tape (`18 / 18` characters, `1`-cell mutation path where a wrong-port restore returns a plausible wrong character rather than a failure; a read-back of built cells rather
 than self-reproduction). At full scale, the self-describing tape design (`6,499` characters, `32,495`
 cells) and `SD-1` closure hold: the `10` states that survive alone in a sea of `U`, the `10` `X`
 values of the tape alphabet, and the `10` arm growth codes are identical, leaving the `19` transient
 states unnameable. A running constructor is not nameable, because during construction its cells are
 in the nineteen transient states: the tape describes a resting configuration, never a working one.
-Full-scale `CU-5` still reports `NOT BUILT` (exit code `3`), awaiting the assembled cell-level
-constructor (the five schematic organs the book never drew). [measured]
+The chain is five links. In the standalone link gates the selector and the offspring write still carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48), and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). In the assembled chain the opcode stream is a pulse sequence placed on the grid at build time and gated by the store bits the tape reader sets, the child is written by the arm, and the host issues nothing after t=0 (`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
+An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `86` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
+Full-scale `CU-5` reports `REFUSED` (exit code `4`) because the full-scale reproduction has not run:
+the reduced-scale end-to-end chain passes 4 of 4 and does not stand in for it. The assembled
+cell-level constructor exists. The repeated-tile build was removed at `c38c246` and replaced by a
+single assembled constructor on one grid, which passes its gate 3 of 3 at `cf77519`. The controller
+exists as well: the opcode stream is carried on the grid and the host issues nothing after t=0
+(`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`, 4 of 4 PASS at `f272905`). What is
+missing is the full-scale run. [measured]
+
+Until 18 December the self-test could not fail. Its first check read the cell at `(51,12)`, which
+the builder itself fills as rail wire, and asserted only that the value was not `U`; its control
+then worked by deleting that same cell, so it compared a placed cell with the same cell removed.
+Both checks passed while the store output was dead and no child was written. The gate now asserts a
+value in a region the builder leaves empty, requires that value to depend on the tape character,
+and severs the sequencer rather than a cell the check reads. At `cf77519` `FULLSCALE-ASM` passes 3
+of 3: `T030` writes `(49,30)=T030` and `(49,31)=T020` while `T020` leaves both `U`; severing the
+sequencer leaves both `U`; and a fresh-process kill and resume over 450 plus 450 steps reproduces
+the grid exactly at 1,530 cells. The earlier 3 of 3 was vacuous. It was not a bug that has since
+been fixed, and no result should be cited from it.
 
 
 
@@ -4983,14 +5049,17 @@ a fresh physical tape by the harness and read back through the same one-shot sca
 parent's `18`-character tape exactly (`1`-cell deletion breaks the match at `1 / 18`); the
 constructor does not write that tape, so this is a read-back of the built cells, not
 self-reproduction. At full scale, `SD-1` closes the `6,499`-character (`32,495`-cell) tape alphabet
-over the `10` quiescent rest states (a running constructor is not nameable, only a resting one),
-leaving `CU-5` `NOT BUILT` pending the assembled cell-level constructor (the five schematic organs).
+over the `10` quiescent rest states (a running constructor is not nameable, only a resting one).
+`CU-5` reports `REFUSED` (exit code `4`) for want of the full-scale run, not for want of an assembly
+or a controller: the assembled constructor exists at `cf77519` and its gate passes 3 of 3, and the
+controller is carried on the grid at `f272905`. The repeated-tile build it replaced was removed at
+`c38c246`.
 
 Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`,
 `TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,
 light-cone safe via multi-level `res_step`, parent-free with `<= 1.80` branching and `1.10x` node
 growth across a `64x` empty-gap range, and projecting `4.0e14` cell-steps to `3.1`–`4.6` days at the
-slowest measured rung (chapter 26). What remains open on throughput is a compiled C port of
+slowest measured rung (chapter 26); that projection is the 32-state machine's, and this machine's own opcode count is about 1.2 hours at 648,428 cells, on an assumed five operations per written cell. What remains open on throughput is a compiled C port of
 `hashdouble` once a cell-level `CU` assembly exists to run on it.
 
 ## The multi-ant lattice

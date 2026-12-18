@@ -3828,13 +3828,15 @@ cells) and `SD-1` closure hold: the `10` states that survive alone in a sea of `
 values of the tape alphabet, and the `10` arm growth codes are identical, leaving the `19` transient
 states unnameable. A running constructor is not nameable, because during construction its cells are
 in the nineteen transient states: the tape describes a resting configuration, never a working one.
-The chain is five links and three of them carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48); the opcode stream is a Python list and the per-opcode handshake is a fixed 40 steps (`cu/controller.py`); and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
+The chain is five links. In the standalone link gates the selector and the offspring write still carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48), and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). In the assembled chain the opcode stream is a pulse sequence placed on the grid at build time and gated by the store bits the tape reader sets, the child is written by the arm, and the host issues nothing after t=0 (`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
 An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `86` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
-Full-scale `CU-5` reports `NOT BUILT` (exit code `3`) because the controller is not cell-carried:
-the opcode stream is a Python list and the handshake is a fixed 40 steps. The assembled cell-level
-constructor it was waiting on now exists. The repeated-tile build was removed at `c38c246` and
-replaced by a single assembled constructor on one grid, which passes its gate 3 of 3 at `cf77519`.
-What is missing is the controller, not the assembly. [measured]
+Full-scale `CU-5` reports `REFUSED` (exit code `4`) because the full-scale reproduction has not run:
+the reduced-scale end-to-end chain passes 4 of 4 and does not stand in for it. The assembled
+cell-level constructor exists. The repeated-tile build was removed at `c38c246` and replaced by a
+single assembled constructor on one grid, which passes its gate 3 of 3 at `cf77519`. The controller
+exists as well: the opcode stream is carried on the grid and the host issues nothing after t=0
+(`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`, 4 of 4 PASS at `f272905`). What is
+missing is the full-scale run. [measured]
 
 Until 18 December the self-test could not fail. Its first check read the cell at `(51,12)`, which
 the builder itself fills as rail wire, and asserted only that the value was not `U`; its control
@@ -4910,9 +4912,10 @@ parent's `18`-character tape exactly (`1`-cell deletion breaks the match at `1 /
 constructor does not write that tape, so this is a read-back of the built cells, not
 self-reproduction. At full scale, `SD-1` closes the `6,499`-character (`32,495`-cell) tape alphabet
 over the `10` quiescent rest states (a running constructor is not nameable, only a resting one).
-`CU-5` remains `NOT BUILT` for the controller, not for want of an assembly: the assembled
-constructor exists at `cf77519` and its gate passes 3 of 3. The repeated-tile build it replaced
-was removed at `c38c246`.
+`CU-5` reports `REFUSED` (exit code `4`) for want of the full-scale run, not for want of an assembly
+or a controller: the assembled constructor exists at `cf77519` and its gate passes 3 of 3, and the
+controller is carried on the grid at `f272905`. The repeated-tile build it replaced was removed at
+`c38c246`.
 
 Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`,
 `TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,

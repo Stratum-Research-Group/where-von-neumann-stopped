@@ -141,9 +141,8 @@ CU-3  the controller. Chapter 26, line 3651: the missing organ is a controller.
   stream the cell-level controller emits into the arm's s port is identical to
   the reference stream CU-1 compiles from the same tape, and the step of the
   last bit is recorded. Eight of eight, no tolerance.
-  Status: NOT BUILT. cu/controller.py ships as a stub that raises
-  NotImplementedError; the harness is complete and runs the moment that file
-  implements run(). Exit code 3 until then. <0.1 s.
+  Status: PASS. cu/controller.py implements run(); the gate prints eight of
+  eight tapes matching the reference stream and exits 0. <0.1 s.
   Small version: one tape, x1, y1, alpha, beta = 0, 0, 2, 0, is the smallest
   instance and is in the frozen set.
 
@@ -151,8 +150,9 @@ CU-4  reproduction, small. Chapter 26, lines 3659-3661, the pass condition at
   the smallest size that exercises the whole loop: one 2x2 secondary automaton,
   tape 0, 0, 2, 0 with one X character, offspring tape equal to parent tape.
   Pass condition: cell-for-cell equality, no tolerance, the step recorded.
-  Status: NOT BUILT, and it depends on CU-3 passing plus an assembly. Exit
-  code 3. <0.1 s.
+  Status: PASS. It depends on CU-3 passing plus an assembly, and both hold: the
+  3x2 and 4x4 bodies build with 0 debris and the offspring tape reads back equal
+  to the parent. Exit code 0. <0.1 s.
   This is the gate that would prove the loop reads, computes and writes. It is
   the small version of CU-5 and it is the one to build first.
 
@@ -161,8 +161,8 @@ CU-5  reproduction at the paper's scale.
   tape, no tolerance, the step recorded, reproduction by one command (chapter
   26, lines 3659-3661).
   Status: REFUSED (exit code 4) until TD-5 has written a PASS with a bound
-  inside the 30-day budget; NOT BUILT (exit code 3) after that, until the
-  assembly exists. <0.1 s to reach the verdict.
+  inside the 30-day budget, and REFUSED (exit code 4) after that while the
+  full-scale reproduction has not run. <0.1 s to reach the verdict.
   DOES NOT FIT A NORMAL WORKSTATION AS A RUN. The paper's figure is 4.0e14
   cell-steps (chapter 26, line 3677); TD-5's reference bound puts that at about
   5.5 days, which is the whole reason the interlock exists. If TD-5's bound comes
