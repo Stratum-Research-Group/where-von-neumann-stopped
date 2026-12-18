@@ -65,3 +65,15 @@ rewire. Twelve pass with the same counts as before. Four fail, and for the reaso
 6,329 required), `TILING-6329` (2 cells grown), `MISSING-PULSE-DETECTOR` (no inhibit primitive; see its docstring and chapter 22),
 and `post_read_loop_test.py`, whose intact run still leaves `('T020','U')` where `('T030','T020')` is asserted and has not been
 fixed.
+
+
+## `ONGRID-VADV` S-offset sweep and clock contract
+
+- **Pass span**: `24` to `60` inclusive (19 sampled offsets, step 2; upper edge not reached, `61` still passes). Both historical offsets pass on the new geometry (`38` starts S at `111`, `51` starts S at `124`, O at `73` in both, identical 6-cell final state).
+- **Physical bound (24-tick settle floor)**: Offsets `20` to `23` are fully separated from the O train (`len(SEQ_O) = 19`) and still fail: the two head cells stay `T030`/`T020` instead of transitioning to `T100`, and one port cell ends `T120` instead of `T110`. The geometry enforces a `24`-tick settle requirement on the O side before S arrives, with a wide ceiling.
+- **Clock contract vs physical bound**: `SLOT = 38` in `GV-1` is a clock contract inside the `[24, 60+]` pass band, not a tight physical bound. `GV-5` (`10` cells, S at `83` inside O `[73..89]`) is an overlap control; `GV-6` (`22` cells, separated, `< 24`) brackets the settle floor.
+- **Run independence**: Deleting the per-run calibrated `63`-cell delay and fixing the offset by construction (`2 * S_PAD_H == padded - unpadded == O - S_unpadded == 12`) makes the gate passes independent of the run for the first time (earlier passes were partly by fit).
+
+## Non-gate characterisation
+
+- `missing_pulse_detector_gate.py` is a documented missing primitive (proven by `rule_monotonicity_gate.py`: no non-destructive single-cell inhibit exists in the rule set), not a gate failure.

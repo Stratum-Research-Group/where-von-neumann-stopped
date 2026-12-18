@@ -138,11 +138,16 @@ def strip_ports(d):
 
 def main():
     # GV-0: the layout equalises the two pulsers' trigger-to-port latency by construction; checked, not re-calibrated
+    S_UNPADDED_LAT = 61
     _, _, o_t, _ = run(SEQ_O, SEQ_S, 0, 200)
     _, _, _, s_t = run(SEQ_O, SEQ_S, 0, 200)
     t_o0, t_s0 = o_t[0], s_t[0]
     assert t_o0 == t_s0, f"latency not equalised: O {t_o0}, S {t_s0} (S_PAD_H={S_PAD_H})"
-    print(f"GV-0 trigger-to-port latency O = S = {t_o0} ticks by construction (S_PAD_H={S_PAD_H}); S trigger is SLOT = {SLOT} cells behind O  ok")
+    assert 2 * S_PAD_H == t_s0 - S_UNPADDED_LAT == t_o0 - S_UNPADDED_LAT == 12, (
+        f"pad mismatch: 2*S_PAD_H={2*S_PAD_H}, padded-unpadded={t_s0-S_UNPADDED_LAT}, O-S_unpadded={t_o0-S_UNPADDED_LAT}"
+    )
+    print(f"GV-0 trigger-to-port latency O = S = {t_o0} ticks by construction (2*S_PAD_H={2*S_PAD_H} == padded-unpadded == O-S_unpadded == 12); "
+          f"S trigger is SLOT = {SLOT} cells behind O  ok")
     delay = SLOT                      # the ONLY timing path: the slot from arm_clock.py, not a calibrated number
     steps = t_o0 + 2 * SLOT + 60
 
@@ -152,7 +157,7 @@ def main():
     want_s = [t_o0 + SLOT + i for i, b in enumerate(SEQ_S) if b == "1"]
     assert o_t == want_o, f"O port pattern {o_t} != {want_o}"
     assert s_t == want_s, f"S port pattern {s_t} != {want_s}"
-    print(f"GV-1 port patterns equal the drive_arm bit patterns, S train starting exactly SLOT={SLOT} after the O train "
+    print(f"GV-1 port patterns equal the drive_arm bit patterns, S train starting at clock contract SLOT={SLOT} after the O train "
           f"(O at {t_o0}, S at {t_o0 + SLOT})  ok")
 
     # GV-2: FULL grid outside the machinery equals the clocked reference, machine ends quiescent,
@@ -189,13 +194,20 @@ def main():
     assert got_bad != ref and got_bad == ref_bad
     print(f"GV-4 flipping S bit {i} ({len(flips)}/{len(SEQ_S)} flips matter): on-grid == flipped reference, != right reference  ok")
 
-    # GV-5: the slot matters: a trigger gap shorter than the O train makes the S train collide with it
+    # GV-5: overlap control: a trigger gap shorter than the O train makes the S train collide with it
     short = len(SEQ_O) - 9
     ag_x, L_x, _, _ = run(SEQ_O, SEQ_S, short, steps)
     bad_slot = strip_ports(outside_machinery(ag_x, L_x, ref))
-    assert bad_slot != ref, f"a {short}-cell gap (shorter than the O train) still gave the right result: the slot is not tested"
-    print(f"GV-5 control: S trigger only {short} cells behind (inside the O train) -> wrong result, so the slot is load-bearing  ok")
-    print("GATE ONGRID-VADV: PASS (6 of 6)")
+    assert bad_slot != ref, f"overlap control: a {short}-cell gap (inside the O train) still gave the right result"
+    print(f"GV-5 overlap control: S trigger only {short} cells behind (inside the O train) -> wrong result  ok")
+
+    # GV-6: settle-floor control: separated from the O train (22 >= len(SEQ_O)=19), but below the 24-tick settle floor
+    below_floor = 22
+    ag_f, L_f, _, _ = run(SEQ_O, SEQ_S, below_floor, steps)
+    bad_floor = strip_ports(outside_machinery(ag_f, L_f, ref))
+    assert bad_floor != ref, f"settle-floor control: {below_floor}-cell gap (below 24-tick floor) still gave the right result"
+    print(f"GV-6 settle-floor control: S trigger {below_floor} cells behind (separated, <24 floor) -> wrong result  ok")
+    print("GATE ONGRID-VADV: PASS (7 of 7)")
 
 
 if __name__ == "__main__":
