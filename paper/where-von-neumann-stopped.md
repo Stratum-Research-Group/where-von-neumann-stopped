@@ -38,8 +38,8 @@
 - 34 Open problems
 - 35 Corrections
 - 36 Reproduction, and the record
-- 37 The controller, built and gated
-- 38 Coda
+- 37 The controller, and the chain that runs
+- 38 What this opens, and what it does not
 
 ## Figures
 
@@ -89,7 +89,7 @@ Part III is about the tape itself, including the one tape in this work that can 
 which is the highway.
 
 Part IV is von Neumann's constructor, transcribed as far as the book allows and completed with a
-cell-carried controller in Chapters 37 and 38.
+cell-carried controller in Chapter 37, closing with the coda of Chapter 38.
 
 Part V is the measurement programme on the onset of the highway, which is the evidence the
 tape chapters rest on.
@@ -2669,12 +2669,6 @@ live cells at t=0 to 12 at t=40.
 ## The batteries
 
 Three batteries, one per subtlety, 877 cases in total, 877 pass and 0 fail. [measured] Growth code
-
-## The quiescent states are closed
-
-The ten quiescent states are closed under the rule. A cell in one of them, with all four orthogonal neighbours also in one of them, is quiescent at the next step. No configuration of the ten quiescent states ever produces an excitation, because the quiescent set is closed under the rule. A machine built only from quiescent cells therefore cannot start itself, and needs either a clock line, which is an input to the machine, or a seed that is not a quiescent state. [proved]
-
-The proof is over the rule's whole input domain rather than a sample. The rule reads only a cell's four orthogonal neighbours, so the question reduces exactly to whether a single cell with quiescent neighbours can become excited, which is 10 self-states times 10^4 neighbourhoods, 100,000 inputs. None of them leaves the set or produces an excitation. As a check on the reduction, every configuration of a 2x2 box (10,000) and of a 1x5 box (100,000), stepped six times, also produced no excitation.
 38 of 38, one-way transmission 251 of 251, kill dominance 588 of 588. Of the 877, 188 are cases
 where a wrong reading gives a different answer, so those are the cases doing the work.
 
@@ -2690,6 +2684,12 @@ confluent conjoins over every ordinary neighbour pointing at it, not over the in
 be arriving, so two permanent inputs mean one pulse never fires it. And a cell that dies and is then
 stimulated starts a growth sequence, so a comparison has to stop at the death step or it measures
 the growth battery instead.
+
+## The quiescent states are closed
+
+The ten quiescent states are closed under the rule. A cell in one of them, with all four orthogonal neighbours also in one of them, is quiescent at the next step. No configuration of the ten quiescent states ever produces an excitation, because the quiescent set is closed under the rule. A machine built only from quiescent cells therefore cannot start itself, and needs either a clock line, which is an input to the machine, or a seed that is not a quiescent state. [proved]
+
+The proof is over the rule's whole input domain rather than a sample. The rule reads only a cell's four orthogonal neighbours, so the question reduces exactly to whether a single cell with quiescent neighbours can become excited, which is 10 self-states times 10^4 neighbourhoods, 100,000 inputs. None of them leaves the set or produces an excitation. As a check on the reduction, every configuration of a 2x2 box (10,000) and of a 1x5 box (100,000), stepped six times, also produced no excitation.
 
 ## What the sensitivity analysis adds
 
@@ -3554,8 +3554,8 @@ T100: the tenth bit is what lets B1's construction complete and settle. [measure
 
 ## What is not started
 
-The retreats of Figures 47 and 48, the construction of 7 and 8, the crossing organ run, time
-doubling and CU. None of them is half-written; the run stopped clean at its limit.
+The retreats of Figures 47 and 48, the construction of 7 and 8, the crossing organ run. None of
+them is half-written; the run stopped clean at its limit.
 
 
 
@@ -3837,7 +3837,7 @@ states unnameable. A running constructor is not nameable, because during constru
 in the nineteen transient states: the tape describes a resting configuration, never a working one.
 The chain is five links. In the standalone link gates the selector and the offspring write still carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48), and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). In the assembled chain the opcode stream is a pulse sequence placed on the grid at build time and gated by the store bits the tape reader sets, the child is written by the arm, and the host issues nothing after t=0 (`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
 An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `86` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
-Full-scale `CU-5` reports `REFUSED` (exit code `4`) because the full-scale reproduction has not run:
+Full-scale `CU-5` reports `REFUSED` (exit code `4`) because the full-scale reproduction has not completed:
 the reduced-scale end-to-end chain passes 4 of 4 and does not stand in for it. The assembled
 cell-level constructor exists. The repeated-tile build was removed at `c38c246` and replaced by a
 single assembled constructor on one grid, which passes its gate 3 of 3 at `cf77519`. The controller
@@ -4907,7 +4907,7 @@ rectangle was chosen, or a coincidence it never needed, is untested. The test is
 is not a multiple of five; if it fails where the argument says it should, the divisibility explains a
 design choice the book does not state.
 
-The schematic organs and CU as design (`CU-0` to `CU-5` in
+The organ inventory, and CU from design to the grid (`CU-0` to `CU-5` in
 `tests/vn29-constructor/13-timedoubling-and-cu/`): the tape codec (`CU-0`), four-step schedule
 compiler (`CU-1`), cell-level horizontal advance (`CU-2`), and reconstructed cell-level controller
 (`CU-3`, `cu/controller.py` and `cu/CU_DESIGN.md`) pass conformance (`8 / 8` frozen tapes), and
