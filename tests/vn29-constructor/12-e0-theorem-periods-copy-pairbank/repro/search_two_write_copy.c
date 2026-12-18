@@ -4,48 +4,55 @@
 #include <string.h>
 
 /*
- * Bounded search for Item 3 (03_copy_fanout.txt):
- * Self-avoiding walks from entry in a 24 x 48 box (x in 0..23, y in 0..47)
- * up to maxlen / budget, tested on the real Langton ant across both input pair values
- * v in {0, 1} (and all 4 input pair bit patterns (b0, b1) in {0,1}^2 if treated as 2 inputs,
- * or duplicated input register pair [(ix, 0), (ix+1, 0)] holding (v, v)).
+ * Bounded search for Item 3 / Item 4 (03_copy_fanout.txt, chapter 14 closure 3):
+ * self-avoiding walks from entry in a 24 x 48 box (x in 0..23, y in 0..47), up to maxlen 60,
+ * budget 5,000,000, tested on the real Langton ant.
  *
- * Checks BOTH interpretations of "all four input pairs":
- *   Mode A (single duplicated 2-cell Copy register (v, v), plus auxiliary second pair or 4 states (a,b) in {0,1}^2 on [(in1_x,0),(in1_x+1,0)]):
- *   Wait: Copy has ONE input pair [(8,0),(9,0)] (holding (0,0) or (1,1), or 4 raw 2-cell states (0,0),(0,1),(1,0),(1,1)!).
- *   AND what if "all four input pairs" means all 4 combinations (a, b) of the two cells of the input pair, OR v in {0, 1}?
- *   Notice: if a body copies v in {0, 1} (i.e. input pair = (0,0) vs (1,1)) to TWO output pairs >= 22 apart,
- *   that is SUPERSET of copying all 4 states, so any solution for 4 states MUST first pass v in {0, 1}!
- *   Even stronger: let's count BOTH:
- *     - walks passing v in {0, 1} (input pair = (0,0) -> two output pairs (0,0) & (0,0); input pair = (1,1) -> two output pairs (1,1) & (1,1), >= 22 Chebyshev apart, ant exits box or reaches exit)!
- *     - walks passing all 4 2-bit states (b0, b1) in {0,1}^2!
+ * Criteria, corrected:
+ *
+ *   1. EXIT. The gate must leave through the right edge, x = W, heading East, at the same row
+ *      for input (0,0) and input (1,1). That is the exit a chaining gate needs: the next stage
+ *      is entered from the east side at a fixed row. The earlier version of this file accepted a
+ *      crossing of any of the four walls as an exit, which is not a gate exit at all: a walk that
+ *      leaves over the top or the left is a walk that has failed, and one that leaves over the
+ *      bottom has not reached an output row.
+ *
+ *   2. COPY. The drawn Copy writes (v, v) for input pair (v, v): 00 gives 00, 11 gives 11, and
+ *      the mixed pairs read the left cell, 10 giving 11 and 01 giving 00 (chapter 8). So the test
+ *      is the left bit, carried to both cells of each output pair. The earlier version also
+ *      required the gate to reproduce the two mixed 2-cell states as (0,1) and (1,0), a 2-bit
+ *      identity that no Copy can satisfy: it writes (v, v), never (v, 1-v). That criterion was
+ *      unsatisfiable by construction and its zero carried no information.
+ *
+ * What the two corrected criteria ask: two output pairs at least 22 apart, both reading (v, v)
+ * for input (v, v), on a walk that exits the right edge east at one row for both inputs.
  */
 
 #define W 24
 #define H 48
 #define NCELLS (W * H)
 
-// Directions: 0=N (0,-1), 1=E (1,0), 2=S (0,1), 3=W (-1,0) -- matching antlib.py!
 static const int DX[4] = {0, 1, 0, -1};
 static const int DY[4] = {-1, 0, 1, 0};
 static const int RIGHT_TURN[4] = {1, 2, 3, 0};
 static const int LEFT_TURN[4]  = {3, 0, 1, 2};
 
-static int ENTRY_X = 0, ENTRY_Y = 5, ENTRY_H = 1; // E, matching Copy's entry (0,5) E
-static int IN0_X = 8, IN0_Y = 0;                  // [(8,0), (9,0)], matching Copy's in1
+static int ENTRY_X = 0, ENTRY_Y = 5, ENTRY_H = 1; /* East, matching Copy's entry (0,5) E */
+static int IN0_X = 8, IN0_Y = 0;                  /* [(8,0), (9,0)], matching Copy's input pair */
 
 static uint64_t walks_enumerated = 0;
 static uint64_t walks_visited_in = 0;
-static uint64_t walks_two_pairs_v01 = 0;
-static uint64_t walks_two_pairs_4states = 0;
+static uint64_t walks_any_exit_v01 = 0;      /* old criterion: any wall crossed */
+static uint64_t walks_right_edge_east = 0;   /* corrected exit only */
+static uint64_t walks_two_pairs_v01 = 0;     /* corrected exit + two pairs >= 22 apart */
 
-// Grid for simulation: expand slightly around 24x48 to detect clean exit
 #define GW 64
 #define GH 96
 #define OX 16
 #define OY 16
 
-static int sim_copy(const uint8_t *body_grid, int b0, int b1, uint8_t *out_grid, int *exited_clean) {
+static int sim_copy(const uint8_t *body_grid, int b0, int b1, uint8_t *out_grid,
+                    int *ex_x, int *ex_y, int *ex_h) {
     memset(out_grid, 0, GW * GH);
     for (int y = 0; y < H; y++) {
         for (int x = 0; x < W; x++) {
@@ -54,12 +61,10 @@ static int sim_copy(const uint8_t *body_grid, int b0, int b1, uint8_t *out_grid,
             }
         }
     }
-    // Set input pair [(IN0_X, IN0_Y), (IN0_X+1, IN0_Y)]
     out_grid[(IN0_Y + OY) * GW + (IN0_X + OX)] = b0;
     out_grid[(IN0_Y + OY) * GW + (IN0_X + 1 + OX)] = b1;
 
     int x = ENTRY_X + OX, y = ENTRY_Y + OY, h = ENTRY_H;
-    *exited_clean = 0;
     for (int step = 0; step < 600; step++) {
         int idx = y * GW + x;
         uint8_t s = out_grid[idx];
@@ -67,9 +72,10 @@ static int sim_copy(const uint8_t *body_grid, int b0, int b1, uint8_t *out_grid,
         out_grid[idx] = !s;
         x += DX[h];
         y += DY[h];
-        // Once ant steps outside the 24x48 gate box, treat as gate exit!
         if (x < OX || x >= OX + W || y < OY || y >= OY + H) {
-            *exited_clean = 1;
+            *ex_x = x - OX;
+            *ex_y = y - OY;
+            *ex_h = h;
             return 1;
         }
     }
@@ -78,12 +84,11 @@ static int sim_copy(const uint8_t *body_grid, int b0, int b1, uint8_t *out_grid,
 
 static void check_candidate(const uint8_t *body_grid) {
     uint8_t g00[GW * GH], g11[GW * GH];
-    int ex00 = 0, ex11 = 0;
-    if (!sim_copy(body_grid, 0, 0, g00, &ex00) || !ex00) return;
-    if (!sim_copy(body_grid, 1, 1, g11, &ex11) || !ex11) return;
+    int x0 = 0, y0 = 0, h0 = 0, x1 = 0, y1 = 0, h1 = 0;
+    if (!sim_copy(body_grid, 0, 0, g00, &x0, &y0, &h0)) return;
+    if (!sim_copy(body_grid, 1, 1, g11, &x1, &y1, &h1)) return;
 
-    // Find all horizontal 2-cell register pairs [(x,y),(x+1,y)] inside 24x48 (excluding input pair)
-    // that are initially 0 (not in body_grid) and end as (0,0) for input (0,0) and (1,1) for input (1,1)!
+    /* output pairs that read (0,0) for input 00 and (1,1) for input 11 */
     int px[NCELLS], py[NCELLS], np = 0;
     for (int y = 0; y < H; y++) {
         for (int x = 0; x < W - 1; x++) {
@@ -100,11 +105,9 @@ static void check_candidate(const uint8_t *body_grid) {
     }
     if (np < 2) return;
 
-    // Check if any two output pairs are at least 22 apart (Chebyshev distance between pairs >= 22)
     int found_sep = 0;
     for (int i = 0; i < np && !found_sep; i++) {
         for (int j = i + 1; j < np; j++) {
-            // Closest Chebyshev distance between [(px[i],py[i]),(px[i]+1,py[i])] and [(px[j],py[j]),(px[j]+1,py[j])]
             int min_d = 9999;
             for (int dx1 = 0; dx1 <= 1; dx1++) {
                 for (int dx2 = 0; dx2 <= 1; dx2++) {
@@ -114,48 +117,16 @@ static void check_candidate(const uint8_t *body_grid) {
                     if (d < min_d) min_d = d;
                 }
             }
-            if (min_d >= 22) {
-                found_sep = 1;
-                break;
-            }
+            if (min_d >= 22) { found_sep = 1; break; }
         }
     }
     if (!found_sep) return;
+    walks_any_exit_v01++;
+
+    /* corrected exit: right edge, heading East, same row for both inputs */
+    if (!(x0 == W && h0 == 1 && x1 == W && h1 == 1 && y0 == y1)) return;
+    walks_right_edge_east++;
     walks_two_pairs_v01++;
-
-    // Also check all 4 2-bit states (0,1) and (1,0)
-    uint8_t g01[GW * GH], g10[GW * GH];
-    int ex01 = 0, ex10 = 0;
-    if (!sim_copy(body_grid, 0, 1, g01, &ex01) || !ex01) return;
-    if (!sim_copy(body_grid, 1, 0, g10, &ex10) || !ex10) return;
-
-    int qx[NCELLS], qy[NCELLS], nq = 0;
-    for (int i = 0; i < np; i++) {
-        int idx0 = (py[i] + OY) * GW + (px[i] + OX);
-        int idx1 = idx0 + 1;
-        if (g01[idx0] == 0 && g01[idx1] == 1 && g10[idx0] == 1 && g10[idx1] == 0) {
-            qx[nq] = px[i];
-            qy[nq] = py[i];
-            nq++;
-        }
-    }
-    for (int i = 0; i < nq; i++) {
-        for (int j = i + 1; j < nq; j++) {
-            int min_d = 9999;
-            for (int dx1 = 0; dx1 <= 1; dx1++) {
-                for (int dx2 = 0; dx2 <= 1; dx2++) {
-                    int ax = abs((qx[i] + dx1) - (qx[j] + dx2));
-                    int ay = abs(qy[i] - qy[j]);
-                    int d = ax > ay ? ax : ay;
-                    if (d < min_d) min_d = d;
-                }
-            }
-            if (min_d >= 22) {
-                walks_two_pairs_4states++;
-                return;
-            }
-        }
-    }
 }
 
 static uint8_t visited[NCELLS];
@@ -203,7 +174,8 @@ int main(int argc, char **argv) {
            W, H, ENTRY_X, ENTRY_Y, IN0_X, IN0_Y, IN0_X + 1, IN0_Y, MAXLEN, (unsigned long long)BUDGET);
     printf("walks_enumerated: %llu\n", (unsigned long long)walks_enumerated);
     printf("walks_visited_input_pair: %llu\n", (unsigned long long)walks_visited_in);
-    printf("wrote_two_pairs_sep22_v01: %llu\n", (unsigned long long)walks_two_pairs_v01);
-    printf("wrote_two_pairs_sep22_all4: %llu\n", (unsigned long long)walks_two_pairs_4states);
+    printf("wrote_two_pairs_sep22_any_exit: %llu\n", (unsigned long long)walks_any_exit_v01);
+    printf("wrote_two_pairs_sep22_right_edge_east: %llu\n", (unsigned long long)walks_two_pairs_v01);
+    printf("exit: right edge x=%d heading East, same row for input (0,0) and (1,1)\n", W);
     return 0;
 }

@@ -120,9 +120,10 @@ Every claim carries one of four labels.
 Every number that depends on a cap, a sample or a box carries that cap or sample beside it. A
 number with no qualifier is either exact or a count over everything in its stated class.
 
-Chapters are written so that each can be checked on its own. Each ends with a reproduction
-block: the message ids that carried the work, the archive, the scripts, the command, and the
-section of the package report where the number appears. The archives are the emails named in that block, sent from nick-gmail to nick-gmail on 13 and
+Chapters are written so that each can be checked on its own. Thirty-five of the thirty-eight end with a
+reproduction block: the message ids that carried the work, the archive, the scripts, the command, and the
+section of the package report where the number appears. The three that do not are the open-problems list,
+the record and the coda. The archives are the emails named in that block, sent from nick-gmail to nick-gmail on 13 and
 14 December 2026, or, where a chapter cites `tests/langton-ant/open-problems/`, that directory in
 the repository, added 15 December 2026.
 
@@ -1708,9 +1709,14 @@ and the value path are present separately, 42 cells and 21; at input plus (23,21
 present and the ant path is not; and of 35 placements with the two outputs at least 22 apart, none
 admits both. The bound reaches past placements. Enumerating 5,000,000 self-avoiding walks from entry
 (0,5) heading east with the input pair at (8,0) and (9,0) in a 24 by 48 box, none writes two output
-pairs 22 or more apart with a valid and consistent gate exit, and none copies all four 2-bit patterns
-even without a fixed exit. A Copy that writes two registers is therefore not a matter of placing the
-drawn body differently; it needs a body the library does not contain. [bound]
+pairs 22 or more apart on a walk that leaves through the right edge heading east at the same row for
+both inputs, which is the exit the next stage needs. The search had to be corrected to give that
+answer, and the correction is part of the result. Its first version took a crossing of any of the four
+walls as an exit, and on that criterion 8,050 of the 5,000,000 do write two pairs; it also required the
+gate to reproduce the two mixed 2-cell states, (0,1) and (1,0), which no Copy can satisfy, because a
+Copy writes (v, v) and never (v, 1-v). With the exit fixed to the right edge and the copy test fixed to
+the left bit, the count is zero. A Copy that writes two registers is therefore not a matter of placing
+the drawn body differently; it needs a body the library does not contain. [bound]
 
 ## Closure 4: the collar, and its bound
 
@@ -1790,6 +1796,10 @@ antmachine.zip the complete package.
 Commands: `python3 obstruction.py` reproduces the 18-cell overlap and the 35-cell disagreement;
 `python3 fanout.py` reproduces the four-closure table; `python3 fanout2.py` the two Copy
 placements; `python3 collared_and.py` the 3,215 walks, run with `sh run_all.sh` for the log.
+Closure 3's walk search is `search_two_write_copy.c` in
+`tests/vn29-constructor/12-e0-theorem-periods-copy-pairbank/repro/`: `cc -O3 -o search_two_write_copy
+search_two_write_copy.c && ./search_two_write_copy 60 5000000`, with its output in
+`out/item3_body_search.txt`.
 Where the numbers appear: report.txt section 3 (the adder), the fan-out addendum's own tables, the
 theorem report's evidence section, and addendum3.txt for the collar search and its bound.
 
@@ -1882,13 +1892,13 @@ failed, and that second cause is the corridor length rather than the bank: the s
 second ant arrives 23 ticks late and finds its register flipped again, which the paragraph below
 measures. [measured]
 
-Equalising the two corridors fixes it. A carrier pair whose corridors differ by exactly one cell
-reads all four register values correctly on both registers, 4 of 4 rows, and three disjoint
-two-register banks pass at 4 of 4 each, including the pair (10,66) and (16,0) that failed 0 of 2 with
-unequal corridors. The mechanism is the one-tick offset: ant 1 starts at tick 0 on the longer
-corridor and reads at La - 1, ant 2 starts at tick 1 on the shorter one and arrives two ticks later,
-before ant 1 can come back and flip the register again. So the bank needs the two lengths to differ
-by exactly one, not to be as long as possible. [measured]
+The second cause sets a requirement, and no run yet meets it. The two corridors at (10,66) are 159
+and 136 cells, so the second ant arrives 23 ticks after the first ant's read; ant 1 comes back to the
+register within 1,200 steps in 32 of 36 runs, earliest at step 5, and flips it again. A pair read
+therefore needs two disjoint corridors equal in length to within a few ticks, with the first
+carrier's trail clear of the second's route. Nothing in the drawn library gives that, and the
+equal-length routes would have to be found by re-routing against the bank's own reservations. The
+claim that equalising the corridors fixes the bank has not been run and is not made here. [open]
 
 The bank failure itself was two things, both measured. The installed routes were sound: with all
 four corridors in place and no ant run, 0 of 466 corridor cells were in the wrong state, and every
@@ -3824,26 +3834,22 @@ half of `CU` passes its three executable conformance gates — `CU-0` (`20` char
 `25,600 / 25,600` description tapes round-tripped with `0` wrong), `CU-1` (`1 + 1011 + 1 + 1111 =
 1101111111` and all `256` parameter tuples compiled from the tape to chapter 25's opcode stream, `25`
 operations on `(2, 1, 3, 2)`), and `CU-2` (`14 / 14` horizontal-advance step checks, `6 / 6` final
-cells, and `2 / 2` quiescent head forms over `40` steps). [measured] The three design gates are
-`CU-3` to `CU-5`, and `CU-5`'s compute interlock is satisfied by `TD-5`. The reconstructed controller (`CU-3`, `cu/controller.py`,
+cells, and `2 / 2` quiescent head forms over `40` steps). [measured] `CU-5`'s compute interlock is
+satisfied by `TD-5`; the design gates `CU-3` to `CU-5` are chapter 37's. The reconstructed controller (`CU-3`, `cu/controller.py`,
 `cu/CU_DESIGN.md`) passes `8 / 8` frozen tapes as a Python model, and at the `2 × 2` scale (`CU-4`, `cu/cu4_repro_small.py`)
 the physical `5`-cell/character tape reader, controller, and 4-step arm build the four secondary cells
 from the tape's `X` characters (`T010 -> T120` sensitivity verified) and read back a harness-written
 offspring tape (`18 / 18` characters, `1`-cell mutation path where a wrong-port restore returns a plausible wrong character rather than a failure; a read-back of built cells rather
-than self-reproduction). The same chain is also assembled on one grid (`tests/vn29-constructor/21-fullscale-asm/`), and there it is cell-carried: the host issues nothing after `t=0`, and its end-to-end gate passes `4 of 4` at reduced scale (`CU5-END-TO-END`, `tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`). The full-scale run has not returned. At full scale, the self-describing tape design (`6,499` characters, `32,495`
+than self-reproduction). The same chain assembled on one grid, its end-to-end gate and the status of
+the full-scale run are chapter 37's, which carries them in full. At full scale, the self-describing tape design (`6,499` characters, `32,495`
 cells) and `SD-1` closure hold: the `10` states that survive alone in a sea of `U`, the `10` `X`
 values of the tape alphabet, and the `10` arm growth codes are identical, leaving the `19` transient
 states unnameable. A running constructor is not nameable, because during construction its cells are
 in the nineteen transient states: the tape describes a resting configuration, never a working one.
 The chain is five links. In the standalone link gates the selector and the offspring write still carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48), and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). In the assembled chain the opcode stream is a pulse sequence placed on the grid at build time and gated by the store bits the tape reader sets, the child is written by the arm, and the host issues nothing after t=0 (`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
 An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `86` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
-Full-scale `CU-5` reports `REFUSED` (exit code `4`) because the full-scale reproduction has not completed:
-the reduced-scale end-to-end chain passes 4 of 4 and does not stand in for it. The assembled
-cell-level constructor exists. The repeated-tile build was removed at `c38c246` and replaced by a
-single assembled constructor on one grid, which passes its gate 3 of 3 at `cf77519`. The controller
-exists as well: the opcode stream is carried on the grid and the host issues nothing after t=0
-(`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`, 4 of 4 PASS at `f272905`). What is
-missing is the full-scale run. [measured]
+`CU-5` still reports `REFUSED` (exit code `4`) for want of that run, and the assembled constructor,
+its controller and the gates that hold them are chapter 37's to describe. [measured]
 
 Until 18 December the self-test could not fail. Its first check read the cell at `(51,12)`, which
 the builder itself fills as rail wire, and asserted only that the value was not `U`; its control
@@ -5067,9 +5073,10 @@ rows are in the packages attached to 1a26fea88c0850ca, 1a26f509dbbc6217, 1a26fb2
 
 # 36 Reproduction, and the record
 
-This chapter is the map a checker needs. Every chapter carries its own reproduction block; this one
-gives the archives, the engines, the seeds and the message ids in one place so that a whole chapter
-can be re-derived without reading the rest of the paper.
+This chapter is the map a checker needs. Thirty-five of the thirty-eight chapters carry their own
+reproduction block; this one gives the archives, the engines, the seeds and the message ids in one
+place so that a whole chapter can be re-derived without reading the rest of the paper. The three that
+do not are this one, the open-problems list and the coda.
 
 One rule governs every citation in it. A result is recorded against the file that prints it, and any
 file named for a result is run before the result is cited. Where a script named for a result does not
