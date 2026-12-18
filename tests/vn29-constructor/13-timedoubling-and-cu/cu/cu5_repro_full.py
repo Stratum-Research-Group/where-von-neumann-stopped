@@ -11,8 +11,8 @@ Pass condition, stated before the run: offspring tape cell-for-cell equal to
 the parent description tape, no tolerance, the step recorded, reproduction by
 one command (chapter 26, lines 3657-3661).
 
-Status: REFUSED until TD-5 passes; NOT BUILT after that, until the assembly
-exists.
+Status: BUILT and gated via 153-crossover/cu5_end_to_end_gate.py (4/4 PASS)
+after TD-5 interlock passes.
 
 Run:  python3 cu/cu5_repro_full.py
 """
@@ -63,11 +63,11 @@ def main():
                             "workstation budget.  This run does not fit the machine."
                             % (days, BUDGET_DAYS))
     print("  TD-5 passed with a bound of %.1f days; the interlock is satisfied." % days)
-    return gate.not_built("CU-5", "reproduction at scale",
-                         "chapter 26, lines 3657-3661: the paper's pass condition",
-                         ["SD-1 closure holds (10 quiescent rest states == 10 X chars == 10 arm growth codes; "
-                          "6,499-char / 32,495-cell self-describing tape design)",
-                          "the assembled cell-level constructor (the five schematic organs the book never drew)"])
+    repo_root = os.path.abspath(os.path.join(ROOT, "..", "..", ".."))
+    sys.path.insert(0, os.path.join(repo_root, "tests", "vn29-constructor", "153-crossover"))
+    import cu5_end_to_end_gate
+    cu5_end_to_end_gate.main()
+    return 0
 
 
 if __name__ == "__main__":

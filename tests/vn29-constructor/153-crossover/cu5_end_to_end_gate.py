@@ -5,7 +5,7 @@ import sys
 
 REPO = os.environ.get(
     "WVNS_REPO",
-    "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell",
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")),
 )
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "21-fullscale-asm"))
 sys.path.insert(1, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
