@@ -2816,6 +2816,11 @@ control the rule expresses with a pulse and a gate; it does not bound what a mac
 scope of the check is the effect of excited neighbours on one cell for one step; it does not cover changes in which
 cells point where, or the construction path through U and the sensitised states, which is destructive anyway.
 
+A machine built on this rule therefore either destroys and rebuilds a cell whenever it needs "this signal unless that
+one", or it does not ask. The machine of chapter 37 does not ask: it schedules each arm operation for its measured worst
+case instead of observing that the operation has finished. Whether the rule admits any asynchronous completion detector
+at all is not settled by the result above, which concerns single-cell inhibition and not latches or counters. [open]
+
 ## What the sensitivity analysis adds
 
 The analysis is not decoration: it finds cases nobody thought to write. [measured]
@@ -5527,15 +5532,27 @@ reproduction: every gate here is a self-test inside one repository, on one machi
 ## What this chapter does not establish
 
 It does not establish offspring at full scale: the one full-scale run returned without any.
-It does not establish a handshake. Completion of an arm operation is not observed on the grid: the controller still
-starts the second train of an operation a measured distance after the first. The obstacle is not that the arm shows no
-sign of finishing. In a real 2 x 2 build (27 trains, 282 driven bits) the arm's persistent structure differs after every
-train and settles, after the last pulse, in 26 of 27, and stays put for 25 to 33 of the 32 settle ticks. But a quiescent
-cell emits nothing, so structure cannot be read by a pulse without perturbing the arm, and no cell is excited exactly once
-at the end of any train (0 of 27). What the arm does emit is activity that ends 2 to 7 ticks after the last drive pulse
-on the first 17 trains and runs through the whole settle on the last 10, with quiet gaps of at most 2 ticks inside it. Detecting its
-end is the same missing-pulse problem as detecting the end of the drive train, and by chapter 22 the rule offers no
-non-destructive inhibit to solve it with. [measured] (`arm_completion_probe.py`, `153-crossover/`)
+It does not establish that the machine can observe its own operations finishing, and it does not use that. Completion of an
+arm operation is not observed on the grid; each train is given a fixed slot instead. In a real 2 x 2 build (27 trains, 282
+driven bits) the arm's persistent structure differs after every train and stops changing after the last pulse in 26 of 27,
+but a quiescent cell emits nothing, so structure cannot be read by a pulse without perturbing the arm, and no cell is
+excited exactly once at the end of any train (0 of 27). What the arm does emit ends 2 to 7 ticks after the last drive pulse on
+the first 17 trains and runs through the whole settle on the last 10, with quiet gaps of at most 2 ticks inside it, so detecting
+its end is the missing-pulse problem again, and by chapter 22 the rule has no non-destructive inhibit to solve it with.
+[measured] (`arm_completion_probe.py`, `153-crossover/`)
+
+The clock. Over five bodies (2 x 2, 3 x 2, 4 x 4, a 4 x 4 using all ten growth codes, and an offset 2 x 2) the longest train
+is 19 bits, the structure takes at most 11 ticks after a train's last bit to stop changing, and the build is correct at every
+fixed slot from 24 ticks upward and wrong at every slot from 19 to 23, the same threshold on all five. The scheduled slot is
+the measured worst case, 19 + 11 = 30 ticks, plus a stated margin of 8, so 38; the build is correct at 38 and at 30, and
+fails at 23, so the bound is measured and tight rather than assumed. A train longer than the bound is rejected when the
+schedule is built, so an added opcode whose train is longer fails at build time and not in a long run. [measured]
+(`ARM-CLOCK`, 6 of 6, `arm_clock_gate.py`, constants in `arm_clock.py`)
+
+What this does and does not say. It says the controller schedules and does not wait, and that the constants are measured,
+tight and enforced. It does not say that no asynchronous completion detector exists: an up/down count of pulses in flight,
+or a latch-based busy flag with a controlled rebuild, are not excluded by anything proved here, and whether either can be
+built in this rule is open. [open]
 It does not establish that the reconstruction is the book's controller: it is a reconstruction of the
 behaviour the book specifies, not a transcription of cells the book prints, and the book's controller
 remains a block diagram. And it does not establish that the chain scales, because one opcode sequence
