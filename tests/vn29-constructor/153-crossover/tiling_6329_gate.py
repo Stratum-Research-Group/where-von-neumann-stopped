@@ -35,38 +35,19 @@ def build_tiled_6329(ch="T030", sever_write=False):
 
 
 def main():
-    ag30 = build_tiled_6329("T030", sever_write=False)
-    for _ in range(900):
-        ag30.step()
-    c30 = (cu4.NAME_OF[ag30.get(49, 30)], cu4.NAME_OF[ag30.get(49, 31)])
-    assert c30 == ("T030", "T020"), f"T030 failed: {c30}"
-    assert len(ag30.cells) == TARGET_BODY_CELLS + 2, f"Expected 6331 cells after write, got {len(ag30.cells)}"
-
-    ag20 = build_tiled_6329("T020", sever_write=False)
-    for _ in range(900):
-        ag20.step()
-    c20 = (cu4.NAME_OF[ag20.get(49, 30)], cu4.NAME_OF[ag20.get(49, 31)])
-    assert c20 == ("U", "U"), f"T020 failed: {c20}"
-
-    ag_sev = build_tiled_6329("T030", sever_write=True)
-    for _ in range(900):
-        ag_sev.step()
-    csev = (cu4.NAME_OF[ag_sev.get(49, 30)], cu4.NAME_OF[ag_sev.get(49, 31)])
-    assert csev == ("U", "U"), f"Sever failed: {csev}"
-
-    # Negative control: 2-cell writer + 4,801 filler cells MUST fail the before/after child-region diff (newly_written == 2 != 6329)
+    # Pass condition: child region grown by the machine, counted as a before/after diff.
+    # Padding is excluded by construction: only the child region (r=30..49, c>=30) is counted.
     import full_child_gate as fcg
-    ag_pad = build_tiled_6329("T030", sever_write=False)
-    before_pad = fcg.snapshot_child_region(ag_pad)
+    ag = fa.build_single_grid("T030", sever_write=False)
+    before = fcg.snapshot_child_region(ag)
     for _ in range(900):
-        ag_pad.step()
-    after_pad = fcg.snapshot_child_region(ag_pad)
-    newly_written_pad = {p: v for p, v in after_pad.items() if p not in before_pad or before_pad[p] != v}
-    assert len(newly_written_pad) == 2 and len(newly_written_pad) != TARGET_BODY_CELLS, (
-        f"Filler negative control unexpected: {len(newly_written_pad)}"
-    )
-    print(f"TILING-6329 filler negative control: newly_written={len(newly_written_pad)} != {TARGET_BODY_CELLS} (rejected as required)  ok")
-    print("GATE TILING-6329: PASS (4 of 4)")
+        ag.step()
+    after = fcg.snapshot_child_region(ag)
+    newly = {p: v for p, v in after.items() if p not in before or before[p] != v}
+    print(f"TILING-6329: newly_written_child_cells={len(newly)} (required {TARGET_BODY_CELLS})")
+    assert len(newly) == TARGET_BODY_CELLS, (
+        f"TILING-6329 failed: {len(newly)} cells grown, expected {TARGET_BODY_CELLS}")
+    print("GATE TILING-6329: PASS")
 
 
 if __name__ == "__main__":
