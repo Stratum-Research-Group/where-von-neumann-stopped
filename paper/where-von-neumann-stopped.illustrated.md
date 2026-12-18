@@ -3734,7 +3734,9 @@ cell-level machine that reads the tape and emits those pulse sequences, and the 
 constructor. The layer table in chapter 23 is that boundary written out row by row.
 
 So the stopping point is not "CU is unspecified". It is: the specification exists at the level of
-operations and algorithm, and the cell-level controller that would run it does not.
+operations and algorithm, and the cell-level controller that would run it is not printed. The
+reconstruction supplies one, in a Python model and in a cell-carried assembly, both gated at reduced
+scale.
 
 ## The class of buildable configurations
 
@@ -3797,11 +3799,12 @@ CU is design, not transcription. Section 5.2 of the book specifies behaviour: a 
 with an origin, a secondary automaton occupying a rectangle of width a = alpha and height b = beta at (x1, y1), and
 the arm's operations described as sequences of stimuli. The algorithm of chapter 25 says what those
 sequences must be and when. What is not printed is the cell-level realisation of Burks's block-level machine (pp.281-285, Fig. 53) that reads the description
-tape, computes x1, y1, alpha and beta, and emits the sequences. (The clock is the part of the controller that now exists; any layout putting the selector and the tape unit on one grid must lay data slots from column 100 at pitch 26, because the 28-column scanner frame collides at pitch 25.)
+tape, computes x1, y1, alpha and beta, and emits the sequences. (The book's controller stays at a block diagram; the reconstruction's now exists and is gated at reduced scale. Any layout putting the selector and the tape unit on one grid must lay data slots from column 100 at pitch 26, because the 28-column scanner frame collides at pitch 25.)
 
-So the missing organ is a controller, and its specification is unusually good for a design job: it
-has an input format, an output format, an algorithm in four steps, and two of its operations
-already running. [open]
+So the book's missing organ is a controller, and its specification is unusually good for a design
+job: it has an input format, an output format, an algorithm in four steps, and two of its operations
+already running. [open] The reconstruction supplies a controller of that specification and gates it
+at reduced scale; what remains open is the full-scale run.
 
 ## The cell-level tape reader (MC) and end-to-end join
 
@@ -3843,8 +3846,10 @@ tape, no tolerance, the step recorded, reproduction by one command. [measured] a
 not yet as a result.
 
 The assembly is now attempted and its gate passes, so the alternative outcome no longer applies to it.
-What is still open is the controller: the opcode stream and the handshake are carried in Python, so
-the run is not yet tape-driven end to end.
+What is still open is the full-scale run. The book's controller is not cell-carried. The
+reconstruction's controller exists in two forms: a Python model that passes `CU-3` on `8 / 8` frozen
+tapes, and a cell-carried chain of tape reader, store, sequencer and arm that passes its end-to-end
+gate `4 of 4` at reduced scale. Nothing here has run it at full scale.
 
 ## The compute, measured
 
@@ -3923,13 +3928,13 @@ half of `CU` passes its three executable conformance gates — `CU-0` (`20` char
 `25,600 / 25,600` description tapes round-tripped with `0` wrong), `CU-1` (`1 + 1011 + 1 + 1111 =
 1101111111` and all `256` parameter tuples compiled from the tape to chapter 25's opcode stream, `25`
 operations on `(2, 1, 3, 2)`), and `CU-2` (`14 / 14` horizontal-advance step checks, `6 / 6` final
-cells, and `2 / 2` quiescent head forms over `40` steps). [measured] The three design gates enforce
-`CU-5`'s compute interlock is satisfied by `TD-5`. The reconstructed controller (`CU-3`, `cu/controller.py`,
-`cu/CU_DESIGN.md`) passes `8 / 8` frozen tapes, and at the `2 × 2` scale (`CU-4`, `cu/cu4_repro_small.py`)
+cells, and `2 / 2` quiescent head forms over `40` steps). [measured] The three design gates are
+`CU-3` to `CU-5`, and `CU-5`'s compute interlock is satisfied by `TD-5`. The reconstructed controller (`CU-3`, `cu/controller.py`,
+`cu/CU_DESIGN.md`) passes `8 / 8` frozen tapes as a Python model, and at the `2 × 2` scale (`CU-4`, `cu/cu4_repro_small.py`)
 the physical `5`-cell/character tape reader, controller, and 4-step arm build the four secondary cells
 from the tape's `X` characters (`T010 -> T120` sensitivity verified) and read back a harness-written
 offspring tape (`18 / 18` characters, `1`-cell mutation path where a wrong-port restore returns a plausible wrong character rather than a failure; a read-back of built cells rather
-than self-reproduction). At full scale, the self-describing tape design (`6,499` characters, `32,495`
+than self-reproduction). The same chain is also assembled on one grid (`tests/vn29-constructor/21-fullscale-asm/`), and there it is cell-carried: the host issues nothing after `t=0`, and its end-to-end gate passes `4 of 4` at reduced scale (`CU5-END-TO-END`, `tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`). The full-scale run has not returned. At full scale, the self-describing tape design (`6,499` characters, `32,495`
 cells) and `SD-1` closure hold: the `10` states that survive alone in a sea of `U`, the `10` `X`
 values of the tape alphabet, and the `10` arm growth codes are identical, leaving the `19` transient
 states unnameable. A running constructor is not nameable, because during construction its cells are
