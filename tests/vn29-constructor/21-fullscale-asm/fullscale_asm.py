@@ -65,72 +65,78 @@ def load_checkpoint(path, expected_ident):
     return cu4.ActiveGrid(cells), data["step"]
 
 
-def build_single_grid(ch="T020", sever_write=False):
-    """Build tape, MC reader, PP1-STORE-4 (rbr c0=-8, R_STORE_3=20), P(v_adv_O) sequencer, and arm."""
-    cells = rbr.build_routed([ch], attach_readout=True)
+def set_guarded(cells, owners, pos, val, owner):
+    """Place `val` at `pos`; never over a DIFFERENT existing cell. Names both occupants on collision."""
+    if pos in cells and cells[pos] != val:
+        raise AssertionError(
+            f"Collision at {pos}: {owners.get(pos, 'existing')} ({cells[pos]}) vs {owner} ({val})")
+    cells[pos] = val
+    owners[pos] = owner
 
-    # Layout bounds (disjoint):
-    #   R_TAPE / exit1_tap : r=-10..20, c=0..80
-    #   so_bus / j=0..2    : r=0..16,   c=-133..61
-    #   so_delay_3         : r=1..54,   c=-14..-13
-    #   pp1_3 (j=3)        : r=20..26,  c=-8..5
-    #   readout_gate       : r=22..24,  c=6..9
-    #   strobe_delay       : r=25..135, c=7..71
-    #   P(v_adv_O)         : r=40..53,  c=-10..28
-    #   arm                : r=50..51,  c=30..31
-    #   arm_head_advance : r=49,      c=30..31
+
+# out_pos of the sequencer pulser sits PULSER_OUT_DC columns left of ARM_C. The pulser's terminal confluent is at
+# out_pos+1, so 3 leaves it intact at (ARM_R+1, ARM_C-2) with the port wire at ARM_C-1. 2 is the original
+# layout (cf77519), where the confluent landed on the port cell and was silently overwritten.
+PULSER_OUT_DC = 3
+
+
+def build_single_grid(ch="T020", sever_write=False, pulser_out_dc=PULSER_OUT_DC):
+    """Build tape, MC reader, PP1-STORE-4 (rbr c0=-8, R_STORE_3=20), P(v_adv_O) sequencer, and arm.
+
+    Every placement goes through set_guarded: a placement over a different existing cell raises at build time.
+    """
+    cells = rbr.build_routed([ch], attach_readout=True)
+    owners = {pos: "reader_b3_routed" for pos in cells}
+
+    def put(pos, val, who):
+        set_guarded(cells, owners, pos, val, who)
+
+    # Declared regions (disjoint; enforced by put(), not by this comment):
+    #   R_TAPE / exit1_tap : r=-10..20, c=0..80     so_bus / j=0..2 : r=0..16, c=-133..61
+    #   so_delay_3         : r=1..54,   c=-14..-13  pp1_3 (j=3)     : r=20..26, c=-8..5
+    #   readout_gate       : r=22..24,  c=6..9      strobe_delay    : r=25..135, c=7..71
+    #   sequencer          : r=51..53,  c=-11..29   arm             : r=50..51, c=30..31
+    #   arm head advance   : r=49,      c=30..31
 
     # On-grid ~283-step strobe delay into (24, 7) at c=70..71, returning west on r=27
-    cells[(27, 71)] = vn29.T(0, vn29.DIR_DOWN, 1)
+    put((27, 71), vn29.T(0, vn29.DIR_DOWN, 1), "strobe_delay")
     for r in range(28, 135):
-        cells[(r, 71)] = tr.O_D
-    cells[(135, 71)] = tr.O_L
+        put((r, 71), tr.O_D, "strobe_delay")
+    put((135, 71), tr.O_L, "strobe_delay")
     for r in range(135, 27, -1):
-        cells[(r, 70)] = tr.O_U
+        put((r, 70), tr.O_U, "strobe_delay")
     for c in range(70, 7, -1):
-        cells[(27, c)] = tr.O_L
-    cells[(27, 7)] = tr.O_U
-    cells[(26, 7)] = tr.O_U
-    cells[(25, 7)] = tr.O_U
+        put((27, c), tr.O_L, "strobe_delay")
+    for r in (27, 26, 25):
+        put((r, 7), tr.O_U, "strobe_delay")
 
-    # Place P(v_adv_O) sequencer feeding O_PORT (51, 9)
-    # KNOWN ISSUE (found 18 Dec, verified by inspection): decoder.build_pulser returns a terminal
-    # confluent at out_pos+1. With out_pos placed at (ARM_R+1, ARM_C-2) that confluent lands on
-    # (ARM_R+1, ARM_C-1), and the "seq_to_arm" write below replaces it with a plain wire cell, silently:
-    # only the readout wire in this function is collision-guarded. So this layout is NOT the pulser as
-    # designed (the confluent adds 2 steps of latency). ongrid_vadv_gate.py in 153-crossover places its
-    # pulsers without the overwrite. Fixing it here changes the machine every gate in this directory was
-    # measured on, so it is deliberately not changed in the same commit as this note.
+    # P(v_adv_O) sequencer feeding O_PORT (ARM_R+1, ARM_C-1)
     p_cells, in_pos, out_pos = decoder.build_pulser("1100011001101011100")
     dr = (ARM_R + 1) - out_pos[0]
-    dc = (ARM_C - 2) - out_pos[1]
-    for (r, c), s in p_cells.items():
-        cells[(r + dr, c + dc)] = s
+    dc = (ARM_C - pulser_out_dc) - out_pos[1]
+    for (r, c), s_ in p_cells.items():
+        put((r + dr, c + dc), s_, "sequencer")
     if sever_write:
         cells.pop((ARM_R + 1, ARM_C - 2), None)
     else:
-        cells[(ARM_R + 1, ARM_C - 1)] = cu4.OR
+        put((ARM_R + 1, ARM_C - 1), cu4.OR, "seq_to_arm")
 
     # Route readout (22, 9) -> (22, 72) -> (137, 72) -> (137, ic) -> in_pos (53, ic)
     ir, ic = in_pos[0] + dr, in_pos[1] + dc
     for c in range(10, 72):
-        assert (22, c) not in cells, f"Collision at (22, {c})"
-        cells[(22, c)] = tr.O_R
+        put((22, c), tr.O_R, "readout_wire")
     for r in range(22, 137):
-        assert (r, 72) not in cells, f"Collision at ({r}, 72)"
-        cells[(r, 72)] = tr.O_D
+        put((r, 72), tr.O_D, "readout_wire")
     for c in range(72, ic, -1):
-        assert (137, c) not in cells, f"Collision at (137, {c})"
-        cells[(137, c)] = tr.O_L
+        put((137, c), tr.O_L, "readout_wire")
     for r in range(137, ir, -1):
-        assert (r, ic) not in cells, f"Collision at ({r}, {ic})"
-        cells[(r, ic)] = tr.O_U
+        put((r, ic), tr.O_U, "readout_wire")
 
-    # Place 4-cell arm at (50, 10)..(51, 11)
-    cells[(ARM_R + 0, ARM_C + 0)] = cu4.SR
-    cells[(ARM_R + 0, ARM_C + 1)] = cu4.SR
-    cells[(ARM_R + 1, ARM_C + 0)] = cu4.OR
-    cells[(ARM_R + 1, ARM_C + 1)] = cu4.OU
+    # 4-cell arm at (ARM_R, ARM_C)..(ARM_R+1, ARM_C+1)
+    put((ARM_R + 0, ARM_C + 0), cu4.SR, "arm")
+    put((ARM_R + 0, ARM_C + 1), cu4.SR, "arm")
+    put((ARM_R + 1, ARM_C + 0), cu4.OR, "arm")
+    put((ARM_R + 1, ARM_C + 1), cu4.OU, "arm")
 
     return cu4.ActiveGrid(cells)
 
