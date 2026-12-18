@@ -3644,7 +3644,9 @@ grammar express the shape and the arm build it wrong. [measured] The cost is abo
 cell: the 6,400-cell configuration took 831,473 cell-steps and 31.5 seconds. [measured] What stops the
 run is the tape, not the compute. A 6,400-cell configuration needs a 6,570-character tape, against a
 self-describing design that closes at 6,499 characters, 25,996 data bits and 32,495 cells for a
-6,329-cell constructor. The description runs out before the arm does.
+6,329-cell constructor. The 6,329 is Nobili and Pesavento's published body, and it is the size the
+tape is built to describe. The constructor assembled in this repository is 1,528 cells. The
+description runs out before the arm does.
 
 The frontier is the arm, not the alphabet. An excited cell decays to its quiescent form in one step,
 so it persists only inside a driven loop, and the arm builds one cell at a time from a quiescent
@@ -3720,11 +3722,13 @@ characters (`E1`, `10/10`), failing when the advance line is severed (`E2`), and
 
 In `TAPE-AT-LENGTH` (`tests/vn29-constructor/151-tape-at-length/tape_at_length.py`, `PASS (1 of 1)`),
 a `64`-character tape (`n = 64`, `18,702` cells across `c = 0..6065`, nearly three times the
-`6,329`-cell constructor) completes build plus static checks (`set_wire` and `check_parallel_spacing`)
+`6,329`-cell published body the tape is sized against) completes build plus static checks (`set_wire` and `check_parallel_spacing`)
 in `0.012` s and completes simulation at step `6202` in `1.19` s—matching the pre-run prediction
 `217 + 95(n - 1) = 6202` with `0` residual. Together with `k = 0..3`, all five sampled completion
 times (`217, 312, 407, 502, 6202` at `k = 0, 1, 2, 3, 63`) matched the predicted `95`-step
-cadence exactly, including the `64`th character. [measured]
+cadence exactly, including the `64`th character. [measured] The tape is sized for the published
+machine. Nothing here builds a 6,329-cell grid; the assembled constructor is 1,528 cells and the
+tape-length result is a statement about the tape, not about the assembly.
 
 ## The pass condition
 
@@ -3732,9 +3736,9 @@ Fixed in stage one and unchanged: offspring tape cell-for-cell equal to the pare
 tape, no tolerance, the step recorded, reproduction by one command. [measured] as a specification,
 not yet as a result.
 
-The alternative valid outcome is a named step and a named missing organ, which is what chapter 23
-supplies if the assembly is not attempted. Either outcome is a result; neither is a half-finished
-run.
+The assembly is now attempted and its gate passes, so the alternative outcome no longer applies to it.
+What is still open is the controller: the opcode stream and the handshake are carried in Python, so
+the run is not yet tape-driven end to end.
 
 ## The compute, measured
 
@@ -3826,8 +3830,22 @@ states unnameable. A running constructor is not nameable, because during constru
 in the nineteen transient states: the tape describes a resting configuration, never a working one.
 The chain is five links and three of them carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48); the opcode stream is a Python list and the per-opcode handshake is a fixed 40 steps (`cu/controller.py`); and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
 An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `86` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
-Full-scale `CU-5` still reports `NOT BUILT` (exit code `3`), awaiting the assembled cell-level
-constructor (the five schematic organs the book never drew). [measured]
+Full-scale `CU-5` reports `NOT BUILT` (exit code `3`) because the controller is not cell-carried:
+the opcode stream is a Python list and the handshake is a fixed 40 steps. The assembled cell-level
+constructor it was waiting on now exists. The repeated-tile build was removed at `c38c246` and
+replaced by a single assembled constructor on one grid, which passes its gate 3 of 3 at `cf77519`.
+What is missing is the controller, not the assembly. [measured]
+
+Until 18 December the self-test could not fail. Its first check read the cell at `(51,12)`, which
+the builder itself fills as rail wire, and asserted only that the value was not `U`; its control
+then worked by deleting that same cell, so it compared a placed cell with the same cell removed.
+Both checks passed while the store output was dead and no child was written. The gate now asserts a
+value in a region the builder leaves empty, requires that value to depend on the tape character,
+and severs the sequencer rather than a cell the check reads. At `cf77519` `FULLSCALE-ASM` passes 3
+of 3: `T030` writes `(49,30)=T030` and `(49,31)=T020` while `T020` leaves both `U`; severing the
+sequencer leaves both `U`; and a fresh-process kill and resume over 450 plus 450 steps reproduces
+the grid exactly at 1,530 cells. The earlier 3 of 3 was vacuous. It was not a bug that has since
+been fixed, and no result should be cited from it.
 
 
 
@@ -4891,8 +4909,10 @@ a fresh physical tape by the harness and read back through the same one-shot sca
 parent's `18`-character tape exactly (`1`-cell deletion breaks the match at `1 / 18`); the
 constructor does not write that tape, so this is a read-back of the built cells, not
 self-reproduction. At full scale, `SD-1` closes the `6,499`-character (`32,495`-cell) tape alphabet
-over the `10` quiescent rest states (a running constructor is not nameable, only a resting one),
-leaving `CU-5` `NOT BUILT` pending the assembled cell-level constructor (the five schematic organs).
+over the `10` quiescent rest states (a running constructor is not nameable, only a resting one).
+`CU-5` remains `NOT BUILT` for the controller, not for want of an assembly: the assembled
+constructor exists at `cf77519` and its gate passes 3 of 3. The repeated-tile build it replaced
+was removed at `c38c246`.
 
 Recursive time doubling is now closed (`tests/vn29-constructor/13-timedoubling-and-cu/lib/hashdouble.py`,
 `TD-0` to `TD-6`): exact cell-for-cell against the dense oracle across `42 / 42` corpus runs,
