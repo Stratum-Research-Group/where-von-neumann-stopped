@@ -40,6 +40,8 @@
 - 34 Open problems
 - 35 Corrections
 - 36 Reproduction, and the record
+- 37 The controller, built and gated
+- 38 Coda
 
 ## Figures
 
@@ -88,8 +90,8 @@ that bound what a direct read can do.
 Part III is about the tape itself, including the one tape in this work that can be read twice,
 which is the highway.
 
-Part IV is von Neumann's constructor, transcribed as far as the book allows and stopped where
-the book stops.
+Part IV is von Neumann's constructor, transcribed as far as the book allows and completed with a
+cell-carried controller in Chapters 37 and 38.
 
 Part V is the measurement programme on the onset of the highway, which is the evidence the
 tape chapters rest on.
@@ -5320,7 +5322,7 @@ and gives the final T10 medians 11,686,376 and 45,048,016.
 1a2707b2c330eacc. 28: 1a26f9630f1908d8, 1a2707b2c330eacc. 29: 1a26fb27ac518398, 1a2707b2c330eacc.
 30: 1a26fea88c0850ca. 31: 1a26f4f566dfd4e3, 1a26f509dbbc6217, 1a26f4cf1598c925, 1a26fea88c0850ca.
 32: 1a2703f69cabdd56, 1a2703e70717b44e, 1a2707b2c330eacc. 33: 1a26f9630f1908d8, 1a26fb27ac518398, 1a2708d4aa0246eb, 1a2707b2c330eacc, 1a27616fc29660c3,
-1a2761be477cfd69, 1a27636feff2f019. 34 and 35: the union of the above. 36: this chapter.
+1a2761be477cfd69, 1a27636feff2f019. 34 and 35: the union of the above. 36: this chapter. 37 and 38: 18 December controller and coda, repository only.
 4, 8, 9, 11, 16, 21, 32, 34: the 15 December open-problems suite, `tests/langton-ant/open-problems/`, repository only, no message id.
 26, 34: the 15 December recursive time-doubling and `CU` gate package, `tests/vn29-constructor/13-timedoubling-and-cu/`, repository only, no message id.
 
