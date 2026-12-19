@@ -199,6 +199,16 @@ These are gates whose `main()` builds large grids or runs long walks. They are
 named in the sweep output rather than forced: a gate that cannot be replayed
 inside a budget is reported as uncovered, not approximated.
 
+
+### Side effect: replaying a gate re-runs its main
+
+`--module` and `--all` call the gate's own `main()`, so anything that main writes
+is written again. Several gates write into `results/` directories, and a sweep
+leaves the working tree dirty (`13-timedoubling-and-cu/results/cu*.json`,
+`15-tape-write-erase/results/`, `16-rwe-co-rwec/results/`). The replay is read-only
+with respect to the grid, not with respect to the filesystem: check `git status`
+after a sweep, or run it in a throwaway worktree.
+
 ## Run
 
 ```

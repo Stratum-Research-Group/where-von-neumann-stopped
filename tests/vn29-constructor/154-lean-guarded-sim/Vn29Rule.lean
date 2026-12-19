@@ -114,7 +114,9 @@ def next (own : St) (nb : Dir → St) : St :=
       else if anyDir (fun d => confl nb d && (a != d)) then .T u a true
       else .T u a false
   | .C e ep =>
-      if anyDir (fun d => killing true nb d) then .U
+      -- a confluent is killed by an excited *special* transmission state, which is
+      -- the class opposite to ordinary: killing false, not killing true
+      if anyDir (fun d => killing false nb d) then .U
       else .C ep (hasInc nb && allInc nb)
 
 /-- A configuration of the infinite grid, quiescent outside the support. -/
@@ -212,8 +214,8 @@ theorem next_self_of_cold (own : St) (nb : Dir → St) (h1 : hot own = false)
     have qW := killing_cold (u := u) (h2 .W); have qS := killing_cold (u := u) (h2 .S)
     simp [next, anyDir, qE, qN, qW, qS, rE, rN, rW, rS, fE, fN, fW, fS]
   · subst hC
-    have kE := killing_cold (u := true) (h2 .E); have kN := killing_cold (u := true) (h2 .N)
-    have kW := killing_cold (u := true) (h2 .W); have kS := killing_cold (u := true) (h2 .S)
+    have kE := killing_cold (u := false) (h2 .E); have kN := killing_cold (u := false) (h2 .N)
+    have kW := killing_cold (u := false) (h2 .W); have kS := killing_cold (u := false) (h2 .S)
     simp [next, anyDir, kE, kN, kW, kS, cj]
 
 /-- The guarded step agrees with the unguarded step, cell by cell, always. -/

@@ -23,6 +23,9 @@ Lean 4 core only. No Mathlib, no dependencies, no network at build time.
 | `Check.lean` | the statement check, by the compiler |
 | `check.sh` | the comparator gate: build, check statement, check axioms |
 | `negative_controls.sh` | two controls that must be rejected |
+| `Enum.lean` | enumerates all 29^5 neighbourhoods and hashes the outputs |
+| `enum_rule_hash.py` | the same enumeration and hash over `vn29.py`'s rule |
+| `cross_check_rule.sh` | the gate that compares them |
 
 ## The guarded-simulator pattern
 
@@ -76,13 +79,35 @@ Measured: `run_agree` depends on `[propext, Quot.sound]`, `next_self_of_cold` on
 (`fun n c => rfl` against `Statement`) fails to compile, and a `sorry` proof
 reports `sorryAx`.
 
-## What this does not establish
+## The rule cross-check: the Lean rule is the Python rule
 
-1. **The Lean rule and the Python rule are not proved equal.** The theorems are
-   about `Vn29.next` in `Vn29Rule.lean`. That this function is the same rule as
-   `vn29.py`'s `transition` is assumed, not proved. Closing it needs either an
-   extraction of the Python rule into Lean or a shared enumeration: evaluate
-   `next` over all 29^5 combinations in both and compare a hash.
+The theorems are about `Vn29.next`. That it is the same function as `vn29.py`'s
+`transition` is now checked rather than assumed, by enumerating **all 29^5 =
+20,511,149 neighbourhoods** on both sides in the same order (own state, then
+east, north, west, south) and folding every output into one 64-bit FNV hash.
+
+```
+lean count 20511149 hash 4939036776235510387
+python count 20511149 hash 4939036776235510387
+VN29-RULE-HASH: PASS, 20511149 neighbourhoods, hash 4939036776235510387 on both sides
+```
+
+`./cross_check_rule.sh` runs it: the Lean side is compiled and takes 3 s, the
+Python side about 60 s. A hash equality is evidence, not a proof: two different
+rules could collide, and the probability of a 64-bit collision is negligible but
+not zero. What it does establish is that the two rules agree on every input the
+rule has, which is the whole of its domain.
+
+**It found a real defect.** The first Lean rule had the confluent kill inverted:
+it wrote `killing true` (kill on an excited *ordinary* neighbour) where the rule
+kills on an excited *special* one. Found at own = `C(0,0)`, neighbours
+`(E=U, N=U, W=U, S=T(0,1,1))`, where Python fires the confluent to `C(0,1)` and
+the Lean rule returned `U`, and at `S=T(1,1,1)`, where Python kills and the Lean
+rule did not. Localised by hashing one own-state at a time, then one neighbour
+block at a time. The theorem `next_self_of_cold` was unaffected, which is the
+point: a proof about the wrong rule is still a proof about the wrong rule.
+
+## What this does not establish
 2. **The guard is proved, the gate list is not.** `cand` is proved sound for this
    rule. A future state that changes with no hot neighbour would break it, which
    is exactly the defect the Python sparse engine had.
@@ -100,6 +125,7 @@ reports `sorryAx`.
 
 ```
 cd tests/vn29-constructor/154-lean-guarded-sim
-./check.sh              # the gate, exit 0 on pass
+./check.sh              # the comparator gate, exit 0 on pass
 ./negative_controls.sh  # both controls must be rejected
+./cross_check_rule.sh   # Lean rule against vn29.py's rule, all 29^5 (about 60 s)
 ```
