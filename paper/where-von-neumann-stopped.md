@@ -3136,11 +3136,15 @@ paper already says the counter is our construction. And the claim about the book
 where the special half is load-bearing, which is a sharper and more specific statement than the book
 makes for itself. [measured]
 
-One thing is not settled, and it is marked open rather than asserted. The sufficiency argument needs
-five to divide P, and the book's 15 by 4 rectangle happens to have P = 35 = 7 times 5. Whether that
-divisibility is why the rectangle was chosen, or a coincidence it never needed, is untested. The
-test is a loop whose period is not a multiple of five: if it fails where the argument says it
-should, the divisibility explains a design choice the book does not state. [open]
+The sufficiency argument needs five to divide the loop period, and the book's 15 by 4
+rectangle has P = 35 = 7 times 5. That divisibility is load-bearing, measured at six loop
+sizes: at P = 5, 15 and 35 the counter reads three responses at d, three returns at c and one
+pulse at b, and every cell returns to its initial state; at P = 9, 11 and 13 a single cycle
+still counts but leaves each loop's C00 wrong, and a second cycle gives four to six responses
+for six and never returns the grid to its initial state. The book's rectangle was not a
+coincidence on this evidence. In this construction the a- train is P ones long, so the run
+does not separate 'five divides the period' from 'five divides the train'; in the organ they
+are the same condition. [measured]
 
 Every number in these three sections is measured on `vn29.py` and reported with the script hashes of
 the run that produced it. [measured]
@@ -4937,11 +4941,8 @@ negative for the ordinary half and in the positive for one converter per stage.
 
 The loop period of the counter of Figs. 23 and 24. The counter question itself is settled (chapter
 23): the ordinary half alone cannot count, and one class converter per stage at the a- stop input
-can. What is open is why the sufficiency holds. The argument needs five to divide the loop period,
-and the book's 15 by 4 rectangle has P = 35 = 7 times 5. Whether that divisibility is why the
-rectangle was chosen, or a coincidence it never needed, is untested. The test is a loop whose period
-is not a multiple of five; if it fails where the argument says it should, the divisibility explains a
-design choice the book does not state.
+can. The divisibility requirement is also settled: five must divide P (measured at P = 5, 15, 35
+vs 9, 11, 13; non-multiples fail on a second cycle and never restore the grid). [measured]
 
 The organ inventory, and CU from design to the grid (`CU-0` to `CU-5` in
 `tests/vn29-constructor/13-timedoubling-and-cu/`): the tape codec (`CU-0`), four-step schedule
