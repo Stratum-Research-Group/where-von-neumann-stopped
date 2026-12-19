@@ -231,6 +231,7 @@ class Rec(object):
             self.initial = dict(self.real.cells)
 
     def get(self, r, c):
+        self._snap()
         s = self.real.get(r, c)
         self.events.append(("read", (r, c), s))
         return s
@@ -405,6 +406,125 @@ GATES = {"organ": rec_organ, "decoder": rec_decoder, "frame": rec_frame,
              REPO, "tests/vn29-constructor/143-shared-lane-merge/shared_lane_merge.py"), "main")}
 
 
+# Gate files that replay clean on the generic adapter, one entry per gate.
+# Built by sweeping every gate file with a per-gate time budget; see
+# replay_verifier_findings.md for the sweep counts and the ones that did not
+# replay.  --all replays every entry.
+GATE_FILES = [
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm13.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm16.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm17.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm18.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm19.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm2.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm20.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm3.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm5.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm7.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/arm8.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/cross.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/crossing.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/fig12.py",
+    "tests/vn29-constructor/01-stage2-figure-fidelity/growth_table.py",
+    "tests/vn29-constructor/02-standalone-crossing-arm-timedoubling/crossing42a.py",
+    "tests/vn29-constructor/02-standalone-crossing-arm-timedoubling/timedoubling.py",
+    "tests/vn29-constructor/03-pulser-and-class-converter/vn29-20261215-0915-converter.py",
+    "tests/vn29-constructor/04-pulser-converter-splice-recovery/run2_converter.py",
+    "tests/vn29-constructor/04-pulser-converter-splice-recovery/run3_counter.py",
+    "tests/vn29-constructor/04-pulser-converter-splice-recovery/run4_recovery.py",
+    "tests/vn29-constructor/05-pp1-latch-vs-oscillator/latch.py",
+    "tests/vn29-constructor/06-clock-tapped-retiming/clock_counter.py",
+    "tests/vn29-constructor/08-n-stage-counter-sizing-law/chain3.py",
+    "tests/vn29-constructor/09-decoder-and-recognizer/chain3.py",
+    "tests/vn29-constructor/10-parametric-organs-channel-disc-fig23/discriminator.py",
+    "tests/vn29-constructor/100-five-planes-875/five_planes_875.py",
+    "tests/vn29-constructor/102-readout-to-arm/readout_to_arm.py",
+    "tests/vn29-constructor/106-child-self-start/child_self_start.py",
+    "tests/vn29-constructor/115-minimal-controller/minimal_controller.py",
+    "tests/vn29-constructor/118-ctrl1-arm-labels/ctrl1_arm_labels.py",
+    "tests/vn29-constructor/120-rom-14/rom_14.py",
+    "tests/vn29-constructor/121-rom-to-arm/rom_to_arm.py",
+    "tests/vn29-constructor/122-tape-to-rom-to-arm/tape_to_rom_to_arm.py",
+    "tests/vn29-constructor/123-wire-vs-drive-arm/wire_vs_drive_arm.py",
+    "tests/vn29-constructor/124-train-vs-drive-arm/train_vs_drive_arm.py",
+    "tests/vn29-constructor/125-full-chain-on-grid/full_chain_on_grid.py",
+    "tests/vn29-constructor/126-bisect-drive-arm/bisect_drive_arm.py",
+    "tests/vn29-constructor/127-persistent-wire-arm/persistent_wire_arm.py",
+    "tests/vn29-constructor/128-rom-on-persistent-wire/rom_on_persistent_wire.py",
+    "tests/vn29-constructor/129-fixed-decoder-rom/fixed_decoder_rom.py",
+    "tests/vn29-constructor/13-timedoubling-and-cu/td/td0_corpus.py",
+    "tests/vn29-constructor/132-retime-buffer-19/retime_buffer_19.py",
+    "tests/vn29-constructor/134-supplied-arm-growth/supplied_arm_growth.py",
+    "tests/vn29-constructor/136-rate-converter-4to1/rate_converter_4to1.py",
+    "tests/vn29-constructor/140-corner-cost/corner_cost.py",
+    "tests/vn29-constructor/142-one-cell-grading/one_cell_grading.py",
+    "tests/vn29-constructor/144-hret-channel-4/hret_channel_4.py",
+    "tests/vn29-constructor/146-dual-port-channel/dual_port_channel.py",
+    "tests/vn29-constructor/147-pp1-store-4/pp1_store_4.py",
+    "tests/vn29-constructor/148-store-join-arm/store_join_arm.py",
+    "tests/vn29-constructor/15-tape-write-erase/verify_write_erase.py",
+    "tests/vn29-constructor/152-small-repro-resume/small_repro_resume.py",
+    "tests/vn29-constructor/153-crossover/halt_gate_test.py",
+    "tests/vn29-constructor/153-crossover/inhibit_reuse_probe.py",
+    "tests/vn29-constructor/153-crossover/ongrid_vadv_gate.py",
+    "tests/vn29-constructor/153-crossover/op_done_fanout_test.py",
+    "tests/vn29-constructor/153-crossover/phase_ring_rom_test.py",
+    "tests/vn29-constructor/153-crossover/reader_b3_left.py",
+    "tests/vn29-constructor/153-crossover/sequencer_arm_test.py",
+    "tests/vn29-constructor/153-crossover/xor_3port.py",
+    "tests/vn29-constructor/153-crossover/xor_edge.py",
+    "tests/vn29-constructor/153-crossover/xor_edge_above.py",
+    "tests/vn29-constructor/16-rwe-co-rwec/verify_rwe.py",
+    "tests/vn29-constructor/20-selector/selector.py",
+    "tests/vn29-constructor/23-cell-interface/cell_interface.py",
+    "tests/vn29-constructor/25-ctrl-cells/ctrl_cells.py",
+    "tests/vn29-constructor/26-cell-controller/cell_controller.py",
+    "tests/vn29-constructor/29-latch-selector/latch_selector.py",
+    "tests/vn29-constructor/36-c5-handoff-v2/c5_handoff_v2.py",
+    "tests/vn29-constructor/40-stimulus-select/stimulus_select.py",
+    "tests/vn29-constructor/41-machine-clock/machine_clock.py",
+    "tests/vn29-constructor/42-clock-tree/clock_tree.py",
+    "tests/vn29-constructor/44-clock-tree-scale/clock_tree_scale.py",
+    "tests/vn29-constructor/45-selector-scale/selector_scale.py",
+    "tests/vn29-constructor/46-binary-decoder/binary_decoder.py",
+    "tests/vn29-constructor/47-crossing-primitive/crossing_primitive.py",
+    "tests/vn29-constructor/52-constructor-stage2/constructor_stage2.py",
+    "tests/vn29-constructor/53-hold-latch/hold_latch.py",
+    "tests/vn29-constructor/54-eq-comparator/eq_comparator.py",
+    "tests/vn29-constructor/58-min-controller/min_controller.py",
+    "tests/vn29-constructor/60-erase-organ-5bit/erase_organ_5bit.py",
+    "tests/vn29-constructor/61-counter/counter.py",
+    "tests/vn29-constructor/62-selector/selector.py",
+    "tests/vn29-constructor/63-constructor-stage2/constructor_stage2.py",
+    "tests/vn29-constructor/64-register-construct/register_construct.py",
+    "tests/vn29-constructor/64-register-kill/reg4-reg5-killer-side.py",
+    "tests/vn29-constructor/65-recovery-pulse/recovery_pulse.py",
+    "tests/vn29-constructor/66-read-count-branch/read_count_branch.py",
+    "tests/vn29-constructor/67-register-tables/register_tables.py",
+    "tests/vn29-constructor/68-tape-stage2/tape_stage2.py",
+    "tests/vn29-constructor/69-one-char-transcribe/one_char_transcribe.py",
+    "tests/vn29-constructor/71-moving-arm/moving_arm.py",
+    "tests/vn29-constructor/73-g-advance/g_advance.py",
+    "tests/vn29-constructor/74-tile-advance/tile_advance.py",
+    "tests/vn29-constructor/76-growing-arm-col6/growing_arm_col6.py",
+    "tests/vn29-constructor/78-sequencer-4phase/sequencer_4phase.py",
+    "tests/vn29-constructor/79-seq-read-payload/seq_read_payload.py",
+    "tests/vn29-constructor/80-stopper-and-tail/stopper_and_tail.py",
+    "tests/vn29-constructor/81-two-char-advance/two_char_advance.py",
+    "tests/vn29-constructor/82-seq-erase-write/seq_erase_write.py",
+    "tests/vn29-constructor/83-ring-lap-count/ring_lap_count.py",
+    "tests/vn29-constructor/84-full-4phase-2char/full_4phase_2char.py",
+    "tests/vn29-constructor/85-erase-level-to-pulse/erase_level_to_pulse.py",
+    "tests/vn29-constructor/88-tile-write-one/tile_write_one.py",
+    "tests/vn29-constructor/89-tile-write-three/tile_write_three.py",
+    "tests/vn29-constructor/90-tile-write-two-cells/tile_write_two_cells.py",
+    "tests/vn29-constructor/91-tile-write-ten/tile_write_ten.py",
+    "tests/vn29-constructor/94-resumable-harness/resumable_harness.py",
+    "tests/vn29-constructor/95-step3-injection/step3_injection.py",
+    "tests/vn29-constructor/96-clock-bus/clock_bus.py",
+]
+
+
 def rec_module(path, func, args=()):
     """Generic adapter: import a gate by path, patch its grid, call one entry point.
 
@@ -452,6 +572,7 @@ def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--gate", action="append", default=[])
     ap.add_argument("--module", action="append", default=[])
+    ap.add_argument("--all", action="store_true", help="replay every gate in GATE_FILES")
     ap.add_argument("--call", default="main")
     ap.add_argument("--engine", choices=("dense", "sparse"), default="dense")
     ap.add_argument("--cross", type=int, default=0,
@@ -466,6 +587,9 @@ def main(argv):
 
     bad_rule = check_rule(a.sample) if a.check_rule else 0
     jobs = [(nm, GATES[nm]) for nm in (a.gate or ([] if a.module else list(GATES)))]
+    if a.all:
+        jobs = [("all", lambda: [t for p in GATE_FILES
+                                 for t in rec_module(os.path.join(REPO, p), "main")])]
     jobs += [(os.path.basename(p), (lambda p=p: rec_module(p, a.call))) for p in a.module]
     total = 0
     crossed = disagreements = 0
