@@ -76,7 +76,10 @@ def run(name, frame_a, target, strings, extra=None):
             drive2(g, p1, o1, f1, p2, o2, f2, strings)
             if far(g, target):
                 found.append((p1, n1, p2, n2))
-        print("   pairs tried: %d" % pairs)
+        if pairs == 0:
+            print("   pairs tried: not searched (no two distinct candidate positions)")
+        else:
+            print("   pairs tried: %d" % pairs)
         print("   pairs that drive the far-end cells to target: %d" % len(found))
         for f in found[:8]: print("     WORKS: %s %s + %s %s" % f)
     print()

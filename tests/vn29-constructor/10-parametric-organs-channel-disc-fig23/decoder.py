@@ -457,17 +457,19 @@ def main(argv):
         steps = 6 * code.count("1") + 3 * n + 50
         code_ok = ext_ok and (len(specials) <= 1) and (len(sens) == 0)
         fire_step = None
+        mism = 0
         for idx in range(1 << n):
             x = format(idx, f"0{n}b")
             fires, final_c = run_1port(c, inp, outp, x, steps)
             want = 1 if x == code else 0
             if len(fires) != want or final_c != init:
                 code_ok = False
+                mism += 1
             if x == code and fires:
                 fire_step = fires[0]
         ok = ok and code_ok
         tag = " (Burks Fig. 26)" if code == "101001" else ""
-        print(f"   R({code:<6s}){tag:<17s}: {len(c):3d} cells, special={len(specials)}, {1<<n:2d}/{1<<n:<2d} exact (t={fire_step}), clean=True -> {'PASS' if code_ok else 'FAIL'}")
+        print(f"   R({code:<6s}){tag:<17s}: {len(c):3d} cells, special={len(specials)}, {1<<n:2d} inputs, {mism:2d} mismatched (t={fire_step}), clean=True -> {'PASS' if code_ok else 'FAIL'}")
 
     # Section H unterminated-output parasitic feedback check on R(101)
     cu, inu, outu = build_recognizer("101", terminated=False)
@@ -489,6 +491,7 @@ def main(argv):
     for n in (2, 3):
         n_ok = True
         total_runs = 0
+        fails = 0
         for c_idx in range(1 << n):
             code = format(c_idx, f"0{n}b")
             fc, d_in, f_in, outp = build_framed_recognizer(code)
@@ -503,8 +506,13 @@ def main(argv):
                 total_runs += 1
                 if len(fires) != (1 if x == code else 0) or final_c != finit:
                     n_ok = False
+                    fails += 1
         ok = ok and n_ok
-        print(f"   n={n}: all {1<<n} codes x all {1<<n} inputs = {total_runs}/{total_runs} runs exact (1 on match, 0 on {(1<<n)-1} misses, clean=True) -> {'PASS' if n_ok else 'FAIL'}")
+        if total_runs == 0:
+            print(f"   n={n}: NOT RUN, 0 runs attempted, no verdict")
+            ok = False
+            continue
+        print(f"   n={n}: all {1<<n} codes x all {1<<n} inputs = {total_runs} runs, {fails} failed (1 on match, 0 on {(1<<n)-1} misses, clean=True) -> {'PASS' if n_ok else 'FAIL'}")
 
     print()
     print("RESULT:", "PASS" if ok else "FAIL")

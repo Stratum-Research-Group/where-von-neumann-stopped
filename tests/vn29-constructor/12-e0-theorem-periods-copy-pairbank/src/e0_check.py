@@ -36,7 +36,11 @@ for st in free:
                         if bad <= 8:
                             print("  COUNTEREXAMPLE self %s nb %s -> %s"
                                   % (NAMES[st], [NAMES[x] for x in (n0, n1, n2, n3)], NAMES[v]))
-print("pairs checked: %d (self state and all four neighbours drawn from the 22 E0-free states)" % n)
+expected = len(free) ** 5
+if n == 0:
+    print("pairs checked: not checked, no E0-free state was drawn, so nothing ran")
+else:
+    print("pairs checked: %d of %d expected (self state and all four neighbours drawn from the %d E0-free states)" % (n, expected, len(free)))
 print("results in E0: %d" % bad)
 print("%.0f s" % (time.time() - t0))
 print()
@@ -45,3 +49,5 @@ g = Grid({(0, 0): T(0, 0, 1), (0, 1): C(0, 0), (0, 2): T(1, 0, 0)})
 for t in range(6):
     print("  t=%d %s" % (t, [(p, NAMES[s]) for p, s in sorted(g.cells.items())]))
     g.step()
+
+sys.exit(2 if n == 0 else 0)

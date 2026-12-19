@@ -155,7 +155,7 @@ def main():
     path_cells = N_FULL * per_char_cols
     checks.append(("F-1 the floor for any layout",
                    "floor > 18,304, so the TAPE-C projection was impossible",
-                   "path %d cells, floor %d, TAPE-C said 18,304" % (path_cells, path_cells),
+                   "path %d vs 18304: over by %d" % (path_cells, path_cells - 18304),
                    path_cells > 18304))
 
     # ---- F-2 the row-transfer organ on its own: driven at the row end, arrives on the far side
