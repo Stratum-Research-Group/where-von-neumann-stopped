@@ -163,6 +163,50 @@ class World(object):
         self.cells = new
 
 
+class SparseWorld(World):
+    """The same rule, stepped only where a step can change anything.
+
+    A cell can change only if it, or one of its four neighbours, is in a state
+    that can create activity: an excited transmission state (T with e=1) or an
+    excited confluent (C with e=1 or e'=1, the second delay of the double
+    delay). Every other state is fixed while nothing excited is next to it, so
+    cells outside that candidate set keep their state and are not recomputed.
+
+    The candidate set is derived from this file's own rule, not from a list
+    imported from a gate. `--cross` runs both engines on the same recording and
+    compares every read, so the sparse step is checked against the dense one
+    rather than assumed equal to it.
+    """
+
+    @staticmethod
+    def hot(st):
+        if st[0] == "T":
+            return st[3] == 1
+        if st[0] == "C":
+            return st[1] == 1 or st[2] == 1
+        return False
+
+    def step(self):
+        hot = {p for p, st in self.cells.items() if self.hot(st)}
+        if not hot:
+            return
+        cand = set(hot)
+        for (r, c) in hot:
+            cand.add((r + 1, c)); cand.add((r - 1, c))
+            cand.add((r, c + 1)); cand.add((r, c - 1))
+        new = dict(self.cells)
+        for p in cand:
+            r, c = p
+            nb = (self.cells.get((r, c + 1), ("U",)), self.cells.get((r - 1, c), ("U",)),
+                  self.cells.get((r, c - 1), ("U",)), self.cells.get((r + 1, c), ("U",)))
+            st = step_cell(self.cells.get(p, ("U",)), nb)
+            if st[0] == "U":
+                new.pop(p, None)
+            else:
+                new[p] = st
+        self.cells = new
+
+
 # ---------------------------------------------------------------- recording proxy
 class Rec(object):
     """Wraps a gate's grid object and logs its writes and reads with their step."""
@@ -222,14 +266,15 @@ class patched(object):
         return False
 
 
-def replay(rec):
+def replay(rec, cls=World):
     """Replay one recording on the independent rule, in the order it happened.
 
     The log is the gate's own sequence of writes, steps and reads, so the replay
     cannot reorder a priming write ahead of a read the gate took before it.
     """
-    w = World(rec.initial or {})
+    w = (cls or ENGINE_CLS)(rec.initial or {})
     sets = reads = 0
+    vals = []
     peak = len(w.cells)
     bad = []
     for kind, p, s in rec.events:
@@ -242,10 +287,11 @@ def replay(rec):
         else:
             reads += 1
             got = enc(w.get(p))
+            vals.append(got)
             if got != s:
                 bad.append((len(bad), p, s, got))
     return {"steps": rec.steps, "cells": peak, "sets": sets,
-            "reads": reads, "mismatches": bad}
+            "reads": reads, "mismatches": bad, "values": vals}
 
 
 def check_rule(sample=300000):
@@ -293,10 +339,7 @@ def rec_organ():
         Rec.log = []
         with patched(gate.vn29, "Grid"):
             gate.run(w)
-        for r in Rec.log:
-            d = replay(r)
-            d["name"] = "organ word %s" % w
-            out.append(d)
+        out += [("organ word %s" % w, r) for r in Rec.log]
     return out
 
 
@@ -313,10 +356,7 @@ def rec_decoder():
             Rec.log = []
             with patched(gate, "Grid"):
                 gate.run_1port(dict(c), inp, outp, x, steps)
-            for r in Rec.log:
-                d = replay(r)
-                d["name"] = "decoder R(%s) input %s" % (code, x)
-                out.append(d)
+            out += [("decoder R(%s) input %s" % (code, x), r) for r in Rec.log]
     return out
 
 
@@ -326,12 +366,7 @@ def rec_frame():
     Rec.log = []
     with patched(gate.cu4, "ActiveGrid"):
         gate.run(["T030"])
-    out = []
-    for r in Rec.log:
-        d = replay(r)
-        d["name"] = "frame T030"
-        out.append(d)
-    return out
+    return [("frame T030", r) for r in Rec.log]
 
 
 def rec_fold1():
@@ -341,12 +376,7 @@ def rec_fold1():
     Rec.log = []
     with patched(gate.cu4, "ActiveGrid"):
         gate.drive_at(gate.cu4.ActiveGrid(dict(cells)), (0, tr - 1), (gate.DR, -4), 600)
-    out = []
-    for r in Rec.log:
-        d = replay(r)
-        d["name"] = "fold1 row transfer"
-        out.append(d)
-    return out
+    return [("fold1 row transfer", r) for r in Rec.log]
 
 
 GATES = {"organ": rec_organ, "decoder": rec_decoder, "frame": rec_frame,
@@ -393,12 +423,7 @@ def rec_module(path, func, args=()):
     finally:
         for c in reversed(ctxs):
             c.__exit__(None, None, None)
-    out = []
-    for r in Rec.log:
-        d = replay(r)
-        d["name"] = "%s.%s" % (name, func)
-        out.append(d)
-    return out
+    return [("%s.%s" % (name, func), r) for r in Rec.log]
 
 
 def main(argv):
@@ -406,19 +431,42 @@ def main(argv):
     ap.add_argument("--gate", action="append", default=[])
     ap.add_argument("--module", action="append", default=[])
     ap.add_argument("--call", default="main")
+    ap.add_argument("--engine", choices=("dense", "sparse"), default="dense")
+    ap.add_argument("--cross", type=int, default=0,
+                    help="replay this many recordings on the other engine and compare")
     ap.add_argument("--check-rule", action="store_true")
     ap.add_argument("--sample", type=int, default=300000)
     a = ap.parse_args(argv[1:])
+
+    global ENGINE_CLS
+    ENGINE_CLS = SparseWorld if a.engine == "sparse" else World
+    other = World if a.engine == "sparse" else SparseWorld
 
     bad_rule = check_rule(a.sample) if a.check_rule else 0
     jobs = [(nm, GATES[nm]) for nm in (a.gate or ([] if a.module else list(GATES)))]
     jobs += [(os.path.basename(p), (lambda p=p: rec_module(p, a.call))) for p in a.module]
     total = 0
+    crossed = disagreements = 0
     for nm, job in jobs:
-        runs = job()
+        recs = job()
+        runs = []
+        for i, (label, r) in enumerate(recs):
+            d = replay(r)
+            d["name"] = label
+            if a.cross and i < a.cross:
+                d2 = replay(r, other)
+                crossed += 1
+                if d2["values"] != d["values"]:
+                    disagreements += 1
+                    for j, (x, y) in enumerate(zip(d["values"], d2["values"])):
+                        if x != y:
+                            print("   ENGINES DISAGREE %s at read %d: %s vs %s"
+                                  % (label, j, vn29.NAMES.get(x, x), vn29.NAMES.get(y, y)))
+                            break
+            runs.append(d)
         mis = sum(len(d["mismatches"]) for d in runs)
         total += mis
-        print("%-8s %3d runs replayed, %d cells (max), %d writes, %d reads, %d mismatched -> %s"
+        print("%-8s %3d runs replayed, %d cells (peak), %d writes, %d reads, %d mismatched -> %s"
               % (nm, len(runs), max(d["cells"] for d in runs),
                  sum(d["sets"] for d in runs), sum(d["reads"] for d in runs), mis,
                  "PASS" if mis == 0 else "FAIL"))
@@ -426,9 +474,12 @@ def main(argv):
             for (i, p, want, got) in d["mismatches"][:4]:
                 print("   %s: cell %s read %s, replay %s"
                       % (d["name"], p, vn29.NAMES.get(want, want), vn29.NAMES.get(got, got)))
-    print("REPLAY-VERIFIER: %s (%d mismatched reads)"
-          % ("PASS" if (total == 0 and bad_rule == 0) else "FAIL", total))
-    return 0 if (total == 0 and bad_rule == 0) else 1
+    if a.cross:
+        print("ENGINE CROSS-CHECK: %d recordings replayed on both engines, %d disagreements"
+              % (crossed, disagreements))
+    print("REPLAY-VERIFIER (%s engine): %s (%d mismatched reads)"
+          % (a.engine, "PASS" if (total == 0 and bad_rule == 0 and disagreements == 0) else "FAIL", total))
+    return 0 if (total == 0 and bad_rule == 0 and disagreements == 0) else 1
 
 
 if __name__ == "__main__":
