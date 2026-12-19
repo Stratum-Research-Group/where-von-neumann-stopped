@@ -21,7 +21,8 @@ import vn29
 DEFAULT_STEPS = 240_000_000
 CKPT_INTERVAL = 2_000_000
 LOG_INTERVAL_S = 60.0
-TAPE_CELLS = 565_418
+N_TAPE_CHARS = 6_499
+TAPE_CELLS = N_TAPE_CHARS * 285  # 1,852,215 cells (6,499 chars x 285 occ_per_char)
 CKPT_PATH = os.path.join(REPO, "fullscale.ckpt")
 META_PATH = os.path.join(REPO, "fullscale.meta.json")
 
