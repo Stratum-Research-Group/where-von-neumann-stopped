@@ -11,7 +11,11 @@ import time
 
 REPO = os.environ.get("WVNS_REPO", os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "21-fullscale-asm"))
+sys.path.insert(1, os.path.join(REPO, "tests", "vn29-constructor", "149-tape-reader-mc"))
+sys.path.insert(2, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
 import fullscale_asm as fa
+import tape_reader_mc as trm
+import reader_b3_routed as rbr
 import vn29
 
 DEFAULT_STEPS = 240_000_000
@@ -126,8 +130,16 @@ def test_run1():
     print("GATE RUN-1: PASS (2 of 2)")
 
 
+def measure_tape_pitch(n_chars=10):
+    """Measure real occupied cells per character from reader_b3_routed / tape_reader_mc."""
+    c_n = len(rbr.build_routed(["T030"] * n_chars, attach_readout=False))
+    c_n1 = len(rbr.build_routed(["T030"] * (n_chars + 1), attach_readout=False))
+    return c_n1 - c_n, trm.CHAR_PITCH
+
+
 def smoke_test(steps=4096):
     """Measure rate, active set, and peak RSS on full 566,946-cell grid and project to 2.4e8."""
+    occ_per_char, pitch = measure_tape_pitch()
     ag = build_grid(attach_tape=True)
     n_cells = len(ag.cells)
     peak_act = len(ag.active)
@@ -140,8 +152,9 @@ def smoke_test(steps=4096):
     us_step = (dt / steps) * 1e6
     proj_hours = (DEFAULT_STEPS * us_step / 1e6) / 3600.0
     rss = peak_rss_mb()
-    print(f"SMOKE cells={n_cells}, steps={steps}, rate={us_step:.2f} us/step, "
-          f"peak_active={peak_act}, peak_rss={rss:.1f} MB, proj_2.4e8={proj_hours:.2f} h")
+    print(f"SMOKE cells={n_cells}, tape_occ_per_char={occ_per_char:.1f}, tape_pitch={pitch}, "
+          f"steps={steps}, rate={us_step:.2f} us/step, peak_active={peak_act}, "
+          f"peak_rss={rss:.1f} MB, proj_2.4e8={proj_hours:.2f} h")
 
 
 def run_full(total_steps=DEFAULT_STEPS, resume=False):
