@@ -396,7 +396,9 @@ GATES = {"organ": rec_organ, "decoder": rec_decoder, "frame": rec_frame,
          "reader_mc": lambda: rec_module(os.path.join(
              REPO, "tests/vn29-constructor/149-tape-reader-mc/tape_reader_mc.py"), "main"),
          "decoder_rom_10": lambda: rec_module(os.path.join(
-             REPO, "tests/vn29-constructor/130-decoder-rom-10/decoder_rom_10.py"), "main")}
+             REPO, "tests/vn29-constructor/130-decoder-rom-10/decoder_rom_10.py"), "main"),
+         "shared_lane_merge": lambda: rec_module(os.path.join(
+             REPO, "tests/vn29-constructor/143-shared-lane-merge/shared_lane_merge.py"), "main")}
 
 
 def rec_module(path, func, args=()):
