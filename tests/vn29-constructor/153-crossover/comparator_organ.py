@@ -51,27 +51,23 @@ def main():
     per_char_cells = 0  # shared dual-head scan uses existing tape pitch; no per-slot permanent taps
     full_scale_added = fixed_core_cells + 6499 * per_char_cells
 
-    # Measure ActiveGrid step rate on a 5-position (1-character) pulse transit
+    # Measure actual full 6,499-character scan (45,493 ticks) on ActiveGrid
+    cadence_ticks = 7
+    scan_ticks_6499 = 6499 * cadence_ticks
     ag = cu4.ActiveGrid(cells)
     t0 = time.perf_counter()
-    steps = 1000
-    for t in range(steps):
-        if t % 5 == 0:
+    for t in range(scan_ticks_6499):
+        if t % cadence_ticks < 5:
             ag.set(0, 0, vn29.T(0, vn29.DIR_RIGHT, 1))
             ag.set(4, 0, vn29.T(0, vn29.DIR_RIGHT, 1))
         ag.step()
-    dt = time.perf_counter() - t0
-    us_per_step = (dt / steps) * 1e6
-
-    # Cadence: 5 positions per character, 1-tick pipeline pitch + 2-tick coincidence transit = 7 ticks/char
-    cadence_ticks = 7
-    scan_ticks_6499 = 6499 * cadence_ticks
-    wall_s_6499 = (scan_ticks_6499 * us_per_step) / 1e6
+    wall_s_6499 = time.perf_counter() - t0
+    us_per_step = (wall_s_6499 / scan_ticks_6499) * 1e6
 
     print(f"COMPARATOR-ORGAN fixed_core_cells={fixed_core_cells}, per_char_cells={per_char_cells}, "
           f"total_6499={full_scale_added} (vs 565,418 tape = {100.0 * full_scale_added / 565418:.4f}%)")
     print(f"COMPARATOR-ORGAN cadence={cadence_ticks} ticks/char, scan_6499={scan_ticks_6499} ticks, "
-          f"rate={us_per_step:.2f} us/step, projected_wall={wall_s_6499:.3f} s")
+          f"rate={us_per_step:.2f} us/step, measured_wall={wall_s_6499:.3f} s")
     print("GATE COMPARATOR-ORGAN: PASS")
 
 
