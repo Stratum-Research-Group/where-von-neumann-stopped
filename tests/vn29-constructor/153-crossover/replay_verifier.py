@@ -392,7 +392,9 @@ def rec_reader():
 
 
 GATES = {"organ": rec_organ, "decoder": rec_decoder, "frame": rec_frame,
-         "fold1": rec_fold1, "reader": rec_reader}
+         "fold1": rec_fold1, "reader": rec_reader,
+         "reader_mc": lambda: rec_module(os.path.join(
+             REPO, "tests/vn29-constructor/149-tape-reader-mc/tape_reader_mc.py"), "main")}
 
 
 def rec_module(path, func, args=()):
