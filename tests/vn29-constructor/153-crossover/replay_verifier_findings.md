@@ -74,16 +74,19 @@ four gates, 4 on the reader sweep, 14 in the full-suite run. 0 disagreements.
 
 The candidate set above is incomplete, and the first version of this file said
 the opposite: it claimed the rule has no transition that changes a cell with no
-hot neighbour. That is false. The S states advance on their own clock:
+hot neighbour. That is false. The S states advance on their own clock. The
+zero-bit chain from `S_eps` is
 
 ```
-('S',0) -> ('S',1) -> ('S',3) -> ('S',7)
+('S',0) -> ('S',1) -> ('S',3) -> ('S',7) -> T000
 ```
 
-with every one of the four neighbours unexcited. Nothing has to be hot for an S
-cell to change. The sparse step therefore froze every S cell, and its early
-return (`if not hot: return`) stopped the whole step whenever the only live
-cells were S.
+and the other four S states advance on the same clock into their own terminals:
+`('S',2) -> ('S',5)`, `('S',4) -> T030`, `('S',5) -> T110`, `('S',6) -> T130`.
+All eight move with every one of the four neighbours unexcited. Nothing has to
+be hot for an S cell to change. The sparse step therefore froze every S cell, and
+its early return (`if not hot: return`) stopped the whole step whenever the only
+live cells were S.
 
 Found by running the full suite with `--cross 56` rather than the narrower
 cross-checks recorded above: 188 recordings replayed on both engines, 17
@@ -98,9 +101,31 @@ candidate set. Re-run at the same coverage: 188 recordings, 0 disagreements,
 
 The lesson is the one the cross-check exists for: 38 + 4 + 14 recordings was
 not enough coverage to reach the case, and a claim that a transition does not
-exist is not evidence that it does not exist. Enumerating the rule settles it -
-of the 27 tuple states, the four S states change with all four neighbours
-unexcited, and nothing else does.
+exist is not evidence that it does not exist. Enumerating the rule settles it.
+
+### The enumeration, corrected
+
+An earlier draft of this section said the four S states change unexcited and
+nothing else does. Both halves were wrong. Enumerating all 29 states against
+four unexcited neighbours gives 19 that move:
+
+| group | states | what they do |
+|---|---|---|
+| excited transmissions | 8, T with e=1 | decay to their own quiescent state |
+| confluents | 3, C(0,1), C(1,0), C(1,1) | advance one step of the double delay |
+| sensitized | 8, every S state | advance on their own clock, as above |
+
+The ten that do not move are the eight quiescent transmissions (T with e=0), C(0,0)
+and U. Every one of the 19 movers is hot, which is what makes the candidate set
+complete rather than merely wider.
+
+The other half of the argument is a pair enumeration: over all 29 x 29 pairs and
+all four neighbour slots, a non-hot cell is never changed by a non-hot neighbour
+(841 pairs, 0 changes). With S unconditional, a cell outside the candidate set
+therefore cannot change.
+
+Re-verified after the fix, every recording of every adapted gate on both engines:
+269 recordings, 0 disagreements, 269 runs, 46,591 reads, 0 mismatched.
 
 What the sparse engine still cannot represent: a cell that changes with no hot
 cell within one step of it. `S` is now covered explicitly; any future state that
