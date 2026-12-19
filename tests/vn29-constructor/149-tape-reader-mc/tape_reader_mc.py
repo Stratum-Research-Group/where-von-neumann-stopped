@@ -75,12 +75,25 @@ def check_parallel_spacing(cells, ignore_boxes=()):
                     raise AssertionError(f"Adjacent parallel vertical wires at ({r},{c}) and ({r},{c+dc})")
 
 
-def build_mc_and_store(tape_chars, sever_advance=False):
-    """Build 4 PP(1) stores, SO1..SO4 unary chain, and matched 4-leaf H-tree at t=0."""
+def build_mc_and_store(tape_chars, sever_advance=False, band_dx=0, bus_lead=None):
+    """Build 4 PP(1) stores, SO1..SO4 unary chain, and matched 4-leaf H-tree at t=0.
+
+    band_dx moves the whole store band west by band_dx columns: the four PP(1)
+    stores, their start gates, the H-tree leaves and the SO bus. The tape row, its
+    pitch and its bit columns stay where they are, so the tap at column 80 and the
+    tape-to-root run are fixed. band_dx=0 is the original layout, cell for cell.
+    """
+    dx = band_dx
+    # The leaf tick is 144 + 19j and the bus tick at gate j is 143 + 19j, so a band
+    # that moves dx west reaches its leaves dx steps later (the tape tap at column 80
+    # does not move). The bus has to give up the same dx, or the j -> store map shifts
+    # by one bit position. bus_lead defaults to dx: the reader is then uniformly dx
+    # steps later than the band_dx=0 layout, with every relative tick unchanged.
+    lead = dx if bus_lead is None else bus_lead
     cells = {}
     owners = {}
     for j in range(4):
-        c0 = COL0[j]
+        c0 = COL0[j] - dx
         for (r, c), s in pp1.build(c0).items():
             cells[(R_STORE + r, c)] = s
         cells[(R_STORE + 2, c0 - 1)] = O_R
@@ -111,48 +124,48 @@ def build_mc_and_store(tape_chars, sever_advance=False):
     cells[(R_TAPE, tap_col)] = O_D
     for r in range(R_TAPE + 1, 20):
         set_wire(cells, owners, (r, tap_col), O_D, "exit1_tap")
-    for c in range(36, tap_col + 1):
+    for c in range(36 - dx, tap_col + 1):
         set_wire(cells, owners, (20, c), O_L, "exit1_tap")
-    set_wire(cells, owners, (20, 35), O_U, "exit1_tap")
-    set_wire(cells, owners, (19, 35), O_U, "exit1_tap")
+    set_wire(cells, owners, (20, 35 - dx), O_U, "exit1_tap")
+    set_wire(cells, owners, (19, 35 - dx), O_U, "exit1_tap")
 
     # Matched 4-leaf H-tree:
     #   Root (18, 35) -> (18, 17) and (18, 53) [18 steps each]
     #   (16, 17) -> (16, 8) and (16, 26) [9 steps each] -> up to (3, 8) and (3, 26) [13 steps]
     #   (16, 53) -> (16, 44) and (16, 62) [9 steps each] -> up to (3, 44) and (3, 62) [13 steps]
-    set_wire(cells, owners, (18, 35), vn29.C(0, 0), "exit1_htree")
-    for c in range(18, 35):
+    set_wire(cells, owners, (18, 35 - dx), vn29.C(0, 0), "exit1_htree")
+    for c in range(18 - dx, 35 - dx):
         set_wire(cells, owners, (18, c), O_L, "exit1_htree")
-    set_wire(cells, owners, (18, 17), O_U, "exit1_htree")
-    set_wire(cells, owners, (17, 17), O_U, "exit1_htree")
-    set_wire(cells, owners, (16, 17), vn29.C(0, 0), "exit1_htree")
-    for c in range(9, 17):
+    set_wire(cells, owners, (18, 17 - dx), O_U, "exit1_htree")
+    set_wire(cells, owners, (17, 17 - dx), O_U, "exit1_htree")
+    set_wire(cells, owners, (16, 17 - dx), vn29.C(0, 0), "exit1_htree")
+    for c in range(9 - dx, 17 - dx):
         set_wire(cells, owners, (16, c), O_L, "exit1_htree")
     for r in range(3, 17):
-        set_wire(cells, owners, (r, 8), O_U, "exit1_htree")
-    for c in range(18, 26):
+        set_wire(cells, owners, (r, 8 - dx), O_U, "exit1_htree")
+    for c in range(18 - dx, 26 - dx):
         set_wire(cells, owners, (16, c), O_R, "exit1_htree")
     for r in range(3, 17):
-        set_wire(cells, owners, (r, 26), O_U, "exit1_htree")
+        set_wire(cells, owners, (r, 26 - dx), O_U, "exit1_htree")
 
-    for c in range(36, 53):
+    for c in range(36 - dx, 53 - dx):
         set_wire(cells, owners, (18, c), O_R, "exit1_htree")
-    set_wire(cells, owners, (18, 53), O_U, "exit1_htree")
-    set_wire(cells, owners, (17, 53), O_U, "exit1_htree")
-    set_wire(cells, owners, (16, 53), vn29.C(0, 0), "exit1_htree")
-    for c in range(45, 53):
+    set_wire(cells, owners, (18, 53 - dx), O_U, "exit1_htree")
+    set_wire(cells, owners, (17, 53 - dx), O_U, "exit1_htree")
+    set_wire(cells, owners, (16, 53 - dx), vn29.C(0, 0), "exit1_htree")
+    for c in range(45 - dx, 53 - dx):
         set_wire(cells, owners, (16, c), O_L, "exit1_htree")
     for r in range(3, 17):
-        set_wire(cells, owners, (r, 44), O_U, "exit1_htree")
-    for c in range(54, 62):
+        set_wire(cells, owners, (r, 44 - dx), O_U, "exit1_htree")
+    for c in range(54 - dx, 62 - dx):
         set_wire(cells, owners, (16, c), O_R, "exit1_htree")
     for r in range(3, 17):
-        set_wire(cells, owners, (r, 62), O_U, "exit1_htree")
+        set_wire(cells, owners, (r, 62 - dx), O_U, "exit1_htree")
 
     # so_bus on r=0: t=0 pulse at (0, -109) -> arrives at (1, 8) at t=119 == exit1 from c=57
-    gate_cols = {c0 - 4 for c0 in COL0}
-    so_start = -134 - CHAR_PITCH * (n_chars - 1)
-    for c in range(so_start, COL0[-1] - 3):
+    gate_cols = {c0 - 4 - dx for c0 in COL0}
+    so_start = -134 - CHAR_PITCH * (n_chars - 1) - dx - lead
+    for c in range(so_start, COL0[-1] - 3 - dx):
         if c not in gate_cols:
             set_wire(cells, owners, (0, c), O_R, "so_bus")
     cells[(0, so_start)] = vn29.T(0, vn29.DIR_RIGHT, 1)
@@ -160,8 +173,8 @@ def build_mc_and_store(tape_chars, sever_advance=False):
     return cells
 
 
-def read_store_bits(ag):
-    return [1 if pp1.excited(ag.get(R_STORE + 2, COL0[j] + 13)) else 0 for j in range(4)]
+def read_store_bits(ag, band_dx=0):
+    return [1 if pp1.excited(ag.get(R_STORE + 2, COL0[j] + 13 - band_dx)) else 0 for j in range(4)]
 
 
 def main():
