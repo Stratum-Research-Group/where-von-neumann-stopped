@@ -70,11 +70,42 @@ compares every read value, so the sparse step is checked against the dense one
 rather than assumed equal to it. Cross-checks run: 38 recordings on the first
 four gates, 4 on the reader sweep, 14 in the full-suite run. 0 disagreements.
 
-What the sparse engine cannot represent: a cell that changes with no hot cell
-within one step of it. The rule as written here has no such transition, so the
-candidate set is exact for it, but if the rule ever gained one the sparse step
-would miss it silently. The cross-check is the guard, and it only covers the
-recordings it is asked to cover.
+### The first sparse step was wrong, and the cross-check caught it
+
+The candidate set above is incomplete, and the first version of this file said
+the opposite: it claimed the rule has no transition that changes a cell with no
+hot neighbour. That is false. The S states advance on their own clock:
+
+```
+('S',0) -> ('S',1) -> ('S',3) -> ('S',7)
+```
+
+with every one of the four neighbours unexcited. Nothing has to be hot for an S
+cell to change. The sparse step therefore froze every S cell, and its early
+return (`if not hot: return`) stopped the whole step whenever the only live
+cells were S.
+
+Found by running the full suite with `--cross 56` rather than the narrower
+cross-checks recorded above: 188 recordings replayed on both engines, 17
+disagreements, first at the organ's `S_eps` priming and at frame T030 read
+10277 (`S_eps` vs `U`). The dense engine was right in every case; the
+mismatched-read count against the gates stayed 0 because the gates were replayed
+on the dense engine.
+
+Fixed by making `S` states unconditionally hot, so they are always in the
+candidate set. Re-run at the same coverage: 188 recordings, 0 disagreements,
+269 runs, 46,591 reads, 0 mismatched.
+
+The lesson is the one the cross-check exists for: 38 + 4 + 14 recordings was
+not enough coverage to reach the case, and a claim that a transition does not
+exist is not evidence that it does not exist. Enumerating the rule settles it -
+of the 27 tuple states, the four S states change with all four neighbours
+unexcited, and nothing else does.
+
+What the sparse engine still cannot represent: a cell that changes with no hot
+cell within one step of it. `S` is now covered explicitly; any future state that
+gains such a transition would be missed silently, and only `--cross` would catch
+it. That is why `--cross` belongs in the full-suite run and not in a spot check.
 
 ## The check can fail
 

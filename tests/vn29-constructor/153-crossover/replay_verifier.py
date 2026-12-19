@@ -184,6 +184,10 @@ class SparseWorld(World):
             return st[3] == 1
         if st[0] == "C":
             return st[1] == 1 or st[2] == 1
+        # S states advance on their own clock: ('S',0)->('S',1)->('S',3)->('S',7)
+        # with every neighbour unexcited, so they are always candidates.
+        if st[0] == "S":
+            return True
         return False
 
     def step(self):
