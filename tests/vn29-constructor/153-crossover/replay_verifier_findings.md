@@ -34,11 +34,11 @@ where the rule's structure lives.
 
 ## Measured
 
-| gate | runs | cells (max) | writes | reads checked | mismatched |
+| gate | runs | cells (peak) | writes | reads checked | mismatched |
 |---|---|---|---|---|---|
-| VALIDITY-DECODE-4BIT, all 16 words | 16 | 79 | 4,352 | 8,640 | 0 |
+| VALIDITY-DECODE-4BIT, all 16 words | 16 | 82 | 4,352 | 8,640 | 0 |
 | decoder R(101), R(101001), every input | 72 | 153 | 6,072 | 6,072 | 0 |
-| MULTI-OPCODE-TAPE on-grid, T030 | 1 | 2,742 | 0 | 12,006 | 0 |
+| MULTI-OPCODE-TAPE on-grid, T030 | 1 | 2,744 | 0 | 12,006 | 0 |
 
 `REPLAY-VERIFIER: PASS (0 mismatched reads)`.
 
@@ -67,6 +67,13 @@ verifier, not in the organ, and it is why the log is ordered rather than grouped
    adapter yet.
 4. Reads are checked, not unread cells: a cell a gate never looks at is not
    verified.
+5. The generic adapter (`--module PATH --call FUNC`) wraps whatever
+   `Grid`/`ActiveGrid` the module reaches for. A gate that carries its own
+   simulator is not covered by it. `tape_stage2.py` replays at 3 cells, 70
+   reads, 0 mismatched, but that is a helper grid, not the 14-symbol tape, so
+   TS2-0 is not verified here.
+6. `17-fold1/fold1.py` builds large grids and walks long paths; its `main()`
+   did not finish a replay inside a 120 s budget and is not covered yet.
 
 ## Run
 

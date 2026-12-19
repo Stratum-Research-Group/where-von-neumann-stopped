@@ -230,6 +230,7 @@ def replay(rec):
     """
     w = World(rec.initial or {})
     sets = reads = 0
+    peak = len(w.cells)
     bad = []
     for kind, p, s in rec.events:
         if kind == "set":
@@ -237,12 +238,13 @@ def replay(rec):
             sets += 1
         elif kind == "step":
             w.step()
+            peak = max(peak, len(w.cells))
         else:
             reads += 1
             got = enc(w.get(p))
             if got != s:
                 bad.append((len(bad), p, s, got))
-    return {"steps": rec.steps, "cells": len(rec.initial or {}), "sets": sets,
+    return {"steps": rec.steps, "cells": peak, "sets": sets,
             "reads": reads, "mismatches": bad}
 
 
@@ -335,18 +337,69 @@ def rec_frame():
 GATES = {"organ": rec_organ, "decoder": rec_decoder, "frame": rec_frame}
 
 
+def rec_module(path, func, args=()):
+    """Generic adapter: import a gate by path, patch its grid, call one entry point.
+
+    Whatever grid classes the module reaches for are wrapped, so the module runs
+    unmodified and every write, step and read it makes is logged.
+    """
+    import importlib.util
+    path = os.path.abspath(path)
+    name = os.path.splitext(os.path.basename(path))[0]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, os.path.dirname(path))
+    spec.loader.exec_module(mod)
+
+    owners = []
+    for attr in ("Grid", "ActiveGrid"):
+        if hasattr(mod, attr):
+            owners.append((mod, attr))
+    if hasattr(mod, "vn29"):
+        for attr in ("Grid", "ActiveGrid"):
+            if hasattr(mod.vn29, attr):
+                owners.append((mod.vn29, attr))
+    if hasattr(mod, "cu4"):
+        for attr in ("Grid", "ActiveGrid"):
+            if hasattr(mod.cu4, attr):
+                owners.append((mod.cu4, attr))
+
+    Rec.log = []
+    ctxs = [patched(o, a) for o, a in owners]
+    for c in ctxs:
+        c.__enter__()
+    try:
+        fn = getattr(mod, func)
+        try:
+            fn(*args)
+        except SystemExit:
+            pass
+    finally:
+        for c in reversed(ctxs):
+            c.__exit__(None, None, None)
+    out = []
+    for r in Rec.log:
+        d = replay(r)
+        d["name"] = "%s.%s" % (name, func)
+        out.append(d)
+    return out
+
+
 def main(argv):
     ap = argparse.ArgumentParser()
     ap.add_argument("--gate", action="append", default=[])
+    ap.add_argument("--module", action="append", default=[])
+    ap.add_argument("--call", default="main")
     ap.add_argument("--check-rule", action="store_true")
     ap.add_argument("--sample", type=int, default=300000)
     a = ap.parse_args(argv[1:])
 
     bad_rule = check_rule(a.sample) if a.check_rule else 0
-    names = a.gate or list(GATES)
+    jobs = [(nm, GATES[nm]) for nm in (a.gate or ([] if a.module else list(GATES)))]
+    jobs += [(os.path.basename(p), (lambda p=p: rec_module(p, a.call))) for p in a.module]
     total = 0
-    for nm in names:
-        runs = GATES[nm]()
+    for nm, job in jobs:
+        runs = job()
         mis = sum(len(d["mismatches"]) for d in runs)
         total += mis
         print("%-8s %3d runs replayed, %d cells (max), %d writes, %d reads, %d mismatched -> %s"
