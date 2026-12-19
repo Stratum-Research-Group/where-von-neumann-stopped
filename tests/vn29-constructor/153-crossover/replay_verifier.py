@@ -40,7 +40,7 @@ REPO = os.environ.get(
 )
 for sub in ("01-stage2-figure-fidelity", "153-crossover",
             "09-decoder-and-recognizer",
-            "13-timedoubling-and-cu/cu"):
+            "13-timedoubling-and-cu/cu", "17-fold1"):
     sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", sub))
 import vn29
 
@@ -334,7 +334,23 @@ def rec_frame():
     return out
 
 
-GATES = {"organ": rec_organ, "decoder": rec_decoder, "frame": rec_frame}
+def rec_fold1():
+    """FOLD-1 F-2: the row-transfer organ driven at the row end, far side watched."""
+    import fold1 as gate
+    cells, tr = gate.unit()
+    Rec.log = []
+    with patched(gate.cu4, "ActiveGrid"):
+        gate.drive_at(gate.cu4.ActiveGrid(dict(cells)), (0, tr - 1), (gate.DR, -4), 600)
+    out = []
+    for r in Rec.log:
+        d = replay(r)
+        d["name"] = "fold1 row transfer"
+        out.append(d)
+    return out
+
+
+GATES = {"organ": rec_organ, "decoder": rec_decoder, "frame": rec_frame,
+         "fold1": rec_fold1}
 
 
 def rec_module(path, func, args=()):

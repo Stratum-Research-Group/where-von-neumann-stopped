@@ -39,6 +39,7 @@ where the rule's structure lives.
 | VALIDITY-DECODE-4BIT, all 16 words | 16 | 82 | 4,352 | 8,640 | 0 |
 | decoder R(101), R(101001), every input | 72 | 153 | 6,072 | 6,072 | 0 |
 | MULTI-OPCODE-TAPE on-grid, T030 | 1 | 2,744 | 0 | 12,006 | 0 |
+| FOLD-1 F-2, row transfer driven at the row end | 1 | 1,619 | 2 | 600 | 0 |
 
 `REPLAY-VERIFIER: PASS (0 mismatched reads)`.
 
@@ -73,7 +74,12 @@ verifier, not in the organ, and it is why the log is ordered rather than grouped
    reads, 0 mismatched, but that is a helper grid, not the 14-symbol tape, so
    TS2-0 is not verified here.
 6. `17-fold1/fold1.py` builds large grids and walks long paths; its `main()`
-   did not finish a replay inside a 120 s budget and is not covered yet.
+   did not finish a replay inside a 120 s budget. Only F-2, the row transfer on
+   its own, is covered (`--gate fold1`).
+7. The reader delivery sweep (`reader_delivery()`, 10 characters x 2 variants x
+   400 steps) is 29 million cell updates on the dense replay rule, which is
+   minutes, not seconds. Only the T030 readout path is covered, through the frame
+   replay.
 
 ## Run
 
