@@ -379,8 +379,20 @@ def rec_fold1():
     return [("fold1 row transfer", r) for r in Rec.log]
 
 
+def rec_reader():
+    """READER delivery: the routed reader and the standalone reader, all ten characters."""
+    import multi_opcode_tape_gate_ongrid as gate
+    Rec.log = []
+    with patched(gate.cu4, "ActiveGrid"):
+        try:
+            gate.reader_delivery()
+        except AssertionError:
+            pass
+    return [("reader delivery", r) for r in Rec.log]
+
+
 GATES = {"organ": rec_organ, "decoder": rec_decoder, "frame": rec_frame,
-         "fold1": rec_fold1}
+         "fold1": rec_fold1, "reader": rec_reader}
 
 
 def rec_module(path, func, args=()):
