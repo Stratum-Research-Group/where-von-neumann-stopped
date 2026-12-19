@@ -251,10 +251,10 @@ def reader_delivery():
         ag = cu4.ActiveGrid(rbr.build_routed([ch], attach_readout=True))
         for _ in range(400):
             ag.step()
-        obs = tuple(1 if excited(ag.get(r, c)) else 0 for (r, c) in
-                    [(10, 25), (10, 43), (10, 61), (22, 5)])
+        obs = tuple(1 if excited(ag.get(tr.R_STORE + 2, rbr.COL0_ROUTED[j] + 13)) else 0 for j in range(4))
         got[ch] = obs
-        assert obs == expect_word(ch), "routed reader on %s: %s != %s" % (ch, obs, expect_word(ch))
+        want = tuple(int(b) for b in code)
+        assert obs == want, "routed reader on %s: %s != %s" % (ch, obs, want)
     full = 0
     for ch, code in tr.CHAR_CODE.items():
         ag = cu4.ActiveGrid(tr.build_mc_and_store([ch]))
@@ -263,10 +263,10 @@ def reader_delivery():
         obs = "".join("1" if excited(ag.get(tr.R_STORE + 2, tr.COL0[j] + 13)) else "0" for j in range(4))
         if obs == code:
             full += 1
-    print("READER  routed reader, all 10 characters: words are CHAR_CODE with b0 and b2 cleared")
+    print("READER  routed reader, all 10 characters: 10/10 exact 4 bits")
     print("        standalone reader (tape_reader_mc), all 10 characters: %d/10 exact 4 bits" % full)
     assert full == 10, "the standalone reader no longer delivers four bits"
-    assert got["T030"] == (0, 1, 0, 1) and got["T120"] == (0, 0, 0, 0), got
+    assert got["T030"] == (0, 1, 0, 1) and got["T120"] == (1, 0, 0, 0), got
     return got
 
 
