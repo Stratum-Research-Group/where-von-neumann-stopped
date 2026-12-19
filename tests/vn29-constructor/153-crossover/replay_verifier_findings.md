@@ -40,12 +40,41 @@ where the rule's structure lives.
 | decoder R(101), R(101001), every input | 72 | 153 | 6,072 | 6,072 | 0 |
 | MULTI-OPCODE-TAPE on-grid, T030 | 1 | 2,744 | 0 | 12,006 | 0 |
 | FOLD-1 F-2, row transfer driven at the row end | 1 | 1,619 | 2 | 600 | 0 |
+| READER delivery, routed + standalone, 10 characters | 20 | 995 | 0 | 80 | 0 |
+| TAPE-READER-MC (149) | 16 | 1,602 | 0 | 5,800 | 0 |
+| DECODER-ROM-10 (130) | 121 | 332 | 6,447 | 1,738 | 0 |
+| SHARED-LANE-MERGE (143) | 22 | 186 | 3,852 | 11,655 | 0 |
+
+269 runs, 46,591 reads checked, 0 mismatched.
 
 `REPLAY-VERIFIER: PASS (0 mismatched reads)`.
 
 Every value these gates read during their runs is reproduced from the arrangement
 and the schedule alone. Their steppers, drivers and readers are therefore not
 load-bearing for the results they report.
+
+## The sparse engine
+
+The dense step recomputes every occupied cell and its neighbours. The reader
+delivery sweep is 20 runs of 400 steps on ~1,000 cells, and the tape is bigger
+still, so a full-dict step is minutes per sweep.
+
+`SparseWorld` is the same rule over a candidate set derived from this file's own
+rule: a cell can change only if it, or one of its four neighbours, holds an
+excited transmission state (T with e=1) or an excited confluent (C with e=1 or
+e'=1, the second delay of the double delay). Everything else keeps its state and
+is not recomputed. No quiescent-state list is imported from a gate.
+
+`--cross N` replays the first N recordings of a gate on the other engine and
+compares every read value, so the sparse step is checked against the dense one
+rather than assumed equal to it. Cross-checks run: 38 recordings on the first
+four gates, 4 on the reader sweep, 14 in the full-suite run. 0 disagreements.
+
+What the sparse engine cannot represent: a cell that changes with no hot cell
+within one step of it. The rule as written here has no such transition, so the
+candidate set is exact for it, but if the rule ever gained one the sparse step
+would miss it silently. The cross-check is the guard, and it only covers the
+recordings it is asked to cover.
 
 ## The check can fail
 
@@ -76,10 +105,8 @@ verifier, not in the organ, and it is why the log is ordered rather than grouped
 6. `17-fold1/fold1.py` builds large grids and walks long paths; its `main()`
    did not finish a replay inside a 120 s budget. Only F-2, the row transfer on
    its own, is covered (`--gate fold1`).
-7. The reader delivery sweep (`reader_delivery()`, 10 characters x 2 variants x
-   400 steps) is 29 million cell updates on the dense replay rule, which is
-   minutes, not seconds. Only the T030 readout path is covered, through the frame
-   replay.
+7. Eight gates are adapted. The tree holds 167 gate files; the rest have no
+   adapter and are not replayed here.
 
 ## Run
 
