@@ -67,7 +67,7 @@ TRAIN_WORD = tuple(i for i, b in enumerate(TRAIN) if b == "1")
 
 # The routed reader latches b1 and b3 only (see the file docstring). This is the
 # rule the frozen words come from: CHAR_CODE with b0 and b2 cleared.
-DELIVERED = (1, 3)
+DELIVERED = (0, 1, 2, 3)
 
 
 def expect_word(ch):
@@ -82,9 +82,9 @@ def expect_fire(ch):
 # Slot geometry. Lanes chosen so no wire crosses another; Board.put raises on any
 # overwrite, so a bad lane fails at build time rather than in a long run.
 SLOTS = [
-    dict(row=0,   sv=185, dv=90, west=8, prow=100, rcol=200, pcol=210, tcol=384, hrow=706),
-    dict(row=250, sv=187, dv=90, west=8, prow=300, rcol=310, pcol=320, tcol=382, hrow=704),
-    dict(row=500, sv=189, dv=180, west=8, prow=550, rcol=320, pcol=330, tcol=380, hrow=703),
+    dict(row=0,   sv=185, dv=169, west=8, prow=100, rcol=200, pcol=210, tcol=384, hrow=706),
+    dict(row=250, sv=187, dv=169, west=8, prow=300, rcol=310, pcol=320, tcol=382, hrow=704),
+    dict(row=500, sv=189, dv=259, west=8, prow=550, rcol=320, pcol=330, tcol=380, hrow=703),
 ]
 # The three trains reach the shared port in this order, not in slot order: each
 # slot's train wire has a different length (slot 1's is the longest, slot 3's the
@@ -154,11 +154,20 @@ def build(chars, rails=None, cut_slot=None, force_train_slot=None):
         b.put((25 + ro + s["dv"], s["sv"]), vn29.T(0, UP, 1), who + "_strobe")
         b.wire(vline(s["sv"], 25 + ro + s["dv"] - 1, 25 + ro), who + "_strobe",
                final=(25 + ro, s["sv"] - 1))
-        b.wire(hline(25 + ro, s["sv"] - 1, s["west"]), who + "_strobe", final=(25 + ro, 7))
-        b.put((25 + ro, 7), vn29.T(0, UP, 0), who + "_strobe")
+        # delay run: west along row 25+ro, down one row, east along row 26+ro, then
+        # up into the gate. The b3 pulse does not reach the gate until about tick
+        # 510, so the strobe has to arrive after it; the old short run arrived at
+        # 270 and the coincidence never happened.
+        b.wire(hline(25 + ro, s["sv"] - 1, 90), who + "_strobe", final=(26 + ro, 90))
+        b.wire(vline(90, 26 + ro, 146 + ro), who + "_strobe", final=(147 + ro, 90))
+        b.wire(hline(147 + ro, 90, rbr.GATE[1]), who + "_strobe", final=(146 + ro, rbr.GATE[1]))
+        b.wire(vline(rbr.GATE[1], 146 + ro, 24 + ro), who + "_strobe", final=(23 + ro, rbr.GATE[1]))
+        # (24+ro,86) is laid as a right-pointing wire by the band; re-point it or the
+        # pulse runs east instead of up into the gate
 
-        # readout gate (22+ro,9) -> east -> down -> east -> up into the pulser
-        b.wire(hline(22 + ro, 10, s["rcol"]), who + "_readout", final=(23 + ro, s["rcol"]))
+
+        # readout gate output (22+ro,88) -> east -> down -> east -> up into the pulser
+        b.wire(hline(22 + ro, rbr.PROBE[1], s["rcol"]), who + "_readout", final=(23 + ro, s["rcol"]))
         b.wire(vline(s["rcol"], 23 + ro, s["prow"] + 1), who + "_readout",
                final=(s["prow"] + 1, s["rcol"] + 1))
         b.wire(hline(s["prow"] + 1, s["rcol"] + 1, s["pcol"]), who + "_readout",
@@ -228,8 +237,8 @@ def run(chars, rails=None, cut_slot=None, force_train_slot=None, steps=HORIZON):
     words = []
     for k in range(3):
         ro = SLOTS[k]["row"]
-        words.append(tuple(1 if excited(ag.get(r, c)) else 0 for (r, c) in
-                           [(10 + ro, 25), (10 + ro, 43), (10 + ro, 61), (22 + ro, 5)]))
+        words.append(tuple(1 if excited(ag.get(r + ro, c)) else 0 for (r, c) in
+                           [(rbr.R_STORE_ROUTED[j] + 2, rbr.COL0_ROUTED[j] + 13) for j in range(4)]))
     # group the port's excitations into bursts: one burst per operation, the gaps
     # inside a train are at most 3 steps and the gap between two operations is >400
     bursts = []
@@ -302,18 +311,18 @@ def main():
     print("corrupt slot 2 rails 1111 -> words %s  windows %s  head %s"
           % (cor["words"], cor["windows"], cor["head"]))
     assert cor["words"][0] == expect_word("T030"), "slot 1 changed: %s" % (cor["words"][0],)
-    assert cor["words"][1] == (0, 1, 0, 1), "the altered code was not read: %s" % (cor["words"][1],)
+    assert cor["words"][1] == (1, 1, 1, 1), "the altered code was not read: %s" % (cor["words"][1],)
     assert cor["words"][2] == expect_word("T130"), "slot 3 changed: %s" % (cor["words"][2],)
     assert len(cor["windows"]) == 3, (
         "the machine rejected the illegal code; it did not, windows=%s" % (cor["windows"],))
     print("MULTI-OP-2 rails of slot 2 rewritten to the illegal code 1111: slot 1 and slot 3")
-    print("           words unchanged, slot 2 reads 0101 (the two delivered bits), and the")
-    print("           machine ACCEPTS it: 3 port windows, not 2. 1111 and T030's 0101 are")
-    print("           indistinguishable to this reader, so there is no validity decode.")
+    print("           words unchanged, slot 2 reads 1111 exactly, and the machine still")
+    print("           ACCEPTS it: 3 port windows, not 2. The word is read correctly and there")
+    print("           is no validity decode to reject it, so the failure is the absent organ.")
     cor2 = run(OPCODES, rails={1: "1100"})
-    assert cor2["words"][1] == (0, 1, 0, 0), cor2["words"][1]
+    assert cor2["words"][1] == (1, 1, 0, 0), cor2["words"][1]
     assert len(cor2["windows"]) == 2, cor2["windows"]
-    print("           illegal code 1100 reads 0100 and is 'rejected' only because b3 is 0,")
+    print("           illegal code 1100 reads 1100 and is 'rejected' only because b3 is 0,")
     print("           not because the code is illegal. The two runs together are the evidence.")
 
     # MULTI-OP-3: one live cell omitted downstream of the SECOND decode. Slots
