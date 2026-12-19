@@ -161,8 +161,43 @@ verifier, not in the organ, and it is why the log is ordered rather than grouped
 6. `17-fold1/fold1.py` builds large grids and walks long paths; its `main()`
    did not finish a replay inside a 120 s budget. Only F-2, the row transfer on
    its own, is covered (`--gate fold1`).
-7. Eight gates are adapted. The tree holds 167 gate files; the rest have no
-   adapter and are not replayed here.
+7. 118 gate files replay clean: 111 through the `GATE_FILES` registry and
+   `--all`, 7 through named adapters. 111 files produced no recording at all,
+   and 44 did not finish inside a per-gate budget. See the sweep below.
+
+
+## The sweep: which gates replay
+
+Every `.py` under `tests/vn29-constructor` (269 files) was run through the generic
+adapter with a per-gate time budget. Results:
+
+| outcome | files |
+|---|---|
+| replay clean, 0 mismatched reads | 118 |
+| no recording at all (arrangement built outside `Grid`/`ActiveGrid`, or `main()` needs arguments) | 111 |
+| did not finish inside the budget | 44 |
+| mismatched reads | 0 |
+
+`--all` replays the 111 registry entries in one run: 1,762 runs, 190,866 reads,
+0 mismatched, 43 s on the sparse engine.
+
+### Seven false mismatches, from a recorder defect
+
+The first sweep reported seven gates with mismatched reads (arm7, arm8, arm13,
+arm16, arm17, arm18, crossing42a). All seven were the recorder, not the gates.
+The recording proxy snapshotted the arrangement at the first write or step, so a
+gate that builds a grid and only ever reads it (the `show(Grid(FRAME_A))` style)
+was replayed from an empty grid and every read came back `U`. The proxy now
+snapshots at the first event of any kind. All seven then replay at 0 mismatched.
+
+That is the second defect this file has found in itself, and both were found by
+widening coverage rather than by reading the code.
+
+### The 44 that did not finish
+
+These are gates whose `main()` builds large grids or runs long walks. They are
+named in the sweep output rather than forced: a gate that cannot be replayed
+inside a budget is reported as uncovered, not approximated.
 
 ## Run
 
