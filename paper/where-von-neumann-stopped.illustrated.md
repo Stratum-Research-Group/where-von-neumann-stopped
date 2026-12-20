@@ -2822,7 +2822,62 @@ cells point where, or the construction path through U and the sensitised states,
 A machine built on this rule therefore either destroys and rebuilds a cell whenever it needs "this signal unless that
 one", or it does not ask. The machine of chapter 37 does not ask: it schedules each arm operation for its measured worst
 case instead of observing that the operation has finished. Whether the rule admits any asynchronous completion detector
-at all is not settled by the result above, which concerns single-cell inhibition and not latches or counters. [open]
+at all is not settled by the result above, which concerns single-cell inhibition and not latches or counters. It is
+settled for one construction below, at a cost of three states, and that section also says what the construction does not
+settle.
+
+## The detector the rule lacks, and what three states buy
+
+The result above closes one door and leaves another ajar. There is no state in the 29 that blocks a signal and
+then clears itself, so control logic that needs "this signal unless that one" has to destroy a cell. What that
+does not settle, and chapter 37 says so in its own terms, is whether any asynchronous completion detector can
+be built at all, because a detector needs a hold-off rather than a one-step inhibit. This section builds one,
+and it costs three states.
+
+The alphabet is 29 plus three: an armed detector state, a fire state, and a held state. The rule is one
+function applied at every cell, with no cell singled out by position.
+
+- **Armed** becomes fire if the cell to its left is an excited right-pointing transmission state, and stays
+  armed otherwise.
+- **Fire** becomes held, and excites the cell to its right.
+- **Held** becomes armed if the cell below it is an excited upward-pointing transmission state, and stays held
+  otherwise. It does not respond to the cell to its left, which is the inhibit.
+
+Everything else in the lattice is the book's own: ordinary and special transmission states with the direction
+in the state, so the return path from the detector's right, round and back to the cell below it is built from
+cells, and nothing in the rule knows where it is.
+
+Three states rather than one, because one is not enough. A single refractory step buys one step of memory,
+which turns a sustained level into a period-2 train and cannot find the end of a train whose length it does
+not know. The held state persists until the return pulse arrives, so the hold-off is the length of the return
+path rather than a fixed one step, and that length is a real variable.
+
+The train measured is the arm's own: 19 ticks, ten pulses, the last at tick 17, taken from the schedule of
+chapter 37. Two trains, ten ticks apart. With a return path of 17 cells the detector fires once per train, at
+ticks 5 and 34. With the re-arm disconnected it fires once in total. [measured] (`VN32-2D-MONOSTABLE`,
+`vn30_2d_monostable_gate.py`, `0b6b059`)
+
+The length sweep is the part worth reading. Return paths of 7, 9 and 11 cells give four edges over the two
+trains, and 13 gives three: the hold-off is shorter than the train, so the detector re-fires inside it. 15 to
+27 cells give exactly two, at ticks 5 and 34. 29 to 43 give two but the second edge moves later as the path
+lengthens, at tick 39 with 29 cells and tick 50 with 43, because the hold-off now outlasts the gap between the
+trains. At 45 cells there is one edge: the detector never re-arms inside the window. So the construction has a
+band, with an edge that leaks below it and an edge that misses above it, and 17 sits inside the band.
+[measured]
+
+Two things this establishes and one it does not. It establishes that the 29-state rule, extended by three
+states, admits a completion detector built from cells under a rule that is the same everywhere, and it
+establishes the band within which the return length has to sit. It does not establish that the machine
+observes its own operations: the detector answers a train, and getting the train and the re-arm into and out
+of the store band is the routing question chapter 37 leaves open. Nor is it the smallest such construction,
+which was not searched.
+
+**Reproduction for this section.** Message ids: none; it rests on the repository at 20 December 2026. Archive:
+`tests/vn29-constructor/153-crossover/vn30_2d_monostable_gate.py`. Commits: `b0e555d` (a return path of
+cells), `d41ab63` (the rule made uniform, and the length sweep), `107e9ee` (the detector states separated from
+the ordinary transmission states), `0b6b059` (32 states, and the name aligned). Command: `python3
+vn30_2d_monostable_gate.py` in `153-crossover/`. Where the numbers appear: the gate prints its three arms and
+its verdict line; the sweep above is `run_2d(top_len=k)` for k of 1 to 20, printed by the same module.
 
 ## What the sensitivity analysis adds
 
@@ -5561,7 +5616,8 @@ schedule is built, so an added opcode whose train is longer fails at build time 
 What this does and does not say. It says the controller schedules and does not wait, and that the constants are measured,
 tight and enforced. It does not say that no asynchronous completion detector exists: an up/down count of pulses in flight,
 or a latch-based busy flag with a controlled rebuild, are not excluded by anything proved here, and whether either can be
-built in this rule is open. [open]
+built in this rule is open. [open] A third, a held state with a return path of cells, is built and measured in
+chapter 22; this chapter does not use it, and the machine below still schedules rather than waits.
 It does not establish that the reconstruction is the book's controller: it is a reconstruction of the
 behaviour the book specifies, not a transcription of cells the book prints, and the book's controller
 remains a block diagram. And it does not establish that the chain scales, because one opcode sequence
@@ -5611,6 +5667,12 @@ round-trips all 25,600 description tapes with none wrong (chapter 18), and the c
 characters is measured against its prediction to the step (chapter 26). That is one direction of a
 compiler. The direction a compiler needs, given a target configuration emit the tape that builds it,
 is not written.
+
+The fourth is smaller than the other three and it is the one that answers a question this book asks of itself. A
+completion detector exists: three added states and a return path of cells, under a rule that is the same at every cell,
+with a measured band inside which the return length has to sit (chapter 22). The machine of chapter 37 still schedules
+rather than waits, so nothing in this book uses it. What it changes is the status of the statement that the machine
+cannot observe its own operations, which is now a choice the construction makes rather than a limit the rule imposes.
 
 ## What it does not open
 
