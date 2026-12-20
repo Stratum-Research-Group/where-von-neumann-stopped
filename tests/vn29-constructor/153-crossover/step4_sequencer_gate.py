@@ -41,7 +41,7 @@ def run_n2_sequencer(ch1, ch2):
         vn29.NAMES.get(ag.get(49, 30), "U"),
         vn29.NAMES.get(ag.get(49, 31), "U"),
     )
-    verified = (c1 == ("T030", "T020") and c2[0] == "T030" and c2[1] != "T020")
+    verified = (c2 == (ch1, ch2))
     accept_ticks = []
     for t in range(1, 15):
         if t == 1:
@@ -56,16 +56,16 @@ def run_n2_sequencer(ch1, ch2):
 
 
 def main():
-    # 1. Distinct 2nd character T130 (b3=1) -> both ops execute, ACCEPT excites
-    c1, c2, acc = run_n2_sequencer("T030", "T130")
-    assert c1 == ("T030", "T020") and c2[1] != "T020" and acc
-    print(f"STEP4-1 N=2 ['T030','T130']: op1={c1}, op2={c2}, ACCEPT={acc}  ok")
+    # 1. Matching child: tape ['T030', 'T020'] -> machine grows ('T030', 'T020') == (ch1, ch2) -> ACCEPT=[3]
+    c1, c2, acc = run_n2_sequencer("T030", "T020")
+    assert c2 == ("T030", "T020") and acc, f"matching child rejected: c2={c2}, acc={acc}"
+    print(f"STEP4-1 N=2 ['T030','T020'] matching child={c2} -> ACCEPT={acc}  ok")
 
-    # 2. Distinct 2nd character T020 (b3=0) -> op1 executes, op2 silent, ACCEPT unexcited
-    c1_b, c2_b, acc_b = run_n2_sequencer("T030", "T020")
-    assert c1_b == ("T030", "T020") and c2_b == ("T030", "T020") and acc_b == []
-    print(f"STEP4-2 N=2 ['T030','T020']: op1={c1_b}, op2={c2_b}, ACCEPT={acc_b}  ok")
-    print("SEAM: Phase 1 (ch1) machine-grown; Phase 2 (ch2) host-driven placeholder (2-slot advance-and-fetch not yet built)")
+    # 2. False-accept control: tape ['T030', 'T130'], host injects T010 at (49,31) -> must REJECT (ACCEPT=[])
+    c1_b, c2_b, acc_b = run_n2_sequencer("T030", "T130")
+    assert c2_b == ("T030", "T010") and acc_b == [], f"false accept on injected T010: c2={c2_b}, acc={acc_b}"
+    print(f"STEP4-2 N=2 ['T030','T130'] host-injected {c2_b} != tape -> ACCEPT={acc_b} (rejected)  ok")
+    print("SEAM: Phase 1 (ch1) machine-grown; Phase 2 (ch2) host-driven placeholder; comparator checks against (ch1,ch2)")
     print("GATE STEP4-SEQUENCER (partly host-driven): PASS (2 of 2)")
 
 
