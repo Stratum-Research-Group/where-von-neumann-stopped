@@ -252,13 +252,20 @@ def run(bits, train_start, steps=360, built=None):
 def main():
     try:
         cells, a_paths, s_paths, b_paths, a_len, s_len, owners = full()
+        dir_vec = {R: (0, 1), UP: (-1, 0), LEFT: (0, -1), DN: (1, 0)}
+        aimed_cross = 0
+        for (r, c), v in cells.items():
+            if vn29.is_T(v):
+                dr, dc = dir_vec[vn29.t_parts(v)[1]]
+                if (r + dr, c + dc) in owners and owners[(r + dr, c + dc)] != owners[(r, c)]:
+                    aimed_cross += 1
         adj_diff = sum(
             1 for (r, c), own in owners.items()
             for nr, nc in ((r, c + 1), (r + 1, c))
             if (nr, nc) in owners and owners[(nr, nc)] != own
         )
-        print("PASS no collision: %d cells, 0 double-claimed (set_guarded), %d cross-owner adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
-              % (len(cells), adj_diff, [len(p) for p in a_paths], [len(p) for p in b_paths]))
+        print("PASS no collision: %d cells, %d aimed cross-wire edges, %d parallel adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
+              % (len(cells), aimed_cross, adj_diff, [len(p) for p in a_paths], [len(p) for p in b_paths]))
     except Cap:
         print("FAIL router hit the node cap of %d" % CAP)
         return 1
