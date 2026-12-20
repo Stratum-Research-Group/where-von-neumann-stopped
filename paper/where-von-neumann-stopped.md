@@ -3147,7 +3147,12 @@ does not separate 'five divides the period' from 'five divides the train'; in th
 are the same condition. [measured]
 
 Every number in these three sections is measured on `vn29.py` and reported with the script hashes of
-the run that produced it. [measured]
+the run that produced it. The divisibility table is the run in
+`tests/vn29-constructor/10-parametric-organs-channel-disc-fig23/repro/item02-counter-divisibility/`;
+its driver `item02_counter_period_test.py` has SHA-256
+87a18878b30d132711e3609dd2c2ae315ccd1a4f1a37b2e56ac698f898ab482e, and the builder with the
+divisibility assert removed, `item02_counter_fig23_noassert.py`, has SHA-256
+9fac2e94cd55ca6a3e48ca524bc8e6e16bc8b794bb8d97c2d81af75f3f0797fd. [measured]
 
 ## The pulser of Figs. 15-16, and where its stagger comes from
 
@@ -5466,13 +5471,17 @@ read.
 
 ## The unknowns worth researching
 
-Four questions are open in the strong sense: an argument is missing, not a measurement. Each is
-stated with what would settle it.
+Three questions are open in the strong sense: an argument is missing, not a measurement. Each is
+stated with what would settle it. The first item below was open on that ground and has since been
+measured; it is kept here with what the run shows.
 
 Why five divides the counter's loop period. The sufficiency argument needs five to divide the period,
-and the book's 15 by 4 rectangle has P = 35 = 7 times 5. Whether that divisibility is why the
-rectangle was chosen, or a coincidence it never needed, is untested; the test is a loop whose period
-is not a multiple of five, and it has not been run (chapter 34). [open]
+and the book's 15 by 4 rectangle has P = 35 = 7 times 5. The test is a loop whose period is not a
+multiple of five, and it has been run at six loop sizes: at P = 5, 15 and 35 the counter counts clean
+over two cycles and every cell returns to its initial state, and at P = 9, 11 and 13 a second cycle
+gives four to six responses for six and never returns the grid to its initial state (chapters 23 and
+34). The divisibility is load-bearing: the loops fail without it, so it was not a condition the
+rectangle never needed. What the run cannot say is why the book chose the rectangle it did. [measured]
 
 The exact threshold for a given detection rule. The figure of 1.88 cells per required period is
 measured across sizes and has no argument behind it (chapter 34). What would settle it is a
