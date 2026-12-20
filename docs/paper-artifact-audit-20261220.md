@@ -13,6 +13,12 @@ text at roughly +62 and +63.
 
 Verdicts are one of: **verified**, **still claims more than its evidence**, **missing artifact**.
 
+**Closed at `8e50536`.** All three items were closed by committing the artifacts rather than
+softening the claims: the six-size divisibility run with its two script hashes, the two left-bit Copy
+searches, and the multi-ant, stray-ant and carry-census packages. All four chapter 15 tags turned out
+to be backed. Chapter 38 now carries the divisibility as `[measured]` and keeps what the run cannot
+say. The findings below stand as the record of the state at `00088bb`.
+
 ---
 
 ## 1. Chapter 23 and chapter 34, counter divisibility. Missing artifact.
