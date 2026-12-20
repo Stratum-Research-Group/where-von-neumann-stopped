@@ -65,7 +65,8 @@ def main():
     c1_b, c2_b, acc_b = run_n2_sequencer("T030", "T020")
     assert c1_b == ("T030", "T020") and c2_b == ("T030", "T020") and acc_b == []
     print(f"STEP4-2 N=2 ['T030','T020']: op1={c1_b}, op2={c2_b}, ACCEPT={acc_b}  ok")
-    print("GATE STEP4-SEQUENCER: PASS (2 of 2)")
+    print("SEAM: Phase 1 (ch1) machine-grown; Phase 2 (ch2) host-driven placeholder (2-slot advance-and-fetch not yet built)")
+    print("GATE STEP4-SEQUENCER (partly host-driven): PASS (2 of 2)")
 
 
 if __name__ == "__main__":
