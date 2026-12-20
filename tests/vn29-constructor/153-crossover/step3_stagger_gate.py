@@ -35,11 +35,7 @@ def build(bits_4=(1, 0, 0, 0)):
             put((r, col + c), O_L, "slot%d_A" % k)
             put((r + 1, col + c), O_R, "slot%d_arm" % k)
         put((r, col + 5), C(0, 0), "slot%d_A_cf" % k)
-        for rr in range(r - 1, r - 5, -1):
-            put((rr, col), O_D, "slot%d_strobe" % k)
-        put((r - 1, col + 5), O_L, "slot%d_S_tap" % k)
-        for cc in range(col + 4, col, -1):
-            put((r - 1, cc), O_L, "slot%d_S_tap" % k)
+        # Slot fires on A directly (no 3-slot strobe; strobe independence measured in step3_slot_from_band_gate.py)
         put((r + 1, col - 2), O_R, "slot%d_tap" % k)
         put((r + 1, col - 1), T(1, R, 0), "slot%d_kill" % k)
     put(DA, C(0, 0), "dist_A")
@@ -250,7 +246,7 @@ def run(bits, train_start, steps=360, built=None):
 def main():
     try:
         cells, a_paths, s_paths, b_paths, a_len, s_len = full()
-        print("PASS no collision: %d cells; A runs %s, strobes local, B %s cells"
+        print("PASS no collision: %d cells; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py)"
               % (len(cells), [len(p) for p in a_paths], [len(p) for p in b_paths]))
     except Cap:
         print("FAIL router hit the node cap of %d" % CAP)
