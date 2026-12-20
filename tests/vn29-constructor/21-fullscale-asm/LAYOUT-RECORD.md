@@ -77,3 +77,9 @@ fixed.
 ## Non-gate characterisation
 
 - `missing_pulse_detector_gate.py` is a documented missing primitive (proven by `rule_monotonicity_gate.py`: no non-destructive single-cell inhibit exists in the rule set), not a gate failure.
+
+## Structural Single-Bit Export (`b3` only; `MULTI-OP-2` & Step 3 blocked)
+
+- **Constraint**: The store band (`pp1_0..3` at `r=10..15`, `start_1..3` at `c=8, 26, 44, r=2..12`, `so_chain` at `r=0`, `exit1_htree` at `c=-12, 6, 24, 42` and `r=24`) seals `b0 (c=5)`, `b1 (c=23)`, and `b2 (c=41)` on all four sides.
+- **Failed route**: A second lateral tap in `r=2..15` cannot reach the east band edge (`c=60+`) without crossing `start_1..3` or relocating `pp1`.
+- **Consequence**: The band exports `b3` (`1/4` bits) on-grid (`READER: 10/10 levels held, 1/4 delivered (b3); b0..b2 observed host-side`), so the machine distinguishes two opcodes on `b3` (`STEP4-SEQUENCER: PASS (2 of 2)`), while `MULTI-OP-2` (`c361cfd`) and Step 3 remain blocked at this layout family.
