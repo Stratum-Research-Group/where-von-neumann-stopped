@@ -9,7 +9,8 @@ inhibit and train-merge organs. Branch `vn29-step3-opcode`, off `2a126da`.
 |---|---|---|
 | `c3d7e87` | `opcode_coincidence_gate.py`, three-input AND from one confluent | 15 cells, only 1,1,1 fires at t=6 |
 | `c3d7e87` | `opcode_inhibit_gate.py`, 0-bit inhibition by a special kill pulse | 17 cells, window kill launch t=0..3 |
-| `1d8bb5c` | `opcode_train_merge.py`, three trains onto one arm port | 17 cells, collision measured |
+| `1d8bb5c` | `opcode_train_merge.py`, three trains onto one arm port | 17 cells, merge behaviour and the one-step separation measured |
+| `1aa28a4` | `opcode_slot_gate.py`, one slot assembled from the three organs | 17 cells, all eight (A,B,strobe) combinations, exactly 1,0,1 fires at t=10 |
 
 All three replay clean on the independent rule in `replay_verifier.py`
 (`--module <path>`, sparse engine): 0 mismatched reads.
@@ -20,10 +21,16 @@ All three replay clean on the independent rule in `replay_verifier.py`
   excited at t=6. Four steps of wire, two steps of confluent delay.
 - **Inhibition window.** With 1,1,1 the kill inhibits when launched at t=0,1,2,3
   and fails from t=4. The budget is three steps before the fire.
-- **Train collision.** Two trains launched in the same step merge to three pulses
-  out of six: the OR collapses simultaneous excitation. One step of offset is
-  enough for six clean pulses. A sequencer must separate slots by at least one
-  step.
+- **Merge behaviour, and the separation it forces.** Two trains launched in the
+  same step merge to three pulses out of six: an OR at one cell collapses
+  simultaneous excitation, so this is how the merge behaves rather than a defect
+  in it. One step of offset is enough for six clean pulses. That makes a one-step
+  separation between slots a requirement the sequencer has to meet, not a
+  tolerance it may drift inside.
+- **Slot selection.** With the three organs assembled, all eight combinations of
+  (A, B, strobe) were run and exactly one fires: A=1, B=0, strobe=1, arm excited
+  at t=10. A B pulse inside the inhibition window destroys the output cell, so a
+  code that needs B=0 cannot fire when B is 1.
 - **Reader reachability (Step 2, still true).** From outside the store band,
   exactly one bit line is reachable per open side: b0 west of the bus and b3 east
   of the tap, at every band offset from 0 to 100, with row 20 present or deleted.
@@ -39,11 +46,14 @@ All three replay clean on the independent rule in `replay_verifier.py`
 1. **Two more bit lines per slot out of the store band.** This is where the
    reader fork bites: under the current band only b0 and b3 are reachable, so two
    extra lines per slot cannot be routed without either a relayout or a decode
-   that sits outside the frame. Not started.
-2. **Three coincidence gates wired per slot** to the trains: the organ exists
-   (`c3d7e87`), the wiring does not.
-3. **The strobe.** The coincidence gate's third input is used as the strobe in the
-   organ; how the frame's strobe reaches it is not built.
+   that sits outside the frame. Not started, and the only item that needs the
+   fork resolved.
+2. **Three slots wired to the three trains.** The organs exist (`c3d7e87`,
+   `1d8bb5c`) and one slot is assembled and passing (`1aa28a4`); wiring three
+   slots to the three trains is the step that remains.
+3. **The strobe.** The coincidence gate's third input is used as the strobe in
+   the organ; how the frame's strobe reaches each slot's third input is not
+   built.
 
 ## Steps 4, 5, 6: not started
 
