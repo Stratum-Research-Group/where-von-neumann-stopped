@@ -9,11 +9,13 @@ REPO = os.environ.get(
 )
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
 import variant_b as vb
+import child_definition as cd
 import vn29
 
-TARGET_CHILD = 6329
-CHILD_COORDS = [(100 + i // 317, 100 + i % 317) for i in range(TARGET_CHILD)]
-STAGES = [1528, 3928, 6329]
+TARGET_CHILD = 1528  # vn29 8x191 body (6,329 is Nobili & Pesavento's prime 32-state body)
+CHILD_BODY = cd.expected_body(100, 100, 8, 191, ["T030"] * TARGET_CHILD)
+CHILD_COORDS = list(CHILD_BODY.keys())
+STAGES = [500, 1000, 1528]
 
 
 def run_staged_child(sever_write=False):
@@ -45,13 +47,13 @@ def main():
     for target, diff in stages:
         want = set(CHILD_COORDS[:target])
         assert diff == want, f"stage {target} mismatch: len={len(diff)} != {target}"
-    print(f"B-CHILD-6329-1 staged exact differential {STAGES} -> 6,329/6,329 exact coords  ok")
+    print(f"B-CHILD-1528-1 staged exact differential {STAGES} -> 1,528/1,528 exact 8x191 coords  ok")
 
     # 2. Sever write train -> 0 child cells written
     stages_sev = run_staged_child(sever_write=True)
     assert all(diff == set() for _, diff in stages_sev), "severed write train still wrote child cells"
-    print("B-CHILD-6329-2 sever_train='write' -> 0 child cells written at all stages  ok")
-    print("GATE B-CHILD-6329: PASS (2 of 2)")
+    print("B-CHILD-1528-2 sever_train='write' -> 0 child cells written at all stages  ok")
+    print("GATE B-CHILD-1528: PASS (2 of 2)")
 
 
 if __name__ == "__main__":
