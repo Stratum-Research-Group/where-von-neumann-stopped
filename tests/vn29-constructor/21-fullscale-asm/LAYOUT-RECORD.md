@@ -90,3 +90,14 @@ fixed.
 | --- | --- | --- |
 | Single-bit export (`b3` only) | `MULTI-OP-2`, Step 3 (`c361cfd`, `ec882bf`) | `pp1_0..3`, `start_1..3`, `so_chain` (`r=0`), and `exit1_htree` (`r=24`) seal `b0..b2` on all four sides. |
 | Coupled advance-and-write (`v_adv_O`) | `STEP5-WRITER` (`949027a`) | `fullscale_asm.py` wires one combined `v_adv_O` train (`T020` neither writes nor advances); standalone `WE-1..WE-4`/`CW-1` are not wired in. |
+
+## Variant B Measurements (`9c867b9`..`f1be09f`)
+
+Variant A (`320df19`) remains frozen with its two documented limits. Variant B adds 4 independent planar bit export lines (`r=14, 22, 32, 42` to `c=70`) and separate `write` / `advance` / `return` trains (`r=50, 54, 58`):
+
+| Gate | Result | Scope |
+| --- | --- | --- |
+| `B-EXPORT-4` & `B-EXPORT-INDEPENDENT` | `PASS (19 of 19)` (`9c867b9`) | `16/16` `(b0..b3)` combinations read back without aliasing; `3/3` train-separation sever controls. |
+| `B-NO-CROSSOVER` & `B-TRAIN-CAUSAL` | `PASS (4 of 4)` (`90eadb6`) | `117` cells, `11` disjoint routes, `0` crossovers; identical@`t=4`, `post_diff@t=10 == {(r_tr, 85)}`. |
+| `B-DETERMINISM` | `PASS (2 of 2)` (`9629738`) | Two fresh `(1,0,1,0)` runs cell-for-cell identical across `50` steps; `(0,1,0,1)` differs. |
+| `B-CHILD-6329` | `PASS (2 of 2)` (`f1be09f`) | Staged `[1528, 3928, 6329]` coordinate differential gated by `write` train (`sever_train='write'` -> `0`). |
