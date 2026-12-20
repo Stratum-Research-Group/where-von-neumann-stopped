@@ -83,3 +83,10 @@ fixed.
 - **Constraint**: The store band (`pp1_0..3` at `r=10..15`, `start_1..3` at `c=8, 26, 44, r=2..12`, `so_chain` at `r=0`, `exit1_htree` at `c=-12, 6, 24, 42` and `r=24`) seals `b0 (c=5)`, `b1 (c=23)`, and `b2 (c=41)` on all four sides.
 - **Failed route**: A second lateral tap in `r=2..15` cannot reach the east band edge (`c=60+`) without crossing `start_1..3` or relocating `pp1`.
 - **Consequence**: The band exports `b3` (`1/4` bits) on-grid (`READER: 10/10 levels held, 1/4 delivered (b3); b0..b2 observed host-side`), so the machine distinguishes two opcodes on `b3` (`STEP4-SEQUENCER: PASS (2 of 2)`), while `MULTI-OP-2` (`c361cfd`) and Step 3 remain blocked at this layout family.
+
+## Capability Limits Table
+
+| Limit | Gate / Commit | Reason |
+| --- | --- | --- |
+| Single-bit export (`b3` only) | `MULTI-OP-2`, Step 3 (`c361cfd`, `ec882bf`) | `pp1_0..3`, `start_1..3`, `so_chain` (`r=0`), and `exit1_htree` (`r=24`) seal `b0..b2` on all four sides. |
+| Coupled advance-and-write (`v_adv_O`) | `STEP5-WRITER` (`949027a`) | `fullscale_asm.py` wires one combined `v_adv_O` train (`T020` neither writes nor advances); standalone `WE-1..WE-4`/`CW-1` are not wired in. |
