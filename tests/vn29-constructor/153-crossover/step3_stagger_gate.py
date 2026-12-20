@@ -219,33 +219,38 @@ def full(bits=(1, 0, 0, 0)):
         ok_perm = True
         for k in (0, 1, 2):
             r, col = SLOTS[k]
-            d = max(0, (s_total - (s_short[k] + 5)) // 2)
-            w_k = 5 + d
-            f_len = s_total - w_k
-            for rr in range(r - 1, r - w_k - 1, -1):
-                if (rr, col) in trial_cells:
-                    ok_perm = False
+            res = [x for i, x in enumerate(s_starts) if i != k] + b_corridor
+            best_w = None
+            best_rem = None
+            for w_try in range(5, min(41, r - 16)):
+                if any((rr, col) in trial_cells for rr in range(r - 1, r - w_try - 2, -1)):
                     break
-                vb.set_guarded(trial_cells, trial_owners, (rr, col), O_D, "slot%d_strobe" % k)
-            if not ok_perm or (r - w_k - 1, col) in trial_cells:
+                p_try = route(trial_cells, s_starts[k], (r - w_try - 2, col), O_D, None, reserve=res)
+                if p_try is None:
+                    continue
+                rem = (s_total - w_try) - len(p_try)
+                if rem >= 0 and rem % 2 == 0 and (best_rem is None or rem < best_rem):
+                    best_rem = rem
+                    best_w = w_try
+                    if rem == 0:
+                        break
+            if best_w is None:
                 ok_perm = False
                 break
+            w_k = best_w
+            f_len = s_total - w_k
+            for rr in range(r - 1, r - w_k - 1, -1):
+                vb.set_guarded(trial_cells, trial_owners, (rr, col), O_D, "slot%d_strobe" % k)
             vb.set_guarded(trial_cells, trial_owners, (r - w_k - 1, col), C(0, 0), "slot%d_S_cf" % k)
-            res = [x for i, x in enumerate(s_starts) if i != k] + b_corridor
             goal = (r - w_k - 2, col)
-            p = route(trial_cells, s_starts[k], goal, O_D, f_len if f_len > s_short[k] else None, reserve=res)
+            p = route(trial_cells, s_starts[k], goal, O_D, f_len, reserve=res)
             if p is None and f_len > s_short[k]:
-                sr, sc = s_starts[k]
-                gr, gc = goal
-                for wr in range(40, 85, 2):
+                for wr in range(18, 62, 2):
                     if p is not None:
                         break
-                    for wc in range(84, 118, 2):
+                    for wc in range(90, 118, 2):
                         w = (wr, wc)
                         if w in trial_cells or w in res or w == s_starts[k] or w == goal:
-                            continue
-                        mh = abs(wr - sr) + abs(wc - sc) + abs(gr - wr) + abs(gc - wc) + 1
-                        if mh > f_len or mh < f_len - 4:
                             continue
                         p1 = route(trial_cells, s_starts[k], w, None, None, reserve=res)
                         if p1 is None:
