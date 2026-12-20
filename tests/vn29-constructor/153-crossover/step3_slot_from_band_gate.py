@@ -22,6 +22,10 @@ WHAT IS MEASURED
         ordinary class and the slot's inhibit input takes a special excitation.
   SB-3  control: injecting an excited special at the inhibit input does inhibit,
         so the path is sound and the gap is a class conversion plus delay.
+  SB-4  control: severing the A route makes the slot fire with A=0, which shows
+        the confluent fires only when every aimed ordinary input is excited in
+        the same step. An attached but quiescent wire blocks; an absent one does
+        not. That is why the strobe window in SB-1 is one step wide.
 
 Run:  WVNS_REPO=<checkout> python3 tests/vn29-constructor/153-crossover/step3_slot_from_band_gate.py
 """
@@ -104,8 +108,12 @@ def excited(v):
     return vn29.is_T(v) and vn29.t_parts(v)[2] == 1
 
 
-def run(bits, train_start=85, b_start=None, b_inject=None, sever_train=None, steps=340):
+def run(bits, train_start=85, b_start=None, b_inject=None, sever_train=None,
+        sever_A=False, steps=340):
     cells, _ = build(bits_4=bits, sever_train=sever_train)
+    if sever_A:
+        for p in A_ROUTE + A_WIRE:
+            cells.pop(p, None)
     cells[TRAIN_SRC] = O_R
     if b_start is not None:
         cells[B_SRC] = O_R
@@ -152,6 +160,14 @@ def main():
     print("SB-3 special injected at the inhibit input: inhibits at launch steps "
           "%s..%s against a fire at t=118  %s"
           % (window[0] if window else None, window[-1] if window else None,
+             "ok" if good else "MISS"))
+
+    blocked = not run((0, 0, 0, 0))
+    unblocked = bool(run((0, 0, 0, 0), sever_A=True))
+    good = blocked and unblocked
+    ok = ok and good
+    print("SB-4 quiescent A blocks the strobe (%s) and severing A unblocks it (%s)  %s"
+          % ("silent" if blocked else "fires", "fires" if unblocked else "silent",
              "ok" if good else "MISS"))
 
     cells, _ = build(bits_4=(1, 0, 0, 0))
