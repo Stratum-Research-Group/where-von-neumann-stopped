@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VN30-2D-MONOSTABLE gate: uniform 2D vn29+R (30 states, no positional exception) + loop sweep."""
+"""VN31-2D-MONOSTABLE gate: uniform 2D vn29+DET_FIRE+DET_R (31 states, zero positional checks) + loop sweep."""
 import os
 import sys
 
@@ -13,7 +13,9 @@ import vn29
 import arm_clock as clk
 
 V_ADV_O = [int(b) for b in "1100011001101011100"]  # 19 ticks, 10 pulses
-DET_R = 102  # 30th state R (persistent latch); armed=T(0,R,0), fire=T(0,R,1)
+DET_ARMED = 100
+DET_FIRE = 101
+DET_R = 102
 DET_POS = (0, 5)
 UNEX_TO_EX = {vn29.T(0, d, 0): vn29.T(0, d, 1) for d in (vn29.DIR_RIGHT, vn29.DIR_DOWN, vn29.DIR_LEFT, vn29.DIR_UP)}
 EX_TO_UNEX = {v: k for k, v in UNEX_TO_EX.items()}
@@ -24,7 +26,7 @@ def build_2d_monostable(top_len=6, rearm_connected=True):
     cells = {}
     for c in range(0, 5):
         cells[(0, c)] = vn29.T(0, vn29.DIR_RIGHT, 0)
-    cells[DET_POS] = vn29.T(0, vn29.DIR_RIGHT, 0)
+    cells[DET_POS] = DET_ARMED
 
     right_c = 6 + top_len
     for c in range(6, right_c):
@@ -48,15 +50,20 @@ def step_2d(cells):
         r, c = pos
         if st == DET_R:
             rearm_in = cells.get((r + 1, c), 0) == vn29.T(0, vn29.DIR_UP, 1)
-            nxt[pos] = vn29.T(0, vn29.DIR_RIGHT, 0) if rearm_in else DET_R
+            nxt[pos] = DET_ARMED if rearm_in else DET_R
+        elif st == DET_FIRE:
+            nxt[pos] = DET_R
+        elif st == DET_ARMED:
+            train_in = cells.get((r, c - 1), 0) == vn29.T(0, vn29.DIR_RIGHT, 1)
+            nxt[pos] = DET_FIRE if train_in else DET_ARMED
         elif st in EX_TO_UNEX:
-            # Detector (0,5) transitions from T(0,R,1) -> R; ordinary wires -> T(0,dir,0)
-            nxt[pos] = DET_R if pos == DET_POS else EX_TO_UNEX[st]
+            nxt[pos] = EX_TO_UNEX[st]
         else:
             fired = False
             for (nr, nc), ndir in (((r, c - 1), vn29.DIR_RIGHT), ((r, c + 1), vn29.DIR_LEFT),
                                    ((r - 1, c), vn29.DIR_DOWN), ((r + 1, c), vn29.DIR_UP)):
-                if cells.get((nr, nc), 0) == vn29.T(0, ndir, 1):
+                nst = cells.get((nr, nc), 0)
+                if nst == vn29.T(0, ndir, 1) or (ndir == vn29.DIR_RIGHT and nst == DET_FIRE):
                     fired = True
             nxt[pos] = UNEX_TO_EX[st] if fired else st
     return nxt
@@ -70,7 +77,7 @@ def run_2d(top_len=6, rearm_connected=True):
         if inp == 1:
             cells[(0, 0)] = vn29.T(0, vn29.DIR_RIGHT, 1)
         cells = step_2d(cells)
-        if cells[DET_POS] == vn29.T(0, vn29.DIR_RIGHT, 1):
+        if cells[DET_POS] == DET_FIRE:
             edges.append(t)
     return edges, loop_len
 
