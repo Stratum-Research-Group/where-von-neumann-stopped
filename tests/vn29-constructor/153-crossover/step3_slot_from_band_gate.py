@@ -123,11 +123,13 @@ def excited(v):
 
 
 def run(bits, train_start=85, b_start=None, b_inject=None, sever_train=None,
-        sever_A=False, steps=340):
+        sever_A=False, sever_pos=None, steps=340):
     cells, _ = build(bits_4=bits, sever_train=sever_train)
     if sever_A:
         for p in A_ROUTE + A_WIRE:
             cells.pop(p, None)
+    if sever_pos is not None:
+        cells.pop(sever_pos, None)
     cells[TRAIN_SRC] = O_R
     if b_start is not None:
         cells[B_SRC] = O_R
@@ -209,6 +211,14 @@ def main():
     print("SB-5 8-combination (A, B, strobe) matrix (all driven from band):  ok")
     for (a_bit, b_bit, s_bit), arm_t in matrix_results:
         print("  (A=%d, B=%d, S=%d) -> %s" % (a_bit, b_bit, s_bit, arm_t[0] if arm_t else "-"))
+
+    # SB-6: physical wire-cut controls for B (b1) and strobe (train_adv)
+    arm_cut_b1 = run((1, 1, 0, 0), train_start=85, b_start=0, sever_pos=(22, 71))
+    arm_cut_s = run((1, 0, 0, 0), train_start=85, sever_pos=(54, 76))
+    good_severs = (arm_cut_b1 == [118]) and (arm_cut_s == [])
+    ok = ok and good_severs
+    print("SB-6 severs: cut b1 with (1,1,0,0) fires at %s, cut train_adv silent %s  %s"
+          % (arm_cut_b1, arm_cut_s, "ok" if good_severs else "MISS"))
 
     cells, _ = build(bits_4=(1, 0, 0, 0))
     print()
