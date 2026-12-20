@@ -28,25 +28,29 @@ def run_writer(ch="T030", sever_write=False):
         vn29.NAMES.get(ag.get(49, 30), "U"),
         vn29.NAMES.get(ag.get(49, 31), "U"),
     )
+    arm_head = (
+        vn29.NAMES.get(ag.get(50, 30), "U"),
+        vn29.NAMES.get(ag.get(50, 31), "U"),
+    )
     after_child_region = {
         (r, c): v for (r, c), v in ag.cells.items()
         if 30 <= r <= 49 and c >= 30 and (r, c) not in ((49, 30), (49, 31))
     }
-    return written, before_child_region == after_child_region
+    return written, arm_head, before_child_region == after_child_region
 
 
 def main():
-    w_ok, same_ok = run_writer("T030", sever_write=False)
+    w_ok, arm_ok, same_ok = run_writer("T030", sever_write=False)
     assert w_ok == ("T030", "T020") and same_ok, f"writer failed: {w_ok}, outside_same={same_ok}"
-    print(f"STEP5-1 T030 (b3=1) write -> (49,30..31)={w_ok}, outside child region byte-identical={same_ok}  ok")
+    print(f"STEP5-1 T030 (b3=1) -> (49,30..31)={w_ok}, arm(50,30..31)={arm_ok}, outside byte-identical={same_ok}  ok")
 
-    w_zero, same_zero = run_writer("T020", sever_write=False)
+    w_zero, arm_zero, same_zero = run_writer("T020", sever_write=False)
     assert w_zero == ("U", "U") and w_zero != w_ok and same_zero, f"value-variance failed: {w_zero}"
-    print(f"STEP5-2 T020 (b3=0) value-variance -> (49,30..31)={w_zero} (!= {w_ok}), outside byte-identical={same_zero}  ok")
+    print(f"STEP5-2 T020 (b3=0) -> (49,30..31)={w_zero}, arm(50,30..31)={arm_zero} (b3 gates combined train), outside={same_zero}  ok")
 
-    w_cut, same_cut = run_writer("T030", sever_write=True)
+    w_cut, arm_cut, same_cut = run_writer("T030", sever_write=True)
     assert w_cut == ("U", "U") and same_cut, f"sever control failed: {w_cut}"
-    print(f"STEP5-3 sever_write=True -> (49,30..31)={w_cut}, outside byte-identical={same_cut}  ok")
+    print(f"STEP5-3 sever_write=True -> (49,30..31)={w_cut}, arm(50,30..31)={arm_cut}, outside byte-identical={same_cut}  ok")
 
     # STEP5-4: Causal differential (T030 intact vs sever_write=True)
     ag_a = fa.build_single_grid("T030", sever_write=False)
