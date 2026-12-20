@@ -61,7 +61,7 @@ STROBE_WIRE = [(r, 90) for r in range(65, 61, -1)]
 STROBE_FAR = (62, 90)
 ARM = [(67, c) for c in range(91, 95)]
 ARM_PROBE = (67, 94)
-B_WIRE = [(68, 90), (69, 90), (70, 90)]
+B_WIRE = [(67, 88), (67, 89)]   # west-kill tap and kill aimed right at OUT (67, 90)
 B_FAR = (70, 90)
 
 A_ROUTE = ([(14, c) for c in range(71, 101)]
@@ -72,7 +72,7 @@ B_ROUTE = ([(22, c) for c in range(71, 73)]
            + [(70, c) for c in range(73, 84)])
 CONV = (70, 84)                       # ordinary-to-special bridge: one confluent
 CONV_PREV = (70, 83)                  # last ordinary cell, aimed at the bridge
-B_SPECIAL = [(70, c) for c in range(85, 90)]   # special line from the converter to the inhibit input
+B_SPECIAL = [(70, 85), (69, 85), (68, 85), (67, 85), (67, 86), (67, 87)]   # special line from the converter to the west-kill tap
 S_ROUTE = [(54, c) for c in range(86, 91)] + [(r, 90) for r in range(55, 62)]
 
 TRAIN_SRC = (54, 75)
@@ -94,8 +94,11 @@ def build(bits_4=(0, 0, 0, 0), sever_train=None):
         vb.set_guarded(cells, owners, pos, val, who)
 
     put(CONV, C(0, 0), "conv")
-    for p in B_SPECIAL:
-        put(p, SO_R, "b_special")
+    for i, p in enumerate(B_SPECIAL):
+        nxt = B_SPECIAL[i + 1] if i + 1 < len(B_SPECIAL) else B_WIRE[0]
+        dr, dc = nxt[0] - p[0], nxt[1] - p[1]
+        d = {(0, 1): R, (0, -1): LEFT, (1, 0): DN, (-1, 0): UP}[(dr, dc)]
+        put(p, T(1, d, 0), "b_special")
     put(CF, C(0, 0), "slot_cf")
     put(OUT, O_R, "slot_out")
     for p in A_WIRE:
@@ -105,7 +108,7 @@ def build(bits_4=(0, 0, 0, 0), sever_train=None):
     for p in ARM:
         put(p, O_R, "slot_arm")
     for p in B_WIRE:
-        put(p, SO_U, "slot_B")
+        put(p, T(1, R, 0), "slot_B")
     for route, far, who in ((A_ROUTE, A_FAR, "route_A"),
                             (B_ROUTE, CONV, "route_B"),
                             (S_ROUTE, STROBE_FAR, "route_S")):
@@ -120,11 +123,13 @@ def excited(v):
 
 
 def run(bits, train_start=85, b_start=None, b_inject=None, sever_train=None,
-        sever_A=False, steps=340):
+        sever_A=False, sever_pos=None, steps=340):
     cells, _ = build(bits_4=bits, sever_train=sever_train)
     if sever_A:
         for p in A_ROUTE + A_WIRE:
             cells.pop(p, None)
+    if sever_pos is not None:
+        cells.pop(sever_pos, None)
     cells[TRAIN_SRC] = O_R
     if b_start is not None:
         cells[B_SRC] = O_R
@@ -191,6 +196,29 @@ def main():
     print("SB-4 quiescent A blocks the strobe (%s) and severing A unblocks it (%s)  %s"
           % ("silent" if blocked else "fires", "fires" if unblocked else "silent",
              "ok" if good else "MISS"))
+
+    # SB-5: 8-combination (A, B, strobe) matrix on west-kill wiring
+    matrix_results = []
+    for a_bit in (0, 1):
+        for b_bit in (0, 1):
+            for s_bit in (0, 1):
+                arm_t = run((a_bit, b_bit, 0, 0), train_start=85 if s_bit else 100, b_start=0 if b_bit else None)
+                expected_fire = (a_bit == 1 and b_bit == 0 and s_bit == 1)
+                assert bool(arm_t) == expected_fire, (
+                    f"SB-5 matrix fail at (A={a_bit}, B={b_bit}, S={s_bit}): arm_t={arm_t}"
+                )
+                matrix_results.append(((a_bit, b_bit, s_bit), arm_t))
+    print("SB-5 8-combination (A, B, strobe) matrix (all driven from band):  ok")
+    for (a_bit, b_bit, s_bit), arm_t in matrix_results:
+        print("  (A=%d, B=%d, S=%d) -> %s" % (a_bit, b_bit, s_bit, arm_t[0] if arm_t else "-"))
+
+    # SB-6: physical wire-cut controls for B (b1) and strobe (train_adv)
+    arm_cut_b1 = run((1, 1, 0, 0), train_start=85, b_start=0, sever_pos=(22, 71))
+    arm_cut_s = run((1, 0, 0, 0), train_start=85, sever_pos=(54, 76))
+    good_severs = (arm_cut_b1 == [118]) and (arm_cut_s == [])
+    ok = ok and good_severs
+    print("SB-6 severs: cut b1 with (1,1,0,0) fires at %s, cut train_adv silent %s  %s"
+          % (arm_cut_b1, arm_cut_s, "ok" if good_severs else "MISS"))
 
     cells, _ = build(bits_4=(1, 0, 0, 0))
     print()
