@@ -31,15 +31,28 @@ WHAT IS MEASURED
         the same step. An attached but quiescent wire blocks; an absent one does
         not. That is why the strobe window in SB-1 is one step wide.
 
-Run:  WVNS_REPO=<checkout> python3 tests/vn29-constructor/153-crossover/step3_slot_from_band_gate.py
+Run:  python3 temp/vn29-step3/step3_slot_from_band_gate.py
 """
 import os
 import sys
 
-REPO = os.environ.get(
-    "WVNS_REPO",
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")),
-)
+def _repo_root():
+    """Walk up to the checkout that holds tests/vn29-constructor, so the file works from
+    tests/vn29-constructor/153-crossover and from the temp/vn29-step3 mirror alike."""
+    d = os.path.dirname(os.path.abspath(__file__))
+    while True:
+        if os.path.isdir(os.path.join(d, "tests", "vn29-constructor")):
+            return d
+        parent = os.path.dirname(d)
+        if parent == d:
+            break
+        d = parent
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
+
+REPO = os.environ.get("WVNS_REPO") or _repo_root()
+# The modules this gate imports read WVNS_REPO themselves and default to a path on
+# one machine, so the resolved root is exported before the imports run.
+os.environ["WVNS_REPO"] = REPO
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "01-stage2-figure-fidelity"))
 import variant_b as vb
