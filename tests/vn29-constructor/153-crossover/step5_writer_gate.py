@@ -47,7 +47,29 @@ def main():
     w_cut, same_cut = run_writer("T030", sever_write=True)
     assert w_cut == ("U", "U") and same_cut, f"sever control failed: {w_cut}"
     print(f"STEP5-3 sever_write=True -> (49,30..31)={w_cut}, outside byte-identical={same_cut}  ok")
-    print("GATE STEP5-WRITER: PASS (3 of 3)")
+
+    # STEP5-4: Causal differential (T030 intact vs sever_write=True)
+    ag_a = fa.build_single_grid("T030", sever_write=False)
+    ag_b = fa.build_single_grid("T030", sever_write=True)
+    skip = {(51, 28), (51, 29)}
+    for _ in range(600):
+        ag_a.step()
+        ag_b.step()
+    pre_diff = {
+        p for p in (ag_a.cells.keys() | ag_b.cells.keys()) - skip
+        if ag_a.cells.get(p, 0) != ag_b.cells.get(p, 0)
+    }
+    assert pre_diff == set(), f"diverged before write at t=600: {pre_diff}"
+    for _ in range(600):
+        ag_a.step()
+        ag_b.step()
+    post_diff = {
+        p for p in (ag_a.cells.keys() | ag_b.cells.keys()) - skip
+        if ag_a.cells.get(p, 0) != ag_b.cells.get(p, 0)
+    }
+    assert post_diff == {(49, 30), (49, 31), (50, 30), (50, 31)}, f"unexpected post-write diff: {post_diff}"
+    print("STEP5-4 causal differential -> identical@t=600, diff@t=1200 == {(49,30..31), (50,30..31)}  ok")
+    print("GATE STEP5-WRITER: PASS (4 of 4)")
 
 
 if __name__ == "__main__":
