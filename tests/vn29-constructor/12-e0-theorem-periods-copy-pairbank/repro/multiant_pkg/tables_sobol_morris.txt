@@ -1,0 +1,48 @@
+SOBOL, exact from the full factorial, outcome = collisions (V = 18.0764)
+  role           S1 +0.0864   ST +0.2605
+  order          S1 +0.0004   ST +0.0023
+  collision      S1 +0.7384   ST +0.9128
+  ants           S1 +0.0000   ST +0.0000
+
+SOBOL, exact from the full factorial, outcome = refusals (V = 14.7500)
+  role           S1 +0.1525   ST +0.2373
+  order          S1 +0.0169   ST +0.0565
+  collision      S1 +0.7119   ST +0.8286
+  ants           S1 +0.0000   ST +0.0000
+
+SOBOL, exact from the full factorial, outcome = steps (V = 1024.0000)
+  role           S1 +1.0000   ST +1.0000
+  order          S1 +0.0000   ST +0.0000
+  collision      S1 +0.0000   ST +0.0000
+  ants           S1 +0.0000   ST +0.0000
+
+SOBOL, exact from the full factorial, outcome = cells (V = 432.3056)
+  role           S1 +0.9408   ST +0.9596
+  order          S1 +0.0186   ST +0.0258
+  collision      S1 +0.0209   ST +0.0391
+  ants           S1 +0.0000   ST +0.0000
+
+MORRIS, elementary effects, outcome = collisions
+  role           mu     +2.500  mu*      2.500  sigma      3.547  n 12
+  order          mu     -0.167  mu*      0.167  sigma      0.373  n 12
+  collision      mu     +3.875  mu*      3.875  sigma      4.702  n 16
+  ants           mu     +0.000  mu*      0.000  sigma      0.000  n 12
+
+MORRIS, elementary effects, outcome = refusals
+  role           mu     +3.000  mu*      3.000  sigma      2.236  n 12
+  order          mu     +1.000  mu*      1.000  sigma      1.528  n 12
+  collision      mu     -3.750  mu*      3.750  sigma      2.905  n 16
+  ants           mu     +0.000  mu*      0.000  sigma      0.000  n 12
+
+MORRIS, elementary effects, outcome = steps
+  role           mu    +64.000  mu*     64.000  sigma      0.000  n 12
+  order          mu     +0.000  mu*      0.000  sigma      0.000  n 12
+  collision      mu     +0.000  mu*      0.000  sigma      0.000  n 16
+  ants           mu     +0.000  mu*      0.000  sigma      0.000  n 12
+
+MORRIS, elementary effects, outcome = cells
+  role           mu    +40.333  mu*     40.333  sigma      5.706  n 12
+  order          mu     -5.667  mu*      5.667  sigma      3.543  n 12
+  collision      mu     -2.750  mu*      6.250  sigma      7.067  n 16
+  ants           mu     +0.000  mu*      0.000  sigma      0.000  n 12
+

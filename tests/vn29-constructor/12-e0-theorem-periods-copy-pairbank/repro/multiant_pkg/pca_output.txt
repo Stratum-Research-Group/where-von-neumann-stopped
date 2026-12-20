@@ -1,0 +1,22 @@
+PCA ON THE RULE-SET DESIGN SPACE
+24 configurations (full factorial), 4 standardised factors, seed 12345
+
+eigenvalues and explained variance
+  PC1  eigenvalue   1.0435  explained  25.00%
+  PC2  eigenvalue   1.0435  explained  25.00%
+  PC3  eigenvalue   1.0435  explained  25.00%
+  PC4  eigenvalue   1.0435  explained  25.00%
+
+loadings
+                PC1        PC2        PC3        PC4        
+  role             +0.000   +1.000   +0.000   +0.000
+  order            +0.000   +0.000   +1.000   +0.000
+  collision        +0.000   +0.000   +0.000   +1.000
+  ants             +1.000   +0.000   +0.000   +0.000
+
+correlation of each outcome with each component
+                PC1        PC2        PC3        PC4        
+  collisions       +0.294   -0.020   +0.744   +0.000
+  refusals         +0.391   +0.130   -0.797   +0.000
+  steps            +1.000   +0.000   +0.000   +0.000
+  cells            +0.970   -0.136   -0.108   +0.000

@@ -1,0 +1,40 @@
+==============================================================================
+COLLISIONS AND REFUSAL, measured on bare lattices
+==============================================================================
+  random pairs of ants on a 13x13 lattice: 15 of 400 pairs occupy the same
+  cell in the same tick under the ignore policy, so collisions are common, not exotic
+
+  pair                       | policy | collisions | refusals | steps
+  (-3, 4)  W vs (-3, 6)  S | ignore |          1 |        0 |    16
+  (-3, 4)  W vs (-3, 6)  S | refuse |          0 |        1 |    16
+  (-3, 4)  W vs (-3, 6)  S | queue  |          0 |        1 |    16
+  (0, 2)   S vs (-1, 3)  W | ignore |          1 |        0 |    16
+  (0, 2)   S vs (-1, 3)  W | refuse |          0 |        1 |    16
+  (0, 2)   S vs (-1, 3)  W | queue  |          0 |        1 |    16
+  (2, -1)  N vs (1, 0)   E | ignore |          1 |        0 |    16
+  (2, -1)  N vs (1, 0)   E | refuse |          0 |        2 |    16
+  (2, -1)  N vs (1, 0)   E | queue  |          0 |        1 |    16
+  (-6, 2)  E vs (-6, 2)  N | ignore |          1 |        0 |    16
+  (-6, 2)  E vs (-6, 2)  N | refuse |          0 |        1 |    16
+  (-6, 2)  E vs (-6, 2)  N | queue  |          0 |        1 |    16
+  (2, 0)   W vs (2, 2)   S | ignore |          1 |        0 |    16
+  (2, 0)   W vs (2, 2)   S | refuse |          0 |        1 |    16
+  (2, 0)   W vs (2, 2)   S | queue  |          0 |        1 |    16
+
+  refusal and queueing both remove the collision; they differ in what the second
+  ant does (turn back versus wait), which changes where it ends up and its step count.
+
+==============================================================================
+REPRODUCIBILITY ACROSS INTERLEAVINGS
+==============================================================================
+  policy | distinct outcomes over 20 interleavings (per pair, mean) | refusals
+  refuse | id       1.0 distinct outcomes                                    | 20
+  refuse | random    3.0 distinct outcomes                                    | 28
+  queue  | id       1.0 distinct outcomes                                    | 20
+  queue  | random    2.0 distinct outcomes                                    | 20
+  ignore | id       1.0 distinct outcomes                                    | 0
+  ignore | random    2.0 distinct outcomes                                    | 0
+
+  A fixed total order by ant id makes every run reproducible: one outcome per pair.
+  A random order leaves several, and refusal does not change that, because the order
+  decides who is refused as well as who collides.

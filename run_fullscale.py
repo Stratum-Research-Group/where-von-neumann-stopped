@@ -28,7 +28,7 @@ META_PATH = os.path.join(REPO, "fullscale.meta.json")
 
 
 def build_grid(attach_tape=True):
-    """Build the 1,528-cell constructor plus optional 565,418-cell tape."""
+    """Build the 1,528-cell constructor plus optional 1,852,215-cell tape."""
     ag = fa.build_single_grid("T030", sever_write=False)
     if attach_tape:
         for i in range(TAPE_CELLS):

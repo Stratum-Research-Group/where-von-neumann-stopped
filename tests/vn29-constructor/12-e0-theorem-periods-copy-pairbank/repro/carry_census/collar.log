@@ -1,0 +1,76 @@
+==============================================================================
+WHEN IS A REGISTER BOTH READABLE AND LEAVABLE?
+==============================================================================
+  k=2 machine: 4 gates, 14 register cells
+  register      arrival  bit0 exit  bit1 exit  carryable for
+  AND1  in1   (8, 0)     N       W      E(blocked)      0
+  AND1  in1   (8, 0)     E       N      S(blocked)      0
+  AND1  in1   (8, 0)     S       E(blocked)      W      1
+  AND1  in1   (8, 0)     W       S(blocked)      N      1
+  AND1  in2   (16, 0)    N       W      E(blocked)      0
+  AND1  in2   (16, 0)    E       N      S(blocked)      0
+  AND1  in2   (16, 0)    S       E(blocked)      W      1
+  AND1  in2   (16, 0)    W       S(blocked)      N      1
+  AND1  out   (9, 21)    N       W      E(blocked)      0
+  AND1  out   (9, 21)    E       N(blocked)      S(blocked)      neither
+  AND1  out   (9, 21)    S       E(blocked)      W      1
+  AND1  out   (9, 21)    W       S(blocked)      N(blocked)      neither
+  NOT1  in1   (9, 21)    N       W      E(blocked)      0
+  NOT1  in1   (9, 21)    E       N(blocked)      S(blocked)      neither
+  NOT1  in1   (9, 21)    S       E(blocked)      W      1
+  NOT1  in1   (9, 21)    W       S(blocked)      N(blocked)      neither
+  NOT1  out   (9, 33)    N       W      E(blocked)      0
+  NOT1  out   (9, 33)    E       N(blocked)      S(blocked)      neither
+  NOT1  out   (9, 33)    S       E(blocked)      W      1
+  NOT1  out   (9, 33)    W       S(blocked)      N(blocked)      neither
+  AND2  in1   (9, 33)    N       W      E(blocked)      0
+  AND2  in1   (9, 33)    E       N(blocked)      S(blocked)      neither
+  AND2  in1   (9, 33)    S       E(blocked)      W      1
+  AND2  in1   (9, 33)    W       S(blocked)      N(blocked)      neither
+  AND2  in2   (17, 33)   N       W      E(blocked)      0
+  AND2  in2   (17, 33)   E       N      S(blocked)      0
+  AND2  in2   (17, 33)   S       E(blocked)      W      1
+  AND2  in2   (17, 33)   W       S(blocked)      N      1
+  AND2  out   (10, 54)   N       W      E(blocked)      0
+  AND2  out   (10, 54)   E       N(blocked)      S(blocked)      neither
+  AND2  out   (10, 54)   S       E(blocked)      W      1
+  AND2  out   (10, 54)   W       S(blocked)      N(blocked)      neither
+  NOT2  in1   (10, 54)   N       W      E(blocked)      0
+  NOT2  in1   (10, 54)   E       N(blocked)      S(blocked)      neither
+  NOT2  in1   (10, 54)   S       E(blocked)      W      1
+  NOT2  in1   (10, 54)   W       S(blocked)      N(blocked)      neither
+  NOT2  out   (10, 66)   N       W      E(blocked)      0
+  NOT2  out   (10, 66)   E       N(blocked)      S      1
+  NOT2  out   (10, 66)   S       E(blocked)      W      1
+  NOT2  out   (10, 66)   W       S      N(blocked)      0
+
+  (register, arrival) pairs carryable for both values: 0 of 40
+
+==============================================================================
+THE INVERSION TEST: does one extra NOT make the needed bit the escapable one?
+==============================================================================
+  machine: the 4 gates of k=2 plus one NOT fed by the output.
+  new output register cell (10, 78); the machine now computes NOT of the fold.
+
+  inputs | fold v | inverted NOT v | bit 0 exit | bit 1 exit
+  000    1       0              N(blocked) S
+  001    0       1              N(blocked) S
+  010    1       0              N(blocked) S
+  011    0       1              N(blocked) S
+  100    1       0              N(blocked) S
+  101    0       1              N(blocked) S
+  110    1       0              N(blocked) S
+  111    1       0              N(blocked) S
+
+  the register behaves exactly as before: one value leaves, the other traps the ant.
+  Because the machine now holds NOT v, the escapable case has moved from v=1 to v=0.
+  That is a swap, not a fix: no inversion can make both values escapable at one
+  register, because escapability is a property of the cells beside the register.
+
+==============================================================================
+COST OF THE ALTERNATIVES
+==============================================================================
+  carry ant to a register:      494 corridor cells, about 500 steps (measured)
+  one extra NOT gate:           2 gates is a NAND unit; a NOT is 47 to 75 steps
+  a second pass over the machine: 942 steps for k=2, 3106 for k=4 (measured)
+  Copy gate: one output, so it duplicates but does not fan out

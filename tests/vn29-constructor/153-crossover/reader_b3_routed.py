@@ -118,6 +118,32 @@ def probe_pulses(ag, steps, probe=PROBE, strobe_at=None, strobe_cell=STROBE_IN):
     return hits
 
 
+def build_routed_relaid(tape_chars, attach_readout=True):
+    """Symmetric relayout of exit1_htree (r=16..20 -> r=24..28) with four local 16-cell SO jogs."""
+    cells = build_routed(tape_chars, attach_readout=attach_readout)
+    relaid = {}
+    for (r, c), s in cells.items():
+        if 16 <= r <= 20 and -12 <= c <= 53:
+            relaid[(r + 8, c)] = s
+        else:
+            relaid[(r, c)] = s
+    for cg in (-12, 6, 24, 42):
+        for r in range(16, 24):
+            relaid[(r, cg)] = trm.O_U
+        # Local 16-cell SO jog on r=1..2 west of cg: (1,cg) -> (1,cg-8) -> (2,cg-8) -> (2,cg-1) -> (2,cg)
+        relaid[(1, cg)] = trm.O_L
+        for c in range(cg - 1, cg - 8, -1):
+            relaid[(1, c)] = trm.O_L
+        relaid[(1, cg - 8)] = trm.O_D
+        relaid[(2, cg - 8)] = trm.O_R
+        for c in range(cg - 7, cg):
+            relaid[(2, c)] = trm.O_R
+    for r in range(20, 28):
+        relaid[(r, 54)] = trm.O_D
+    relaid[(28, 54)] = trm.O_L
+    return relaid
+
+
 def main():
     for ch, exp_bits in (("T030", [0, 1, 0, 1]), ("T020", [0, 1, 0, 0])):
         ag = cu4.ActiveGrid(build_routed([ch], attach_readout=True))

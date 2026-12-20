@@ -55,6 +55,8 @@ def main():
 
     # 2. One-cell mutations across every position (0..4) in first, interior, and last slots
     tested = 0
+    rejected = 0
+    accepted = 0
     for slot in (0, 3, len(chars) - 1):
         for pos in range(5):
             base_idx = slot * 5 + pos
@@ -68,7 +70,14 @@ def main():
                     f"mutation at slot={slot} pos={pos} ({orig}->{mut}) passed: v_ok={v_ok}, acc={acc}, rej={rej}"
                 )
                 tested += 1
-    print(f"CMP-MUTATION-2 {tested}/{tested} one-cell mutations (flip/missing/illegal in first/interior/last) -> REJECT=1, ACCEPT=0  ok")
+                if v_ok == 0 and acc == 0 and rej == 1:
+                    rejected += 1
+                else:
+                    accepted += 1
+    if tested == 0:
+        print("CMP-MUTATION-2 NOT RUN: 0 mutations tested, no verdict")
+        return 2
+    print(f"CMP-MUTATION-2 {tested} one-cell mutations tested, {rejected} rejected, {accepted} accepted (flip/missing/illegal in first/interior/last) -> {'PASS' if accepted == 0 else 'FAIL'}")
 
     # 3. Early mismatch followed by long matching suffix (sticky reject check)
     long_chars = ["0"] + ["T030"] * 15
@@ -79,7 +88,8 @@ def main():
     assert v_ok == 0 and acc == 0 and rej == 1 and pos_cnt == 5 * len(long_chars)
     print(f"CMP-MUTATION-3 early mismatch + 15-char matching suffix -> sticky REJECT=1, ACCEPT=0  ok")
     print("GATE CMP-MUTATION: PASS (3 of 3)")
+    return 0 if accepted == 0 else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

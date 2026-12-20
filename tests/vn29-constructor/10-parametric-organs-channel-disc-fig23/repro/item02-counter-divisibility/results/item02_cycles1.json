@@ -1,0 +1,378 @@
+{
+ "sizes": [
+  [
+   2,
+   2
+  ],
+  [
+   3,
+   3
+  ],
+  [
+   3,
+   4
+  ],
+  [
+   4,
+   4
+  ],
+  [
+   5,
+   4
+  ],
+  [
+   15,
+   4
+  ]
+ ],
+ "steps": 4000,
+ "delays": [
+  20,
+  40
+ ],
+ "rows": [
+  {
+   "size": "2x2",
+   "P": 5,
+   "P_mod5": 0,
+   "delay": 20,
+   "cells": 520,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": true,
+   "works": true,
+   "d_steps": [
+    56,
+    205,
+    355
+   ],
+   "b_steps": [
+    525
+   ],
+   "dirty": 0,
+   "dirty_sample": []
+  },
+  {
+   "size": "2x2",
+   "P": 5,
+   "P_mod5": 0,
+   "delay": 40,
+   "cells": 540,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": true,
+   "works": true,
+   "d_steps": [
+    56,
+    225,
+    395
+   ],
+   "b_steps": [
+    585
+   ],
+   "dirty": 0,
+   "dirty_sample": []
+  },
+  {
+   "size": "3x3",
+   "P": 9,
+   "P_mod5": 4,
+   "delay": 20,
+   "cells": 739,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": false,
+   "works": false,
+   "d_steps": [
+    74,
+    259,
+    445
+   ],
+   "b_steps": [
+    660
+   ],
+   "dirty": 3,
+   "dirty_sample": [
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     54
+    ],
+    [
+     0,
+     85
+    ]
+   ]
+  },
+  {
+   "size": "3x3",
+   "P": 9,
+   "P_mod5": 4,
+   "delay": 40,
+   "cells": 759,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": false,
+   "works": false,
+   "d_steps": [
+    74,
+    279,
+    485
+   ],
+   "b_steps": [
+    720
+   ],
+   "dirty": 3,
+   "dirty_sample": [
+    [
+     0,
+     23
+    ],
+    [
+     0,
+     54
+    ],
+    [
+     0,
+     85
+    ]
+   ]
+  },
+  {
+   "size": "3x4",
+   "P": 11,
+   "P_mod5": 1,
+   "delay": 20,
+   "cells": 845,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": false,
+   "works": false,
+   "d_steps": [
+    82,
+    283,
+    485
+   ],
+   "b_steps": [
+    720
+   ],
+   "dirty": 3,
+   "dirty_sample": [
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     62
+    ],
+    [
+     0,
+     97
+    ]
+   ]
+  },
+  {
+   "size": "3x4",
+   "P": 11,
+   "P_mod5": 1,
+   "delay": 40,
+   "cells": 865,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": false,
+   "works": false,
+   "d_steps": [
+    82,
+    303,
+    525
+   ],
+   "b_steps": [
+    780
+   ],
+   "dirty": 3,
+   "dirty_sample": [
+    [
+     0,
+     27
+    ],
+    [
+     0,
+     62
+    ],
+    [
+     0,
+     97
+    ]
+   ]
+  },
+  {
+   "size": "4x4",
+   "P": 13,
+   "P_mod5": 3,
+   "delay": 20,
+   "cells": 958,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": false,
+   "works": false,
+   "d_steps": [
+    92,
+    313,
+    535
+   ],
+   "b_steps": [
+    795
+   ],
+   "dirty": 3,
+   "dirty_sample": [
+    [
+     0,
+     32
+    ],
+    [
+     0,
+     72
+    ],
+    [
+     0,
+     112
+    ]
+   ]
+  },
+  {
+   "size": "4x4",
+   "P": 13,
+   "P_mod5": 3,
+   "delay": 40,
+   "cells": 978,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": false,
+   "works": false,
+   "d_steps": [
+    92,
+    333,
+    575
+   ],
+   "b_steps": [
+    855
+   ],
+   "dirty": 3,
+   "dirty_sample": [
+    [
+     0,
+     32
+    ],
+    [
+     0,
+     72
+    ],
+    [
+     0,
+     112
+    ]
+   ]
+  },
+  {
+   "size": "5x4",
+   "P": 15,
+   "P_mod5": 0,
+   "delay": 20,
+   "cells": 1071,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": true,
+   "works": true,
+   "d_steps": [
+    102,
+    343,
+    585
+   ],
+   "b_steps": [
+    870
+   ],
+   "dirty": 0,
+   "dirty_sample": []
+  },
+  {
+   "size": "5x4",
+   "P": 15,
+   "P_mod5": 0,
+   "delay": 40,
+   "cells": 1091,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": true,
+   "works": true,
+   "d_steps": [
+    102,
+    363,
+    625
+   ],
+   "b_steps": [
+    930
+   ],
+   "dirty": 0,
+   "dirty_sample": []
+  },
+  {
+   "size": "15x4",
+   "P": 35,
+   "P_mod5": 0,
+   "delay": 20,
+   "cells": 2201,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": true,
+   "works": true,
+   "d_steps": [
+    202,
+    643,
+    1085
+   ],
+   "b_steps": [
+    1620
+   ],
+   "dirty": 0,
+   "dirty_sample": []
+  },
+  {
+   "size": "15x4",
+   "P": 35,
+   "P_mod5": 0,
+   "delay": 40,
+   "cells": 2221,
+   "d": 3,
+   "c": 3,
+   "b": 1,
+   "clean": true,
+   "works": true,
+   "d_steps": [
+    202,
+    663,
+    1125
+   ],
+   "b_steps": [
+    1680
+   ],
+   "dirty": 0,
+   "dirty_sample": []
+  }
+ ],
+ "verdict": "DIVISIBILITY IS LOAD-BEARING: every multiple of five counts, no non-multiple does."
+}

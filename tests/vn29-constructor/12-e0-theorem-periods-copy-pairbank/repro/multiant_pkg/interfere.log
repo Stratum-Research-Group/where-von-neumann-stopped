@@ -1,0 +1,53 @@
+==============================================================================
+PART A  two machines on one lattice, two ants, five interleavings
+==============================================================================
+  reference single-ant runs, k=2: 000:942st  001:1006st  010:942st  011:1006st  100:950st  101:1014st  110:1006st  111:1006st
+
+  bits   single steps  |  two-ant steps per ant / rows matching / ticks
+  000      942      | 942/942ok/942 942/942ok/1884 942/942ok/942 942/942ok/942 942/942ok/942 942/942ok/942
+  001     1006      | 1006/1006ok/1006 1006/1006ok/2012 1006/1006ok/1006 1006/1006ok/1006 1006/1006ok/1006 1006/1006ok/1006
+  010      942      | 942/942ok/942 942/942ok/1884 942/942ok/942 942/942ok/942 942/942ok/942 942/942ok/942
+  011     1006      | 1006/1006ok/1006 1006/1006ok/2012 1006/1006ok/1006 1006/1006ok/1006 1006/1006ok/1006 1006/1006ok/1006
+  100      950      | 950/950ok/950 950/950ok/1900 950/950ok/950 950/950ok/950 950/950ok/950 950/950ok/950
+  101     1014      | 1014/1014ok/1014 1014/1014ok/2028 1014/1014ok/1014 1014/1014ok/1014 1014/1014ok/1014 1014/1014ok/1014
+  110     1006      | 1006/1006ok/1006 1006/1006ok/2012 1006/1006ok/1006 1006/1006ok/1006 1006/1006ok/1006 1006/1006ok/1006
+  111     1006      | 1006/1006ok/1006 1006/1006ok/2012 1006/1006ok/1006 1006/1006ok/1006 1006/1006ok/1006 1006/1006ok/1006
+
+  configurations that failed to reproduce the single-ant result: 0
+  one machine: mean 984.0 ant-steps; two machines run as two ants
+  take max of the pair instead of the sum: speedup 2.00x exactly, because
+  disjoint ants never wait on each other. Sequential total for all 8 rows 7872 steps.
+
+==============================================================================
+PART B  a probe ant walks into the first ant's trail
+==============================================================================
+  ant A: 942 steps, 942 distinct cells written, final read (1, 1)
+
+  probe cell (first cell A wrote) | fresh turn | after-A turn | A's state | predicted
+  (0, 5)          N            N             0         left -> left
+  (0, 6)          N            S             1         right -> right
+  (1, 6)          N            S             1         right -> right
+  (1, 5)          N            N             0         left -> left
+  (2, 5)          N            N             0         left -> left
+  (2, 6)          N            S             1         right -> right
+  (-5, 33)        N            S             1         right -> right
+  (-4, 33)        N            N             0         left -> left
+  (-4, 34)        N            S             1         right -> right
+  (-3, 34)        N            N             0         left -> left
+  (-3, 35)        N            S             1         right -> right
+  (-2, 35)        N            N             0         left -> left
+
+  probes whose turn matched the state ant A left: 12/12
+  free-running probe from (-20,8): 200 steps on empty lattice vs on A's trail
+    first divergence at step None cell None
+    fresh ends at (-22, 12, 1), on trail ends at (-22, 12, 1) (same)
+
+==============================================================================
+PART C  two ants on one cell in the same tick: what the tick order decides
+==============================================================================
+  ants are independent walkers and the model has no collision rule, so the only
+  thing that decides the outcome is who is processed first in a tick.
+  A then B: A read 0 turned N -> (0, -1, 0), B read 1 turned N -> (0, -1, 0), cell now 0
+  B then A: A read 1 turned S -> (0, 1, 2), B read 0 turned S -> (0, 1, 2), cell now 0
+  both orders leave the cell in the same state (two flips) and send the two ants
+  different ways, so the cell's history cannot tell you which happened.

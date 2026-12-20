@@ -1,0 +1,23 @@
+==============================================================================
+THE REGISTER A GATE WRITES IS A CUL-DE-SAC
+==============================================================================
+  gate   register cell  reachable from outside  exit for bit 0  exit for bit 1
+  AND1   (8, 0)         yes                    W/N             W/N
+  AND1   (16, 0)        yes                    W/N             W/N
+  AND1   (9, 21)        yes                    W               W
+  NOT1   (9, 21)        yes                    W               W
+  NOT1   (9, 33)        yes                    W               W
+  AND2   (9, 33)        yes                    W               W
+  AND2   (17, 33)       yes                    W/N             W/N
+  AND2   (10, 54)       yes                    W               W
+  NOT2   (10, 54)       yes                    W               W
+  NOT2   (10, 66)       yes                    W/S             S/W
+
+  A register with no free exit for either value cannot hand a value on. The carry
+  ant can read it and is then trapped between the two gate bodies.
+REACHABLE ARRIVALS AND EXITS PER REGISTER (box (-40, -30, 45, 110))
+  cell        arrival  bit0 exit  bit1 exit
+  (9, 21)     E        N(blocked)  S(blocked)
+  (10, 66)    E        N(blocked)  S
+  (17, 33)    E        N          S(blocked)
+  (8, 0)      E        N          S(blocked)

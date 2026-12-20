@@ -1,0 +1,37 @@
+cycles = 2; a counter that works gives d = 6, c = 6, b = 2, clean
+size    P   P mod 5  delay  cells  d  c  b  dirty  clean   verdict
+2x2      5   0       10    510   6  6  2      0  True    counts
+2x2      5   0       20    520   6  6  2      0  True    counts
+2x2      5   0       30    530   6  6  2      0  True    counts
+2x2      5   0       40    540   6  6  2      0  True    counts
+2x2      5   0       60    560   6  6  2      0  True    counts
+3x3      9   4       10    729   4  4  1      8  False   -
+3x3      9   4       20    739   4  4  1      8  False   -
+3x3      9   4       30    749   4  4  1      8  False   -
+3x3      9   4       40    759   4  4  1      8  False   -
+3x3      9   4       60    779   5  5  1      6  False   -
+3x4     11   1       10    835   4  4  1      8  False   -
+3x4     11   1       20    845   5  5  1     10  False   -
+3x4     11   1       30    855   5  5  1      9  False   -
+3x4     11   1       40    865   5  5  1      9  False   -
+3x4     11   1       60    885   6  6  2      3  False   -
+4x4     13   3       10    948   6  6  2      3  False   -
+4x4     13   3       20    958   5  5  1     12  False   -
+4x4     13   3       30    968   5  5  1     10  False   -
+4x4     13   3       40    978   4  4  1     11  False   -
+4x4     13   3       60    998   5  5  1     11  False   -
+5x4     15   0       10   1061   6  6  2      0  True    counts
+5x4     15   0       20   1071   6  6  2      0  True    counts
+5x4     15   0       30   1081   6  6  2      0  True    counts
+5x4     15   0       40   1091   6  6  2      0  True    counts
+5x4     15   0       60   1111   6  6  2      0  True    counts
+15x4     35   0       10   2191   6  6  2      0  True    counts
+15x4     35   0       20   2201   6  6  2      0  True    counts
+15x4     35   0       30   2211   6  6  2      0  True    counts
+15x4     35   0       40   2221   6  6  2      0  True    counts
+15x4     35   0       60   2241   6  6  2      0  True    counts
+
+multiple-of-five sizes that count at some delay: [('2x2', 5), ('5x4', 15), ('15x4', 35)] of [('2x2', 5), ('5x4', 15), ('15x4', 35)]
+non-multiple sizes that count at some delay: [] of [('3x3', 9), ('3x4', 11), ('4x4', 13)]
+VERDICT: DIVISIBILITY IS LOAD-BEARING: every multiple of five counts, no non-multiple does.
+json: /tmp/eleven/results/item02_cycles2_full.json

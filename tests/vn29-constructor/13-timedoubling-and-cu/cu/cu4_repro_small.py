@@ -202,7 +202,7 @@ def drive_arm(ag, port, on_s, off_s, seq, settle=32):
     ag.set(port[0], port[1], orig if had else U)
 
 
-def run_arm_construction(x1, y1, alpha, beta, xs_from_tape):
+def run_arm_construction(x1, y1, alpha, beta, xs_from_tape, return_grid=False):
     """Execute the 4-step Burks construction at cell level from the 4-cell origin tip,
     taking gamma/delta states directly from `xs_from_tape` (read off physical tape L)."""
     assert len(xs_from_tape) == alpha * beta
@@ -273,6 +273,8 @@ def run_arm_construction(x1, y1, alpha, beta, xs_from_tape):
     origin_ok = all(ag.get(*k) == v for k, v in origin_tip.items())
     allowed = set(coords) | set(origin_tip.keys())
     debris = [k for k, v in ag.cells.items() if v != U and k not in allowed]
+    if return_grid:
+        return built_ok, origin_ok, len(debris), built_xs, ag
     return built_ok, origin_ok, len(debris), built_xs
 
 

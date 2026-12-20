@@ -98,17 +98,21 @@ def build_single_grid(ch="T020", sever_write=False, pulser_out_dc=PULSER_OUT_DC)
     #   sequencer          : r=51..53,  c=-11..29   arm             : r=50..51, c=30..31
     #   arm head advance   : r=49,      c=30..31
 
-    # On-grid ~283-step strobe delay into (24, 7) at c=70..71, returning west on r=27
+    # On-grid 465-step strobe delay at c=70..71 (derived from measured b3 arrival t=460 at (22,85))
+    _, strobe_in, probe = rbr.readout_pos([ch])
+    sc = strobe_in[1]
     put((27, 71), vn29.T(0, vn29.DIR_DOWN, 1), "strobe_delay")
-    for r in range(28, 135):
+    for r in range(28, 250):
         put((r, 71), tr.O_D, "strobe_delay")
-    put((135, 71), tr.O_L, "strobe_delay")
-    for r in range(135, 27, -1):
+    put((250, 71), tr.O_L, "strobe_delay")
+    for r in range(250, 26, -1):
         put((r, 70), tr.O_U, "strobe_delay")
-    for c in range(70, 7, -1):
-        put((27, c), tr.O_L, "strobe_delay")
-    for r in (27, 26, 25):
-        put((r, 7), tr.O_U, "strobe_delay")
+    put((26, 70), tr.O_R, "strobe_delay")
+    for c in range(71, sc):
+        put((26, c), tr.O_R, "strobe_delay")
+    put((26, sc), tr.O_U, "strobe_delay")
+    for r in range(25, strobe_in[0] - 1, -1):
+        put((r, sc), tr.O_U, "strobe_delay")
 
     # P(v_adv_O) sequencer feeding O_PORT (ARM_R+1, ARM_C-1)
     p_cells, in_pos, out_pos = decoder.build_pulser("1100011001101011100")
@@ -121,15 +125,15 @@ def build_single_grid(ch="T020", sever_write=False, pulser_out_dc=PULSER_OUT_DC)
     else:
         put((ARM_R + 1, ARM_C - 1), cu4.OR, "seq_to_arm")
 
-    # Route readout (22, 9) -> (22, 72) -> (137, 72) -> (137, ic) -> in_pos (53, ic)
+    # Route readout probe=(22, 88) -> (22, 95) -> (252, 95) -> (252, ic) -> in_pos (53, ic)
     ir, ic = in_pos[0] + dr, in_pos[1] + dc
-    for c in range(10, 72):
+    for c in range(probe[1] + 1, 95):
         put((22, c), tr.O_R, "readout_wire")
-    for r in range(22, 137):
-        put((r, 72), tr.O_D, "readout_wire")
-    for c in range(72, ic, -1):
-        put((137, c), tr.O_L, "readout_wire")
-    for r in range(137, ir, -1):
+    for r in range(22, 252):
+        put((r, 95), tr.O_D, "readout_wire")
+    for c in range(95, ic, -1):
+        put((252, c), tr.O_L, "readout_wire")
+    for r in range(252, ir, -1):
         put((r, ic), tr.O_U, "readout_wire")
 
     # 4-cell arm at (ARM_R, ARM_C)..(ARM_R+1, ARM_C+1)

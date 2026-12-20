@@ -1,0 +1,103 @@
+VN29 VARIANT B - BUILD SPEC
+Target repo: Stratum-Research-Group/where-von-neumann-stopped
+Baseline: origin/main @ 320df19 (Variant A). Spec written 2026-12-20.
+
+WHY B EXISTS
+
+Variant A is complete and stays complete. It holds 875/875 on FIVE-PLANES-875, 10/10 on
+the reader levels, 16/16 on the render gates, and two documented limits in
+LAYOUT-RECORD.md:
+
+  1. Single-bit export. The store band exports b3 only. b0..b2 are sealed by so_chain
+     (r=0), exit1_htree (c=-12, 6, 24, 42 and r=24), start_1..3 (c=8, 26, 44, r=2..12)
+     and pp1_0..3 (r=10..15). A lateral tap in r=2..15 cannot reach the east band edge
+     without crossing start_1..3 or relocating pp1. Consequence: no 4-bit instruction
+     decode on-grid.
+  2. Coupled v_adv_O train. fullscale_asm.py wires one combined advance-and-write train
+     ("1100011001101011100") into (51,29). b3 gates the train, not the write, so the
+     machine cannot write without advancing and cannot select distinct write / advance /
+     return opcodes.
+
+Those two limits block Step 6: growing the 6,329-cell child host-silent. B exists to
+remove them without touching A.
+
+HARD CONSTRAINTS
+
+- A is frozen at 320df19. Do not edit A's builder, A's gates, A's figures, or any
+  number in LAYOUT-RECORD.md that belongs to A. A's measurements stay pinned to A.
+- B is a separate builder (build_variant_b or equivalent), separate gate files,
+  separate figures. Both layouts stay on the record. Numbers belong to the layout they
+  were measured on.
+- Every placement goes through set_guarded. BUILD-NO-OVERWRITE must pass on B. It is a
+  gate A fails, and B must not inherit that.
+- On-grid. No host writes after t=0. A host-side write is a failed gate, not a
+  workaround.
+- Planar. No crossovers and no second layer. If a route requires either, stop and
+  report it as a finding. Do not build the crossover.
+- The four bits must be four independent on-grid routes. Do not serialize b0..b3 onto
+  one wire and demultiplex host-side, and do not multiplex them onto one on-grid route.
+  Either would pass a naive tap-exists check and would not be the capability B exists
+  to deliver.
+- Pitches: tape-unit / scanner slot pitch 26 columns, clock-bus tap pitch 25. Do not
+  change either without re-measuring the gates that depend on them.
+- SLOT = 38 (arm_clock.py, from L_MAX 19, TAIL_MAX 11, P_MIN 24, MARGIN 8). If B
+  changes the arm geometry, re-derive SLOT from those four and re-run GV-1..GV-6.
+
+REQUIRED CAPABILITY
+
+1. Four taps: b0, b1, b2 and b3 each reach the decode region on-grid, independently.
+2. Multi-train selection: write, advance and return are separately drivable and
+   selectable per opcode.
+3. Child target: 6,329 cells grown host-silent.
+
+OUT OF SCOPE
+
+- Full-scale 6,499-char end-to-end 29-state tape equality. It stays unclaimed. The
+  52.9-year bound at 4.0e14 cell-steps does not move, and B does not make the full-scale
+  run runnable. B unblocks the child, not the run.
+- Any change to Variant A.
+- Any crossover, any second layer.
+
+GATES - NAME THEM BEFORE BUILDING
+
+Each gate reports its own numbers, and a gate that passes reports how many inputs it
+tried. A gate that holds for one input is not a gate.
+
+B-EXPORT-4         Each of b0..b3 is observable at the decode region AND value-dependent:
+                   drive 0 and drive 1, read back both, assert they differ. Tap exists is
+                   not the check; tap carries is.
+B-EXPORT-INDEPENDENT  The four taps do not alias. Setting one bit must not change another
+                   bit's readout. Four bits, all sixteen combinations, exact readback.
+B-NO-CROSSOVER     No two routes share a cell, and the wall structure (so_chain, exit1_htree,
+                   start_1..3, pp1_0..3) is unchanged from A unless a move is documented.
+B-TRAIN-SEPARATION Write, advance and return are separately drivable: sever one and the other
+                   two still work, and the severed one does not fire. This is the gate A
+                   cannot pass, and it is the one that proves the coupling is gone.
+B-TRAIN-CAUSAL     Whole-grid differential at a fixed tick. The two runs are cell-for-cell
+                   identical up to the step before the event, and differ only at the intended
+                   cells after it. If they differ before, the differential is measuring
+                   divergence and the gate fails.
+BUILD-NO-OVERWRITE Every placement guarded. Must pass.
+B-CHILD-6329       The child grows exactly 6,329 new cells, with the differential showing those
+                   cells and nothing else.
+B-DETERMINISM      Same input twice gives a cell-for-cell identical grid at a fixed tick. Guards
+                   against a layout that only works at one timing.
+
+BUILD ORDER
+
+1. build_variant_b skeleton: set_guarded throughout, no new capability. Confirm it builds,
+   is deterministic, and passes BUILD-NO-OVERWRITE and B-DETERMINISM.
+2. Export bus with four taps. Gates: B-EXPORT-4, B-EXPORT-INDEPENDENT, B-NO-CROSSOVER.
+3. Multi-train selection. Gates: B-TRAIN-SEPARATION, B-TRAIN-CAUSAL.
+4. Child growth to 6,329. Gates: B-CHILD-6329, B-DETERMINISM.
+5. Update LAYOUT-RECORD.md with B's measurement table, and flip the two capability-table
+   rows where B satisfies them. Where B does not satisfy one, say so and say why.
+
+REPORTING
+
+- Report each round as "vn29 @ <commit>".
+- Every limit discovered goes into the capability table in the same commit, not later.
+- A primitive that passes in isolation and is not reachable in the assembly is a limit,
+  not a result. Say which of the two you have.
+- If a step proves impossible, record it with the failed route beside it. Do not relabel
+  the gate and do not widen the tolerance.

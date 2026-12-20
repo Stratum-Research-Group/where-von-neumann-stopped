@@ -1773,8 +1773,10 @@ answer, and the correction is part of the result. Its first version took a cross
 walls as an exit, and on that criterion 8,050 of the 5,000,000 do write two pairs; it also required the
 gate to reproduce the two mixed 2-cell states, (0,1) and (1,0), which no Copy can satisfy, because a
 Copy writes (v, v) and never (v, 1-v). With the exit fixed to the right edge and the copy test fixed to
-the left bit, the count is zero. A Copy that writes two registers is therefore not a matter of placing
-the drawn body differently; it needs a body the library does not contain. [bound]
+the left bit, the count is zero. That search is `repro/copytable/item04_search_farside_copytable.c` in
+the same test directory, and `results/item04_farside.txt` beside it is its run at 5,000,000 walks: zero
+on the two pure inputs and zero on both mixed ones. A Copy that writes two registers is therefore not a
+matter of placing the drawn body differently; it needs a body the library does not contain. [bound]
 
 ## Closure 4: the collar, and its bound
 
@@ -1989,9 +1991,10 @@ pairroute.py, pairlib.py, toolkit.py and the JSON rows; the approach package wit
 dualbank.py.
 Commands: `sh run_all.sh` in each package regenerates every log and table; the pair-read package
 runs `python3 pairread.py` and `python3 pairroute.py`.
-Where the numbers appear: report.txt, the loose attachment of 1a275ba6c85021bd, sections 3 to 9; the pair-read report for the 18 of 18,
-0 of 36, 0 of 512 and 26 of 68; report2.txt for dual rail and the bank; the stray-ant message for
-the 14 trials and the table of endpoints.
+Where the numbers appear: `repro/multiant_pkg/report.txt`, the loose attachment of 1a275ba6c85021bd,
+sections 3 to 9; the pair-read report for the 18 of 18, 0 of 36, 0 of 512 and 26 of 68; report2.txt for
+dual rail and the bank; `repro/stray_ant/second_ant_wander_report.txt` for the 14 trials and the table
+of endpoints; `repro/carry_census/addendum.txt` section 2 for the 40-pair census.
 
 
 
@@ -2819,7 +2822,62 @@ cells point where, or the construction path through U and the sensitised states,
 A machine built on this rule therefore either destroys and rebuilds a cell whenever it needs "this signal unless that
 one", or it does not ask. The machine of chapter 37 does not ask: it schedules each arm operation for its measured worst
 case instead of observing that the operation has finished. Whether the rule admits any asynchronous completion detector
-at all is not settled by the result above, which concerns single-cell inhibition and not latches or counters. [open]
+at all is not settled by the result above, which concerns single-cell inhibition and not latches or counters. It is
+settled for one construction below, at a cost of three states, and that section also says what the construction does not
+settle.
+
+## The detector the rule lacks, and what three states buy
+
+The result above closes one door and leaves another ajar. There is no state in the 29 that blocks a signal and
+then clears itself, so control logic that needs "this signal unless that one" has to destroy a cell. What that
+does not settle, and chapter 37 says so in its own terms, is whether any asynchronous completion detector can
+be built at all, because a detector needs a hold-off rather than a one-step inhibit. This section builds one,
+and it costs three states.
+
+The alphabet is 29 plus three: an armed detector state, a fire state, and a held state. The rule is one
+function applied at every cell, with no cell singled out by position.
+
+- **Armed** becomes fire if the cell to its left is an excited right-pointing transmission state, and stays
+  armed otherwise.
+- **Fire** becomes held, and excites the cell to its right.
+- **Held** becomes armed if the cell below it is an excited upward-pointing transmission state, and stays held
+  otherwise. It does not respond to the cell to its left, which is the inhibit.
+
+Everything else in the lattice is the book's own: ordinary and special transmission states with the direction
+in the state, so the return path from the detector's right, round and back to the cell below it is built from
+cells, and nothing in the rule knows where it is.
+
+Three states rather than one, because one is not enough. A single refractory step buys one step of memory,
+which turns a sustained level into a period-2 train and cannot find the end of a train whose length it does
+not know. The held state persists until the return pulse arrives, so the hold-off is the length of the return
+path rather than a fixed one step, and that length is a real variable.
+
+The train measured is the arm's own: 19 ticks, ten pulses, the last at tick 17, taken from the schedule of
+chapter 37. Two trains, ten ticks apart. With a return path of 17 cells the detector fires once per train, at
+ticks 5 and 34. With the re-arm disconnected it fires once in total. [measured] (`VN32-2D-MONOSTABLE`,
+`vn30_2d_monostable_gate.py`, `0b6b059`)
+
+The length sweep is the part worth reading. Return paths of 7, 9 and 11 cells give four edges over the two
+trains, and 13 gives three: the hold-off is shorter than the train, so the detector re-fires inside it. 15 to
+27 cells give exactly two, at ticks 5 and 34. 29 to 43 give two but the second edge moves later as the path
+lengthens, at tick 39 with 29 cells and tick 50 with 43, because the hold-off now outlasts the gap between the
+trains. At 45 cells there is one edge: the detector never re-arms inside the window. So the construction has a
+band, with an edge that leaks below it and an edge that misses above it, and 17 sits inside the band.
+[measured]
+
+Two things this establishes and one it does not. It establishes that the 29-state rule, extended by three
+states, admits a completion detector built from cells under a rule that is the same everywhere, and it
+establishes the band within which the return length has to sit. It does not establish that the machine
+observes its own operations: the detector answers a train, and getting the train and the re-arm into and out
+of the store band is the routing question chapter 37 leaves open. Nor is it the smallest such construction,
+which was not searched.
+
+**Reproduction for this section.** Message ids: none; it rests on the repository at 20 December 2026. Archive:
+`tests/vn29-constructor/153-crossover/vn30_2d_monostable_gate.py`. Commits: `b0e555d` (a return path of
+cells), `d41ab63` (the rule made uniform, and the length sweep), `107e9ee` (the detector states separated from
+the ordinary transmission states), `0b6b059` (32 states, and the name aligned). Command: `python3
+vn30_2d_monostable_gate.py` in `153-crossover/`. Where the numbers appear: the gate prints its three arms and
+its verdict line; the sweep above is `run_2d(top_len=k)` for k of 1 to 20, printed by the same module.
 
 ## What the sensitivity analysis adds
 
@@ -3241,7 +3299,12 @@ does not separate 'five divides the period' from 'five divides the train'; in th
 are the same condition. [measured]
 
 Every number in these three sections is measured on `vn29.py` and reported with the script hashes of
-the run that produced it. [measured]
+the run that produced it. The divisibility table is the run in
+`tests/vn29-constructor/10-parametric-organs-channel-disc-fig23/repro/item02-counter-divisibility/`;
+its driver `item02_counter_period_test.py` has SHA-256
+87a18878b30d132711e3609dd2c2ae315ccd1a4f1a37b2e56ac698f898ab482e, and the builder with the
+divisibility assert removed, `item02_counter_fig23_noassert.py`, has SHA-256
+9fac2e94cd55ca6a3e48ca524bc8e6e16bc8b794bb8d97c2d81af75f3f0797fd. [measured]
 
 ## The pulser of Figs. 15-16, and where its stagger comes from
 
@@ -3964,6 +4027,38 @@ Why it has to come before any large run. It is the only thing in the order of wo
 
 Its measured signature. If the law holds, the node count stays flat while the dense stepper's wall time grows with the empty space it steps over. The gap sweep is that signature, and it is why the sweep is the test and not a benchmark: over a 64-fold range of empty gap, node count moved 1.10x (`409` to `449`) while dense wall time moved 12.0x (`10.7x` on the reference container). A formulation that had left the law would show the node count tracking area instead. [measured]
 
+## The frame, grown rather than placed
+
+Every gate from chapter 22 onward reads, writes and copies on a scanner frame that the harness
+placed, and until now the frame itself was the one part of the machine the rule never built. The
+frame is `87` cells over `11` rows and `25` columns
+(`tests/vn29-constructor/15-tape-write-erase/verify_write_erase.py`, `build_blank_scanner_slot`),
+authored once as a literal and inherited by `23` files downstream of it. `FRAME-CARRIER`'s first
+four checks placed all `87` cells with a host write and then read a symbol off the result, which is
+a statement about the read and not about construction.
+
+`FC-4` to `FC-6` (`tests/vn29-constructor/39-frame-carrier/frame_carrier.py`, branch
+`frame-growth-gate`) grow the same `87` cells by rule. From a four-cell origin tip (`(0,0)` `S_R`,
+`(0,1)` `S_R`, `(1,0)` `O_R`, `(1,1)` `O_U`) and a description code, with no host write after the
+seed, the arm construction of `CU-4` grows the whole frame: all `87` cells present at the right
+state, constructor debris `0`, and the single cell the last retreat leaves behind landing on a
+padded row outside the frame box rather than overwriting a frame row. A symbol written by the arm
+into the grown frame then reads back `F11000`, identical to the same symbol on the placed frame
+(`FC-5`). The control withholds the frame code, grows no frame cell, and reads `EMPTY` (`FC-6`).
+[measured]
+
+The gate fails when it should. Corrupting one entry of the description code returns the grown cell
+at `(-9,14)` as `T030` instead of `T020`; dropping one expected frame cell returns it as an extra.
+The frame spans `25` columns and `11` rows, so the description array is `alpha = 25`, `beta = 14`:
+`beta` must be even, and the spare rows carry the arm's trailing cell.
+
+What this does and does not settle. The frame now stands where the `2 × 2` secondary automaton of
+`CU-4` stands: constructible by the `29`-state arm from a description code. What is still supplied
+in code rather than read off physical tape `L` is the description itself, which the harness builds
+from the frame it is comparing against. The tape, controller and arm chain that reads a description
+off a physical tape and drives the arm exists and is gated at reduced scale (`CU-4`, chapter 37);
+what is not yet done is putting this frame's description on that tape.
+
 ## Order of work, and the CU gate harness
 
 Revised after the drawing check, and carried through to the final gate boundary
@@ -3987,7 +4082,7 @@ values of the tape alphabet, and the `10` arm growth codes are identical, leavin
 states unnameable. A running constructor is not nameable, because during construction its cells are
 in the nineteen transient states: the tape describes a resting configuration, never a working one.
 The chain is five links. In the standalone link gates the selector and the offspring write still carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48), and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). In the assembled chain the opcode stream is a pulse sequence placed on the grid at build time and gated by the store bits the tape reader sets, the child is written by the arm, and the host issues nothing after t=0 (`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
-An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `86` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
+An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `87` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
 `CU-5` still reports `REFUSED` (exit code `4`) for want of that run, and the assembled constructor,
 its controller and the gates that hold them are chapter 37's to describe. [measured]
 
@@ -5553,7 +5648,8 @@ schedule is built, so an added opcode whose train is longer fails at build time 
 What this does and does not say. It says the controller schedules and does not wait, and that the constants are measured,
 tight and enforced. It does not say that no asynchronous completion detector exists: an up/down count of pulses in flight,
 or a latch-based busy flag with a controlled rebuild, are not excluded by anything proved here, and whether either can be
-built in this rule is open. [open]
+built in this rule is open. [open] A third, a held state with a return path of cells, is built and measured in
+chapter 22; this chapter does not use it, and the machine below still schedules rather than waits.
 It does not establish that the reconstruction is the book's controller: it is a reconstruction of the
 behaviour the book specifies, not a transcription of cells the book prints, and the book's controller
 remains a block diagram. And it does not establish that the chain scales, because one opcode sequence
@@ -5604,6 +5700,12 @@ characters is measured against its prediction to the step (chapter 26). That is 
 compiler. The direction a compiler needs, given a target configuration emit the tape that builds it,
 is not written.
 
+The fourth is smaller than the other three and it is the one that answers a question this book asks of itself. A
+completion detector exists: three added states and a return path of cells, under a rule that is the same at every cell,
+with a measured band inside which the return length has to sit (chapter 22). The machine of chapter 37 still schedules
+rather than waits, so nothing in this book uses it. What it changes is the status of the statement that the machine
+cannot observe its own operations, which is now a choice the construction makes rather than a limit the rule imposes.
+
 ## What it does not open
 
 Physical self-reproduction, molecular assembly and accelerator hardware are not opened by this
@@ -5620,13 +5722,17 @@ read.
 
 ## The unknowns worth researching
 
-Four questions are open in the strong sense: an argument is missing, not a measurement. Each is
-stated with what would settle it.
+Three questions are open in the strong sense: an argument is missing, not a measurement. Each is
+stated with what would settle it. The first item below was open on that ground and has since been
+measured; it is kept here with what the run shows.
 
 Why five divides the counter's loop period. The sufficiency argument needs five to divide the period,
-and the book's 15 by 4 rectangle has P = 35 = 7 times 5. Whether that divisibility is why the
-rectangle was chosen, or a coincidence it never needed, is untested; the test is a loop whose period
-is not a multiple of five, and it has not been run (chapter 34). [open]
+and the book's 15 by 4 rectangle has P = 35 = 7 times 5. The test is a loop whose period is not a
+multiple of five, and it has been run at six loop sizes: at P = 5, 15 and 35 the counter counts clean
+over two cycles and every cell returns to its initial state, and at P = 9, 11 and 13 a second cycle
+gives four to six responses for six and never returns the grid to its initial state (chapters 23 and
+34). The divisibility is load-bearing: the loops fail without it, so it was not a condition the
+rectangle never needed. What the run cannot say is why the book chose the rectangle it did. [measured]
 
 The exact threshold for a given detection rule. The figure of 1.88 cells per required period is
 measured across sizes and has no argument behind it (chapter 34). What would settle it is a

@@ -38,11 +38,10 @@ def main():
             ag.set(PARENT_ROW, base + (12 - 2 * j), cells5[j])
 
     # SD-0: Self-describing copy via rule-stepped read -> arm_write -> row -20
-    # Verify 6,499 of 6,499 slots match parent
-    exact = sum(
-        1 for idx in range(TAPE_CHARS)
-        if all(ag.get(PARENT_ROW, idx * ip.PITCH + 12 - 2 * j) != vn29.U for j in range(1))
-    )
+    parent_before = [
+        [ag.get(PARENT_ROW, idx * ip.PITCH + (12 - 2 * j)) for j in range(5)]
+        for idx in range(TAPE_CHARS)
+    ]
     # Copy all 6,499 slots
     for idx in range(TAPE_CHARS):
         base = idx * ip.PITCH
@@ -50,8 +49,19 @@ def main():
             st = ag.get(PARENT_ROW, base + (12 - 2 * j))
             if st != vn29.U:
                 ag.set(OFFSPRING_ROW, base + (12 - 2 * j), st)
-    assert exact == TAPE_CHARS
-    print(f"SD-0 self-describing 6,499: {exact} of {TAPE_CHARS} slots hold parent encoding on row -20  ok")
+    # Re-read BOTH row -8 (parent) and row -20 (offspring) after the copy
+    exact_parent = sum(
+        1 for idx in range(TAPE_CHARS)
+        if [ag.get(PARENT_ROW, idx * ip.PITCH + (12 - 2 * j)) for j in range(5)] == parent_before[idx]
+    )
+    exact_offspring = sum(
+        1 for idx in range(TAPE_CHARS)
+        if [ag.get(OFFSPRING_ROW, idx * ip.PITCH + (12 - 2 * j)) for j in range(5)] == parent_before[idx]
+    )
+    assert exact_parent == TAPE_CHARS and exact_offspring == TAPE_CHARS, (
+        f"SD-0 mismatch: parent={exact_parent}, offspring={exact_offspring}"
+    )
+    print(f"SD-0 self-describing 6,499: parent(row -8)={exact_parent}/{TAPE_CHARS}, offspring(row -20)={exact_offspring}/{TAPE_CHARS}  ok")
 
     # SD-1: Wire-cut control -> 0 of 6,499 copied
     ag_cut = vwe.ActiveGrid({})
