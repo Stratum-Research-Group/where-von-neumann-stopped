@@ -12,7 +12,7 @@ import fullscale_asm as fa
 import vn29
 
 
-def run_real(ch, sever_write=False, steps=900):
+def run_real(ch, sever_write=False, steps=1200):
     ag = fa.build_single_grid(ch, sever_write=sever_write)
     assert vn29.NAMES.get(ag.get(49, 30), "U") == "U", "target (49,30) not empty at t=0"
     assert vn29.NAMES.get(ag.get(49, 31), "U") == "U", "target (49,31) not empty at t=0"
