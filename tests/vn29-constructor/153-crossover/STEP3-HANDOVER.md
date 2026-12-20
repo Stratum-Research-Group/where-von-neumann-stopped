@@ -64,6 +64,49 @@ All three replay clean on the independent rule in `replay_verifier.py`
   its own arm, controller and RWEC; the 380-cell-per-character tape figure means
   the 4.0e14 projection must be redone on 380 before the run is sized.
 
+
+## Numbers a Step 4 run inherits: do not recompute these
+
+All of these are measured in this tree. The file that owns each is named, so a
+successor can re-check one if it changes rather than re-deriving the lot.
+
+**From the Step 3 organs** (`opcode_coincidence_gate.py`, `opcode_inhibit_gate.py`,
+`opcode_train_merge.py`, `opcode_slot_gate.py`):
+
+| number | value | what it constrains |
+|---|---|---|
+| coincidence latency | 6 steps with 4-cell wires (wire length + 2 for the confluent's double delay) | when a slot can fire after its bits are presented |
+| inhibition window | kill launch t=0..3 for a fire at t=6; fails from t=4 | the sequencer must present a 0-bit's kill at least 3 steps before the coincidence fires |
+| slot latency | arm probe excited at t=10 (4-cell A wire, 4-cell strobe, 4-cell arm) | slot-to-arm delay |
+| slot separation | 1 step minimum; same-step trains merge 6 pulses into 3 | the sequencer's clock granularity: one step between slots, as a requirement |
+
+**From the frame and the reader** (`multi_opcode_tape_gate_ongrid.py`,
+`149-tape-reader-mc/tape_reader_mc.py`):
+
+| number | value | source |
+|---|---|---|
+| readout rate | 95 steps per character, linear (R4: steps 217, 312, 407, 502 at k=0..3) | `tape_reader_mc.py` R4 |
+| store latch rise, T030 | t=218 (b1), t=256 (b3) | Step 2 measurements |
+| pulser trigger | t=761 | Step 2 measurements |
+| veto end-of-line | 30, 35, 46, 51 steps by route (1011, 1111, 1100/1101, 1110) | `validity_decode_4bit_findings.md` |
+| validity decode | 15 of 16 words exact; 6 of 6 illegal words rejected with the readout gate | `validity_decode_4bit_gate.py` |
+| cells per character | 380 routed (285 standalone + 95 for the b3 route); 6499 characters = 2,469,620 cells routed | `build_routed` against `build_mc_and_store` |
+| frame gate | 2 PASS, 1 FAIL (validity decode absent), exit 1 | `multi_opcode_tape_gate_ongrid.py` |
+
+The 380 figure is the one the 4.0e14 projection must be redone on before the run
+is sized; 285 is the standalone tape and understates the machine.
+
+**From the rule itself** (so a sequencer does not re-derive primitives):
+
+- A confluent is an AND with a two-step delay; ordinary transmission reception is
+  disjunctive, so one cell with several aimed wires is an OR.
+- An excited special transmission state destroys an ordinary cell it is aimed at:
+  that is the kill, and it is the only inhibition primitive.
+- The eight sensitized states advance on their own clock with no excitation
+  arriving; 19 of the 29 states move with all four neighbours unexcited. A sparse
+  simulation must treat every S state as live, which cost one wrong engine
+  already.
+
 ## The fork, and which side each commit assumed
 
 Every Step 3 commit assumes **no reader relayout**: the organs are built against
