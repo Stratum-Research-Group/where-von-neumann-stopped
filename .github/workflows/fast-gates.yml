@@ -1,0 +1,118 @@
+# DRAFT FOR REVIEW. Not applied, not committed, not pushed.
+# Target path in the repo: .github/workflows/fast-gates.yml
+# Written against origin/main at 9225f33 (17 Dec 2026). At that commit the repo has no
+# .github directory, and the GitHub Actions API reports 0 workflows and 0 runs, so this
+# would be the first one.
+#
+# Every gate in the "gates" job was run by hand at 9225f33 on a clean clone before being
+# listed. Timings are wall-clock from that run, stdlib Python 3.11, no third-party imports.
+# Total test time is about 52 s, so a 10-minute job cap is generous.
+#
+# Deliberately excluded from this draft, and why:
+#   tests/vn29-constructor/77-scale-175-tiles/scale_175_tiles.py
+#       excluded from this draft on purpose. It was not timed for this review, so no
+#       duration is claimed for it here.
+#   any full-scale run of fullscale_asm.py
+#       the reproduction gate is not a CI check, and nothing in this workflow asserts
+#       that it passes.
+#   the TD-0..TD-6 / CU-0..CU-5 suites in 13-timedoubling-and-cu
+#       not timed yet, so not listed.
+
+name: fast-gates
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+# Read-only: no step needs to write to the repository or to any GitHub API surface.
+permissions:
+  contents: read
+
+env:
+  WVNS_REPO: ${{ github.workspace }}
+  PYTHONDONTWRITEBYTECODE: "1"
+
+jobs:
+  gates:
+    name: fast gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tests/vn29-constructor
+    steps:
+      - id: checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      # Stdlib only: no pip install step is needed for any gate below.
+      # These gates are required: a failure stops the job and fails the workflow.
+
+      - name: PROGRAM-TAPE-6499
+        run: python3 108-program-tape-6499/program_tape_6499.py
+      - name: LEGAL-TAPE-6499
+        run: python3 109-legal-tape-6499/legal_tape_6499.py
+      - name: SMALL-REPRO-RESUME
+        run: python3 152-small-repro-resume/small_repro_resume.py
+      - name: END-TO-END-JOIN
+        run: python3 150-end-to-end-join/end_to_end_join.py
+      - name: TAPE-READER-MC
+        run: python3 149-tape-reader-mc/tape_reader_mc.py
+      - name: ONE-CELL-GRADING
+        run: python3 142-one-cell-grading/one_cell_grading.py
+      - name: PULSER sweep
+        run: python3 03-pulser-and-class-converter/vn29-20261215-0915-pulser.py --sweep
+      - name: TAPE-AT-LENGTH
+        run: python3 151-tape-at-length/tape_at_length.py
+      - name: SERPENTINE-BRIDGE
+        run: python3 141-serpentine-bridge/serpentine_bridge.py
+      - name: COUNTER-FIG23-ORDINARY
+        run: python3 10-parametric-organs-channel-disc-fig23/counter_fig23_ordinary.py
+      - name: CODED-CHANNEL
+        run: python3 10-parametric-organs-channel-disc-fig23/coded_channel.py
+      - name: ENUM-10K-2X2
+        run: python3 117-enum-10k-2x2/enum_10k_2x2.py
+
+  known-broken:
+    name: known broken at 9225f33 (must go green before this job is removed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # These three crash at 9225f33: c38c246 replaced fullscale_asm.build_initial_grid()
+    # with build_single_grid() and did not update the callers.
+    #
+    # Each diagnostic carries its own continue-on-error, not the job, so:
+    #   - all three run even when an earlier one fails (no early stop),
+    #   - a failing diagnostic does not fail the workflow,
+    #   - a checkout or setup failure still fails the job, because neither of those
+    #     steps is continue-on-error and every diagnostic is conditioned on them.
+    # Delete this job as soon as the three callers are updated.
+    defaults:
+      run:
+        working-directory: tests/vn29-constructor
+    steps:
+      - id: checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - id: setup
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: TILING-GATE (calls fs.build_initial_grid, tiling_gate.py:73)
+        if: always() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success'
+        continue-on-error: true
+        run: python3 36-tiling-gate/tiling_gate.py
+      - name: ASSEMBLY (calls fsa.build_initial_grid, assembly.py:38)
+        if: always() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success'
+        continue-on-error: true
+        run: python3 72-assembly/assembly.py
+      - name: E2E-TAPE-TO-BODY (calls fsa.build_initial_grid, e2e_tape_to_body.py:40)
+        if: always() && steps.checkout.outcome == 'success' && steps.setup.outcome == 'success'
+        continue-on-error: true
+        run: python3 75-e2e-tape-to-body/e2e_tape_to_body.py
