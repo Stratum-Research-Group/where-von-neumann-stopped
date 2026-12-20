@@ -348,7 +348,7 @@ def main():
     print("           and slot 3 port words identical, slot 2's gone, arm settled the same.")
     print("           The second character is still read and decoded in the cut run.")
 
-    print("GATE MULTI-OPCODE-TAPE (on-grid): 2 PASS, 1 FAIL (validity decode absent)")
+    print("GATE MULTI-OPCODE-TAPE (on-grid): 2 PASS, 1 FAIL (validity decode absent: b0/b2 blocked at r=16, b1 at r=18 by exit1_htree; place validity organ inside band)")
 
     print()
     print("BREAKS: each of these must go red, and the gate fails if one passes")
