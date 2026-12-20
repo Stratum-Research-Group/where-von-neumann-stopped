@@ -213,7 +213,7 @@ def full(bits=(1, 0, 0, 0)):
         sys.exit(1)
     feed = route(cells, (22, 71), b_in, O_U)
     lay(cells, owners, feed, "bfeed", dir_out=O_U)
-    return cells, a_paths, s_paths, b_paths, a_len, s_len
+    return cells, a_paths, s_paths, b_paths, a_len, s_len, owners
 
 
 def run(bits, train_start, steps=360, built=None):
@@ -251,9 +251,14 @@ def run(bits, train_start, steps=360, built=None):
 
 def main():
     try:
-        cells, a_paths, s_paths, b_paths, a_len, s_len = full()
-        print("PASS no collision: %d cells; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py)"
-              % (len(cells), [len(p) for p in a_paths], [len(p) for p in b_paths]))
+        cells, a_paths, s_paths, b_paths, a_len, s_len, owners = full()
+        adj_diff = sum(
+            1 for (r, c), own in owners.items()
+            for nr, nc in ((r, c + 1), (r + 1, c))
+            if (nr, nc) in owners and owners[(nr, nc)] != own
+        )
+        print("PASS no collision: %d cells, 0 double-claimed (set_guarded), %d cross-owner adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
+              % (len(cells), adj_diff, [len(p) for p in a_paths], [len(p) for p in b_paths]))
     except Cap:
         print("FAIL router hit the node cap of %d" % CAP)
         return 1
