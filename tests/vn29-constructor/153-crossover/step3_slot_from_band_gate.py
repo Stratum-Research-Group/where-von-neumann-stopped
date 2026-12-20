@@ -206,8 +206,9 @@ def main():
                     f"SB-5 matrix fail at (A={a_bit}, B={b_bit}, S={s_bit}): arm_t={arm_t}"
                 )
                 matrix_results.append(((a_bit, b_bit, s_bit), arm_t))
-    print("SB-5 8-combination (A, B, strobe) matrix: only (1, 0, 1) fires at t=%s  ok"
-          % dict(matrix_results)[(1, 0, 1)])
+    print("SB-5 8-combination (A, B, strobe) matrix (all driven from band):  ok")
+    for (a_bit, b_bit, s_bit), arm_t in matrix_results:
+        print("  (A=%d, B=%d, S=%d) -> %s" % (a_bit, b_bit, s_bit, arm_t[0] if arm_t else "-"))
 
     cells, _ = build(bits_4=(1, 0, 0, 0))
     print()
