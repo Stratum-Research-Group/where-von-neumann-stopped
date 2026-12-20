@@ -12,7 +12,7 @@ O_R, O_U, O_L, O_D = T(0, R, 0), T(0, UP, 0), T(0, LEFT, 0), T(0, DN, 0)
 SLOTS = [(66, 90), (86, 100), (106, 110)]
 DA = (60, 120); DA_IN = (59, 120)
 DA_OUT = [(60, 119), (61, 120), (60, 121)]
-DS = (56, 95)
+DS = (62, 92)
 BC = (108, 88)
 CAP = 200000
 MOVES = [(0, 1, O_R), (0, -1, O_L), (1, 0, O_D), (-1, 0, O_U)]
@@ -35,9 +35,7 @@ def build(bits_4=(1, 0, 0, 0)):
             put((r, col + c), O_L, "slot%d_A" % k)
             put((r + 1, col + c), O_R, "slot%d_arm" % k)
         put((r, col + 5), C(0, 0), "slot%d_A_cf" % k)
-        for rr in range(r - 1, r - 6, -1):
-            put((rr, col), O_D, "slot%d_strobe" % k)
-        put((r - 6, col), C(0, 0), "slot%d_S_cf" % k)
+        # strobe wires and slot%d_S_cf laid in full() once w_k is known
         put((r + 1, col - 2), O_R, "slot%d_tap" % k)
         put((r + 1, col - 1), T(1, R, 0), "slot%d_kill" % k)
     put(DA, C(0, 0), "dist_A")
@@ -52,9 +50,12 @@ def build(bits_4=(1, 0, 0, 0)):
         d = (o[0] - DA[0], o[1] - DA[1])
         put(o, O_D if d[0] > 0 else O_L, "DA_out%d" % k)
     put(DS, C(0, 0), "DS")
-    for c in range(86, 96):
-        put((54, c), O_R, "sfeed")
-    put((55, 95), O_D, "sfeed")
+    for rr in range(54, 25, -1):
+        put((rr, 86), O_U, "sfeed")
+    for cc in range(86, 93):
+        put((25, cc), O_R, "sfeed")
+    for rr in range(26, 62):
+        put((rr, 92), O_D, "sfeed")
     put(BC, C(0, 0), "BC")
     return cells, owners
 
@@ -72,17 +73,19 @@ def route(cells, start, goal, dir_out, length=None, cap=CAP, reserve=()):
         cell, d = q.popleft()
         nodes += 1
         if nodes > cap:
-            raise Cap()
-        if cell == goal and d == dir_out:
+            return None
+        if cell == goal and (dir_out is None or d == dir_out):
             found = (cell, d)
             break
         if cell == goal:
             continue
         for dr, dc, st in MOVES:
             nxt = (cell[0] + dr, cell[1] + dc)
+            if not (14 <= nxt[0] <= 130 and 50 <= nxt[1] <= 130):
+                continue
             if nxt in occ or (nxt, st) in prev:
                 continue
-            if nxt == goal and st != dir_out:
+            if nxt == goal and dir_out is not None and st != dir_out:
                 continue
             prev[(nxt, st)] = (cell, d)
             q.append((nxt, st))
@@ -164,22 +167,94 @@ def full(bits=(1, 0, 0, 0)):
         s_len += 1
     print('route feed', flush=True)
     a_paths = [None, None, None]
-    for k in (2, 1, 0):
+    for k in (1, 0, 2):
         r, col = SLOTS[k]
         print('route A%d'%k, flush=True)
         p = route(cells, a_starts[k], (r, col + 6), O_L, a_len, reserve=[x for i, x in enumerate(a_starts) if i != k])
         lay(cells, owners, p, "run%d" % k)
         a_paths[k] = p
-    s_paths = [None, None, None]
-    for k in (2, 1, 0):
-        r, col = SLOTS[k]
-        p = route(cells, s_starts[k], (r - 7, col), O_D, s_len, reserve=[x for i, x in enumerate(s_starts) if i != k])
-        if p is None:
-            print('FAIL: route S%d len=%d returned None' % (k, s_len), flush=True)
-            sys.exit(1)
-        print('route S%d len=%d' % (k, len(p)), flush=True)
-        lay(cells, owners, p, "S%d" % k)
-        s_paths[k] = p
+    from itertools import permutations
+    fan_cells = [(DS[0], DS[1] - 1), (DS[0] + 1, DS[1]), (DS[0], DS[1] + 1)]
+    b_corridor = [
+        p for p in (
+            [(rr, cc) for rr in range(65, 70) for cc in range(85, 89)]
+            + [(rr, cc) for rr in range(83, 90) for cc in range(94, 99)]
+            + [(rr, cc) for rr in range(103, 110) for cc in range(104, 109)]
+        )
+        if p not in fan_cells
+    ]
+    s_paths = None
+    s_len = None
+    for perm in permutations(fan_cells):
+        s_starts = list(perm)
+        s_short = []
+        ok_short = True
+        for k in (0, 1, 2):
+            r, col = SLOTS[k]
+            p = route(cells, s_starts[k], (r - 7, col), O_D, None, reserve=[x for i, x in enumerate(s_starts) if i != k])
+            if p is None:
+                ok_short = False
+                break
+            s_short.append(len(p))
+        if not ok_short:
+            continue
+        s_max = max(s_short)
+        s_total = 7 + s_max
+        trial_cells = dict(cells)
+        trial_owners = dict(owners)
+        trial_paths = [None, None, None]
+        ok_perm = True
+        for k in (0, 1, 2):
+            r, col = SLOTS[k]
+            d = max(0, (s_total - (s_short[k] + 5)) // 2)
+            w_k = 5 + d
+            f_len = s_total - w_k
+            for rr in range(r - 1, r - w_k - 1, -1):
+                if (rr, col) in trial_cells:
+                    ok_perm = False
+                    break
+                vb.set_guarded(trial_cells, trial_owners, (rr, col), O_D, "slot%d_strobe" % k)
+            if not ok_perm or (r - w_k - 1, col) in trial_cells:
+                ok_perm = False
+                break
+            vb.set_guarded(trial_cells, trial_owners, (r - w_k - 1, col), C(0, 0), "slot%d_S_cf" % k)
+            res = [x for i, x in enumerate(s_starts) if i != k] + b_corridor
+            goal = (r - w_k - 2, col)
+            p = route(trial_cells, s_starts[k], goal, O_D, f_len if f_len > s_short[k] else None, reserve=res)
+            if p is None and f_len > s_short[k]:
+                sr, sc = s_starts[k]
+                gr, gc = goal
+                for wr in range(40, 85, 2):
+                    if p is not None:
+                        break
+                    for wc in range(84, 118, 2):
+                        w = (wr, wc)
+                        if w in trial_cells or w in res or w == s_starts[k] or w == goal:
+                            continue
+                        mh = abs(wr - sr) + abs(wc - sc) + abs(gr - wr) + abs(gc - wc) + 1
+                        if mh > f_len or mh < f_len - 4:
+                            continue
+                        p1 = route(trial_cells, s_starts[k], w, None, None, reserve=res)
+                        if p1 is None:
+                            continue
+                        p2 = route(trial_cells, w, goal, O_D, None, reserve=list(res) + p1[:-1])
+                        if p2 is not None and len(p1) + len(p2) - 1 == f_len:
+                            p = p1[:-1] + p2
+                            break
+            if p is None:
+                ok_perm = False
+                break
+            lay(trial_cells, trial_owners, p, "S%d" % k)
+            trial_paths[k] = p
+        if ok_perm:
+            cells, owners = trial_cells, trial_owners
+            s_paths = trial_paths
+            s_len = s_total
+            print('S perm=%s s_total=%d' % (s_starts, s_len), flush=True)
+            break
+    if s_paths is None:
+        print('FAIL: no S permutation routed all three', flush=True)
+        sys.exit(1)
     feed = route(cells, (22, 71), (BC[0], BC[1] - 1), O_R)
     lay(cells, owners, feed, "bfeed")
     b_paths = []
