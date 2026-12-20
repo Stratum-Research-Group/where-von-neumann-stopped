@@ -1715,8 +1715,10 @@ answer, and the correction is part of the result. Its first version took a cross
 walls as an exit, and on that criterion 8,050 of the 5,000,000 do write two pairs; it also required the
 gate to reproduce the two mixed 2-cell states, (0,1) and (1,0), which no Copy can satisfy, because a
 Copy writes (v, v) and never (v, 1-v). With the exit fixed to the right edge and the copy test fixed to
-the left bit, the count is zero. A Copy that writes two registers is therefore not a matter of placing
-the drawn body differently; it needs a body the library does not contain. [bound]
+the left bit, the count is zero. That search is `repro/copytable/item04_search_farside_copytable.c` in
+the same test directory, and `results/item04_farside.txt` beside it is its run at 5,000,000 walks: zero
+on the two pure inputs and zero on both mixed ones. A Copy that writes two registers is therefore not a
+matter of placing the drawn body differently; it needs a body the library does not contain. [bound]
 
 ## Closure 4: the collar, and its bound
 
