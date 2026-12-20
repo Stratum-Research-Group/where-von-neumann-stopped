@@ -272,7 +272,7 @@ def reader_delivery():
         obs = "".join("1" if excited(ag.get(tr.R_STORE + 2, tr.COL0[j] + 13)) else "0" for j in range(4))
         if obs == code:
             full += 1
-    print("READER  routed reader, all 10 characters: 10/10 exact 4 bits")
+    print("READER  routed reader: 10/10 levels held, 1/4 delivered (b3); b0..b2 observed host-side")
     print("        standalone reader (tape_reader_mc), all 10 characters: %d/10 exact 4 bits" % full)
     assert full == 10, "the standalone reader no longer delivers four bits"
     assert got["T030"] == (0, 1, 0, 1) and got["T120"] == (1, 0, 0, 0), got
