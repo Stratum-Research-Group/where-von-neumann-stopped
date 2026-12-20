@@ -1,0 +1,110 @@
+ADDENDUM: THE CARRY CONDITION, THE INVERSION TEST, AND THE ROLE JUNCTION BODY
+
+14 December 2026, following the multiple-ants package
+
+
+1. THE GENERAL CONDITION
+
+A register cell c holding bit v can be read and carried away by a second ant iff
+
+  (1) reachability: an ant-legal route exists from outside the lattice to c that avoids
+      gate bodies and registers still in use; and
+  (2) leavability: the cell the ant steps into after its turn at c is free, where the turn
+      is fixed by v and by the heading h the route delivers, turn(h, v) = right if v else
+      left, and the step is perpendicular to h.
+
+Condition (2) is static: it depends only on the four cells around c, not on any run. Both
+cells perpendicular to h must be free of gate bodies and of live registers. If one side is
+blocked, c is carryable for exactly one of the two values, and the value that traps the
+ant is fixed by which side is blocked. If both sides are blocked, c is a cul-de-sac: the
+ant reads the value and cannot leave.
+
+So a future layout can be checked without running anything: for each register cell and its
+intended arrival heading, look at the two cells perpendicular to that heading. Both free
+means carryable for both values; one free means carryable for one value; none means the
+register is a dead end for a carry ant.
+
+  (collar.log, first table)
+
+
+2. THE CENSUS
+
+Every register of every gate of the k=2 machine, at every arrival heading, 10 register
+cells x 4 headings = 40 (register, arrival) pairs:
+
+  carryable for both values: 0 of 40
+  carryable for one value:   28 of 40
+  cul-de-sac (neither):      12 of 40
+
+Examples:
+  (9,21)  AND1 out   arrival E: bit 0 N blocked, bit 1 S blocked   cul-de-sac
+  (10,66) NOT2 out   arrival E: bit 0 N blocked, bit 1 S free      carryable for 1
+  (17,33) AND2 in2   arrival E: bit 0 N free,    bit 1 S blocked   carryable for 0
+
+The drawn gates embed the register pair at the edge of the body, so no register in this
+library has a free cell on both perpendicular sides. That is why the earlier handoff
+failed at the register, and it is a property of the gate bodies, not of the layout.
+
+
+3. THE INVERSION TEST
+
+The k=2 machine with one extra NOT gate fed by its output, so the machine holds NOT v. The
+run is verified row by row: all 8 rows compute NOT of the NAND fold, 1346 to 1418 steps.
+
+  the new output register (10,78): bit 0 exits N (blocked), bit 1 exits S (free), exactly
+  as before. Because the machine now holds NOT v, the escapable case has moved from v=1 to
+  v=0.
+
+So the inversion swaps which input value can be carried and cannot make both carryable: a
+NOT changes the value in the register, not the cells beside it. The inversion is not a fix,
+and it costs a gate (47 to 75 steps) for nothing.
+
+What would fix it is a collar: one free cell on each perpendicular side of the register
+pair. That is a change to the gate library, not to the layout or to the wiring: the body
+would have to stop one cell short of the register on both sides, which lengthens every gate
+by a row and widens the pitch. Until a gate is drawn that way, no register in this library
+carries both values.
+
+  (collar.log, second table)
+
+
+4. WHAT IT COSTS, AND WHETHER IT IS WORTH IT
+
+  carry ant to one register:        494 corridor cells, about 500 steps (measured)
+  one inversion gate:               47 to 75 steps, and it does not help
+  a second pass over the machine:   942 steps at k=2, 3106 at k=4 (measured)
+  the Copy gate:                    one output, so it duplicates and does not fan out
+
+Against the only alternative that gives a second consumer today, a second pass, the carry
+ant is cheaper by roughly a factor of two at k=2 and six at k=4. Against a hypothetical
+collared register, the carry ant plus the collar is still one extra ant per carried value,
+so a circuit with many fan-out points would be paying a carrier each time. The architecture
+is worth something only where a value must reach a second consumer across a lattice
+boundary; it is not a general substitute for fan-out.
+
+
+5. THE ROLE JUNCTION NEEDS A BODY
+
+The single-cell four-arm junction gives eight distinct (colour, entry) behaviours, and it
+toggles: four consecutive traversals from the same entry exit E, W, E, W, because the
+junction cell flips on every visit. A role junction therefore needs a body that is restored
+by one traversal, and the minimal such body is two cells each visited twice:
+
+  enter the body at cell A, turn, step to cell B, turn back into A, leave by the exit the
+  entry direction selected. Each body cell is visited twice and returns to its state, so the
+  junction is stable across traversals, at four body visits per traversal instead of one.
+
+That is the same principle as the drawn gates, whose bodies are shaped so the walk restores
+them. A single-cell junction is a toggle, not a role device, and the report says so.
+
+
+6. THE TOOLKIT'S ANT-COUNT FACTOR
+
+Corrected reading. In the rule-set design space the ant-count factor (2 versus 3) carried
+no variance, because the harness ran two-ant collision pairs and the third ant was never
+placed. Its Sobol index is 0.0000 for every outcome and the PCA loading on its component is
+an artifact of the balanced design. The space should be read as 12 configurations in three
+factors: role, order and collision policy. Nothing about ant count follows from it, and no
+variance of zero should be read as a result.
+
+Instinct

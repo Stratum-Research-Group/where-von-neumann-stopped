@@ -1929,9 +1929,10 @@ pairroute.py, pairlib.py, toolkit.py and the JSON rows; the approach package wit
 dualbank.py.
 Commands: `sh run_all.sh` in each package regenerates every log and table; the pair-read package
 runs `python3 pairread.py` and `python3 pairroute.py`.
-Where the numbers appear: report.txt, the loose attachment of 1a275ba6c85021bd, sections 3 to 9; the pair-read report for the 18 of 18,
-0 of 36, 0 of 512 and 26 of 68; report2.txt for dual rail and the bank; the stray-ant message for
-the 14 trials and the table of endpoints.
+Where the numbers appear: `repro/multiant_pkg/report.txt`, the loose attachment of 1a275ba6c85021bd,
+sections 3 to 9; the pair-read report for the 18 of 18, 0 of 36, 0 of 512 and 26 of 68; report2.txt for
+dual rail and the bank; `repro/stray_ant/second_ant_wander_report.txt` for the 14 trials and the table
+of endpoints; `repro/carry_census/addendum.txt` section 2 for the 40-pair census.
 
 
 

@@ -1,0 +1,125 @@
+{'role': 0, 'order': 0, 'collision': 0, 'ants': 2} {'collisions': 0, 'refusals': 4, 'steps': 64, 'cells': 52}
+{'role': 0, 'order': 0, 'collision': 0, 'ants': 3} {'collisions': 0, 'refusals': 4, 'steps': 64, 'cells': 52}
+{'role': 0, 'order': 0, 'collision': 1, 'ants': 2} {'collisions': 0, 'refusals': 4, 'steps': 64, 'cells': 48}
+{'role': 0, 'order': 0, 'collision': 1, 'ants': 3} {'collisions': 0, 'refusals': 4, 'steps': 64, 'cells': 48}
+{'role': 0, 'order': 0, 'collision': 2, 'ants': 2} {'collisions': 4, 'refusals': 0, 'steps': 64, 'cells': 48}
+{'role': 0, 'order': 0, 'collision': 2, 'ants': 3} {'collisions': 4, 'refusals': 0, 'steps': 64, 'cells': 48}
+{'role': 0, 'order': 1, 'collision': 0, 'ants': 2} {'collisions': 0, 'refusals': 6, 'steps': 64, 'cells': 46}
+{'role': 0, 'order': 1, 'collision': 0, 'ants': 3} {'collisions': 0, 'refusals': 6, 'steps': 64, 'cells': 46}
+{'role': 0, 'order': 1, 'collision': 1, 'ants': 2} {'collisions': 0, 'refusals': 4, 'steps': 64, 'cells': 44}
+{'role': 0, 'order': 1, 'collision': 1, 'ants': 3} {'collisions': 0, 'refusals': 4, 'steps': 64, 'cells': 44}
+{'role': 0, 'order': 1, 'collision': 2, 'ants': 2} {'collisions': 4, 'refusals': 0, 'steps': 64, 'cells': 36}
+{'role': 0, 'order': 1, 'collision': 2, 'ants': 3} {'collisions': 4, 'refusals': 0, 'steps': 64, 'cells': 36}
+{'role': 1, 'order': 0, 'collision': 0, 'ants': 2} {'collisions': 0, 'refusals': 8, 'steps': 128, 'cells': 92}
+{'role': 1, 'order': 0, 'collision': 0, 'ants': 3} {'collisions': 0, 'refusals': 8, 'steps': 128, 'cells': 92}
+{'role': 1, 'order': 0, 'collision': 1, 'ants': 2} {'collisions': 0, 'refusals': 8, 'steps': 128, 'cells': 84}
+{'role': 1, 'order': 0, 'collision': 1, 'ants': 3} {'collisions': 0, 'refusals': 8, 'steps': 128, 'cells': 84}
+{'role': 1, 'order': 0, 'collision': 2, 'ants': 2} {'collisions': 12, 'refusals': 0, 'steps': 128, 'cells': 88}
+{'role': 1, 'order': 0, 'collision': 2, 'ants': 3} {'collisions': 12, 'refusals': 0, 'steps': 128, 'cells': 88}
+{'role': 1, 'order': 1, 'collision': 0, 'ants': 2} {'collisions': 0, 'refusals': 12, 'steps': 128, 'cells': 90}
+{'role': 1, 'order': 1, 'collision': 0, 'ants': 3} {'collisions': 0, 'refusals': 12, 'steps': 128, 'cells': 90}
+{'role': 1, 'order': 1, 'collision': 1, 'ants': 2} {'collisions': 0, 'refusals': 8, 'steps': 128, 'cells': 76}
+{'role': 1, 'order': 1, 'collision': 1, 'ants': 3} {'collisions': 0, 'refusals': 8, 'steps': 128, 'cells': 76}
+{'role': 1, 'order': 1, 'collision': 2, 'ants': 2} {'collisions': 11, 'refusals': 0, 'steps': 128, 'cells': 86}
+{'role': 1, 'order': 1, 'collision': 2, 'ants': 3} {'collisions': 11, 'refusals': 0, 'steps': 128, 'cells': 86}
+PCA ON THE RULE-SET DESIGN SPACE
+24 configurations (full factorial), 4 standardised factors, seed 12345
+
+eigenvalues and explained variance
+  PC1  eigenvalue   1.0435  explained  25.00%
+  PC2  eigenvalue   1.0435  explained  25.00%
+  PC3  eigenvalue   1.0435  explained  25.00%
+  PC4  eigenvalue   1.0435  explained  25.00%
+
+loadings
+                PC1        PC2        PC3        PC4        
+  role             +0.000   +1.000   +0.000   +0.000
+  order            +0.000   +0.000   +1.000   +0.000
+  collision        +0.000   +0.000   +0.000   +1.000
+  ants             +1.000   +0.000   +0.000   +0.000
+
+correlation of each outcome with each component
+                PC1        PC2        PC3        PC4        
+  collisions       +0.294   -0.020   +0.744   +0.000
+  refusals         +0.391   +0.130   -0.797   +0.000
+  steps            +1.000   +0.000   +0.000   +0.000
+  cells            +0.970   -0.136   -0.108   +0.000
+SOBOL, exact from the full factorial, outcome = collisions (V = 18.0764)
+  role           S1 +0.0864   ST +0.2605
+  order          S1 +0.0004   ST +0.0023
+  collision      S1 +0.7384   ST +0.9128
+  ants           S1 +0.0000   ST +0.0000
+
+SOBOL, exact from the full factorial, outcome = refusals (V = 14.7500)
+  role           S1 +0.1525   ST +0.2373
+  order          S1 +0.0169   ST +0.0565
+  collision      S1 +0.7119   ST +0.8286
+  ants           S1 +0.0000   ST +0.0000
+
+SOBOL, exact from the full factorial, outcome = steps (V = 1024.0000)
+  role           S1 +1.0000   ST +1.0000
+  order          S1 +0.0000   ST +0.0000
+  collision      S1 +0.0000   ST +0.0000
+  ants           S1 +0.0000   ST +0.0000
+
+SOBOL, exact from the full factorial, outcome = cells (V = 432.3056)
+  role           S1 +0.9408   ST +0.9596
+  order          S1 +0.0186   ST +0.0258
+  collision      S1 +0.0209   ST +0.0391
+  ants           S1 +0.0000   ST +0.0000
+
+MORRIS, elementary effects, outcome = collisions
+  role           mu     +2.500  mu*      2.500  sigma      3.547  n 12
+  order          mu     -0.167  mu*      0.167  sigma      0.373  n 12
+  collision      mu     +3.875  mu*      3.875  sigma      4.702  n 16
+  ants           mu     +0.000  mu*      0.000  sigma      0.000  n 12
+
+MORRIS, elementary effects, outcome = refusals
+  role           mu     +3.000  mu*      3.000  sigma      2.236  n 12
+  order          mu     +1.000  mu*      1.000  sigma      1.528  n 12
+  collision      mu     -3.750  mu*      3.750  sigma      2.905  n 16
+  ants           mu     +0.000  mu*      0.000  sigma      0.000  n 12
+
+MORRIS, elementary effects, outcome = steps
+  role           mu    +64.000  mu*     64.000  sigma      0.000  n 12
+  order          mu     +0.000  mu*      0.000  sigma      0.000  n 12
+  collision      mu     +0.000  mu*      0.000  sigma      0.000  n 16
+  ants           mu     +0.000  mu*      0.000  sigma      0.000  n 12
+
+MORRIS, elementary effects, outcome = cells
+  role           mu    +40.333  mu*     40.333  sigma      5.706  n 12
+  order          mu     -5.667  mu*      5.667  sigma      3.543  n 12
+  collision      mu     -2.750  mu*      6.250  sigma      7.067  n 16
+  ants           mu     +0.000  mu*      0.000  sigma      0.000  n 12
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = collisions (quartile bins)
+  role           0.3333 bits
+  order          0.0000 bits
+  collision      0.9183 bits
+  ants           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = refusals (quartile bins)
+  role           0.3962 bits
+  order          0.1038 bits
+  collision      1.0221 bits
+  ants           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = steps (quartile bins)
+  role           1.0000 bits
+  order          0.0000 bits
+  collision      0.0000 bits
+  ants           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = cells (quartile bins)
+  role           1.0000 bits
+  order          0.5409 bits
+  collision      0.3333 bits
+  ants           0.0000 bits
+
+K-MEANS, k = 4, standardised design, seed 12345
+  cluster 0: n=  7  mean collisions   0.00  mean refusals   6.29  role  -0.43  order  +0.71  collision  -0.70  ants  +0.43
+  cluster 1: n=  7  mean collisions   5.57  mean refusals   0.57  role  -0.43  order  -0.14  collision  +1.05  ants  +0.43
+  cluster 2: n=  3  mean collisions   3.67  mean refusals   6.67  role  +1.00  order  +1.00  collision  +0.00  ants  -1.00
+  cluster 3: n=  7  mean collisions   1.71  mean refusals   5.71  role  +0.43  order  -1.00  collision  -0.35  ants  -0.43
+  MI(cluster ; collisions) = 0.6455 bits
+  MI(cluster ; refusals)   = 0.8156 bits

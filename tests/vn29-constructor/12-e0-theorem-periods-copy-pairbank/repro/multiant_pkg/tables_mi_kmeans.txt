@@ -1,0 +1,31 @@
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = collisions (quartile bins)
+  role           0.3333 bits
+  order          0.0000 bits
+  collision      0.9183 bits
+  ants           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = refusals (quartile bins)
+  role           0.3962 bits
+  order          0.1038 bits
+  collision      1.0221 bits
+  ants           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = steps (quartile bins)
+  role           1.0000 bits
+  order          0.0000 bits
+  collision      0.0000 bits
+  ants           0.0000 bits
+
+MUTUAL INFORMATION WITH THE OUTCOME, outcome = cells (quartile bins)
+  role           1.0000 bits
+  order          0.5409 bits
+  collision      0.3333 bits
+  ants           0.0000 bits
+
+K-MEANS, k = 4, standardised design, seed 12345
+  cluster 0: n=  7  mean collisions   0.00  mean refusals   6.29  role  -0.43  order  +0.71  collision  -0.70  ants  +0.43
+  cluster 1: n=  7  mean collisions   5.57  mean refusals   0.57  role  -0.43  order  -0.14  collision  +1.05  ants  +0.43
+  cluster 2: n=  3  mean collisions   3.67  mean refusals   6.67  role  +1.00  order  +1.00  collision  +0.00  ants  -1.00
+  cluster 3: n=  7  mean collisions   1.71  mean refusals   5.71  role  +0.43  order  -1.00  collision  -0.35  ants  -0.43
+  MI(cluster ; collisions) = 0.6455 bits
+  MI(cluster ; refusals)   = 0.8156 bits

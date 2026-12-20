@@ -1,0 +1,22 @@
+The second ant is not deleted. In all 14 used-corridor trials, it turns away at its first step, then re-enters the machine: it touches gate-body cells and register cells, flipping both. This is a hazard, not harmless drift. All 14 show a sustained 104-step highway signature in the final 416 steps of a 50,000-step run, with nonzero drift. This is evidence of a sustained highway, not a proof of eventual fate.
+
+Endpoint distance is Manhattan distance to the nearest cell of that trial’s original corridor; max distance is the farthest observed. Gate-body/register cells and visits are unique cells / total visits, with the first such visit index in parentheses (zero-based).
+
+| # | Register, heading | Corridor cells | Wrong first cell | Second steps | Endpoint (x,y) | End / max distance | Final 416-step highway drift | Gate-body cells / visits (first) | Register cells / visits (first) |
+|---:|---|---:|---|---:|---|---:|---|---|---|
+| 1 | (8, 0), E | 132 | (-58, -38) | 50000 | (836, -810) | 1638 / 1647 | (2, -2) | 229 / 796 (153) | 7 / 38 (132) |
+| 2 | (8, 0), E | 324 | (-58, 158) | 50000 | (-902, 962) | 1648 / 1657 | (-2, 2) | 98 / 280 (345) | 8 / 27 (324) |
+| 3 | (16, 0), E | 148 | (-58, -38) | 50000 | (-862, 926) | 1767 / 1776 | (-2, 2) | 120 / 394 (169) | 7 / 19 (148) |
+| 4 | (16, 0), E | 328 | (-58, 158) | 50000 | (-870, 926) | 1580 / 1581 | (-2, 2) | 140 / 460 (349) | 10 / 32 (328) |
+| 5 | (9, 21), E | 134 | (-58, -38) | 50000 | (832, -804) | 1648 / 1651 | (2, -2) | 238 / 1163 (135) | 9 / 47 (134) |
+| 6 | (9, 21), E | 282 | (-58, 158) | 50000 | (-900, 958) | 1642 / 1645 | (-2, 2) | 157 / 361 (283) | 9 / 30 (282) |
+| 7 | (9, 33), E | 150 | (-58, -38) | 50000 | (-868, 934) | 1773 / 1776 | (-2, 2) | 94 / 316 (151) | 6 / 11 (150) |
+| 8 | (9, 33), E | 258 | (-58, 158) | 50000 | (534, 498) | 932 / 934 | (2, 2) | 192 / 598 (259) | 11 / 47 (258) |
+| 9 | (17, 33), E | 182 | (-58, -38) | 50000 | (-858, 926) | 1755 / 1760 | (-2, 2) | 109 / 348 (191) | 8 / 27 (182) |
+| 10 | (17, 33), E | 262 | (-58, 158) | 50000 | (-896, 952) | 1632 / 1637 | (-2, 2) | 76 / 247 (283) | 6 / 20 (262) |
+| 11 | (10, 54), E | 184 | (-58, -38) | 50000 | (784, 838) | 1559 / 1565 | (2, 2) | 129 / 828 (185) | 4 / 57 (184) |
+| 12 | (10, 54), E | 216 | (-58, 158) | 50000 | (930, -902) | 1876 / 1879 | (2, -2) | 201 / 431 (217) | 8 / 26 (216) |
+| 13 | (10, 66), N | 219 | (-57, -38) | 50000 | (-579, -508) | 992 / 1000 | (-2, -2) | 192 / 1506 (326) | 9 / 91 (219) |
+| 14 | (10, 66), N | 183 | (-57, 158) | 50000 | (-653, -530) | 1260 / 1268 | (-2, -2) | 83 / 398 (194) | 4 / 44 (183) |
+
+All 14 hit both gate bodies and registers. By the 50,000-step cutoff, the ants were still changing the machine. Endpoint and distances are snapshots at that cutoff.

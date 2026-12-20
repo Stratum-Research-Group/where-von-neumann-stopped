@@ -1,0 +1,58 @@
+Second-ant fate after traversing the exact 14 used-corridor trials from pairroute.py
+Horizon: 50000 steps per second ant. The first ant ran with max_steps=len(corridor)+50, matching pairroute.py.
+01 register=(8, 0) AND1.in1 heading=E corridor=132
+   first ant: 182 steps, endpoint=(7, 1); second wrong first cell=(-58, -38)
+   second: 50000 steps, endpoint=(836, -810), endpoint distance=1638, max distance=1647; highway signature in final 416 steps (period 104, drift (2, -2))
+   machine re-entry=True, body touched=229 cells/796 visits (first=153), registers=7 cells/38 visits (first=132)
+02 register=(8, 0) AND1.in1 heading=E corridor=324
+   first ant: 374 steps, endpoint=(7, 1); second wrong first cell=(-58, 158)
+   second: 50000 steps, endpoint=(-902, 962), endpoint distance=1648, max distance=1657; highway signature in final 416 steps (period 104, drift (-2, 2))
+   machine re-entry=True, body touched=98 cells/280 visits (first=345), registers=8 cells/27 visits (first=324)
+03 register=(16, 0) AND1.in2 heading=E corridor=148
+   first ant: 198 steps, endpoint=(17, 1); second wrong first cell=(-58, -38)
+   second: 50000 steps, endpoint=(-862, 926), endpoint distance=1767, max distance=1776; highway signature in final 416 steps (period 104, drift (-2, 2))
+   machine re-entry=True, body touched=120 cells/394 visits (first=169), registers=7 cells/19 visits (first=148)
+04 register=(16, 0) AND1.in2 heading=E corridor=328
+   first ant: 378 steps, endpoint=(17, 1); second wrong first cell=(-58, 158)
+   second: 50000 steps, endpoint=(-870, 926), endpoint distance=1580, max distance=1581; highway signature in final 416 steps (period 104, drift (-2, 2))
+   machine re-entry=True, body touched=140 cells/460 visits (first=349), registers=10 cells/32 visits (first=328)
+05 register=(9, 21) AND1.out,NOT1.in1 heading=E corridor=134
+   first ant: 184 steps, endpoint=(10, 24); second wrong first cell=(-58, -38)
+   second: 50000 steps, endpoint=(832, -804), endpoint distance=1648, max distance=1651; highway signature in final 416 steps (period 104, drift (2, -2))
+   machine re-entry=True, body touched=238 cells/1163 visits (first=135), registers=9 cells/47 visits (first=134)
+06 register=(9, 21) AND1.out,NOT1.in1 heading=E corridor=282
+   first ant: 332 steps, endpoint=(10, 24); second wrong first cell=(-58, 158)
+   second: 50000 steps, endpoint=(-900, 958), endpoint distance=1642, max distance=1645; highway signature in final 416 steps (period 104, drift (-2, 2))
+   machine re-entry=True, body touched=157 cells/361 visits (first=283), registers=9 cells/30 visits (first=282)
+07 register=(9, 33) NOT1.out,AND2.in1 heading=E corridor=150
+   first ant: 200 steps, endpoint=(4, 32); second wrong first cell=(-58, -38)
+   second: 50000 steps, endpoint=(-868, 934), endpoint distance=1773, max distance=1776; highway signature in final 416 steps (period 104, drift (-2, 2))
+   machine re-entry=True, body touched=94 cells/316 visits (first=151), registers=6 cells/11 visits (first=150)
+08 register=(9, 33) NOT1.out,AND2.in1 heading=E corridor=258
+   first ant: 308 steps, endpoint=(18, 28); second wrong first cell=(-58, 158)
+   second: 50000 steps, endpoint=(534, 498), endpoint distance=932, max distance=934; highway signature in final 416 steps (period 104, drift (2, 2))
+   machine re-entry=True, body touched=192 cells/598 visits (first=259), registers=11 cells/47 visits (first=258)
+09 register=(17, 33) AND2.in2 heading=E corridor=182
+   first ant: 232 steps, endpoint=(18, 32); second wrong first cell=(-58, -38)
+   second: 50000 steps, endpoint=(-858, 926), endpoint distance=1755, max distance=1760; highway signature in final 416 steps (period 104, drift (-2, 2))
+   machine re-entry=True, body touched=109 cells/348 visits (first=191), registers=8 cells/27 visits (first=182)
+10 register=(17, 33) AND2.in2 heading=E corridor=262
+   first ant: 312 steps, endpoint=(16, 34); second wrong first cell=(-58, 158)
+   second: 50000 steps, endpoint=(-896, 952), endpoint distance=1632, max distance=1637; highway signature in final 416 steps (period 104, drift (-2, 2))
+   machine re-entry=True, body touched=76 cells/247 visits (first=283), registers=6 cells/20 visits (first=262)
+11 register=(10, 54) AND2.out,NOT2.in1 heading=E corridor=184
+   first ant: 234 steps, endpoint=(11, 59); second wrong first cell=(-58, -38)
+   second: 50000 steps, endpoint=(784, 838), endpoint distance=1559, max distance=1565; highway signature in final 416 steps (period 104, drift (2, 2))
+   machine re-entry=True, body touched=129 cells/828 visits (first=185), registers=4 cells/57 visits (first=184)
+12 register=(10, 54) AND2.out,NOT2.in1 heading=E corridor=216
+   first ant: 266 steps, endpoint=(11, 57); second wrong first cell=(-58, 158)
+   second: 50000 steps, endpoint=(930, -902), endpoint distance=1876, max distance=1879; highway signature in final 416 steps (period 104, drift (2, -2))
+   machine re-entry=True, body touched=201 cells/431 visits (first=217), registers=8 cells/26 visits (first=216)
+13 register=(10, 66) NOT2.out heading=N corridor=219
+   first ant: 269 steps, endpoint=(5, 71); second wrong first cell=(-57, -38)
+   second: 50000 steps, endpoint=(-579, -508), endpoint distance=992, max distance=1000; highway signature in final 416 steps (period 104, drift (-2, -2))
+   machine re-entry=True, body touched=192 cells/1506 visits (first=326), registers=9 cells/91 visits (first=219)
+14 register=(10, 66) NOT2.out heading=N corridor=183
+   first ant: 233 steps, endpoint=(7, 65); second wrong first cell=(-57, 158)
+   second: 50000 steps, endpoint=(-653, -530), endpoint distance=1260, max distance=1268; highway signature in final 416 steps (period 104, drift (-2, -2))
+   machine re-entry=True, body touched=83 cells/398 visits (first=194), registers=4 cells/44 visits (first=183)

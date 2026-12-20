@@ -1,0 +1,72 @@
+==============================================================================
+PART A  arrival order, enumerated exhaustively
+==============================================================================
+  A visit always reads the cell and flips it, so the cell's state is the parity of
+  the number of visits it has had. A reader recovers the value the writer left iff
+  it is the writer's immediate successor. Every sequence of 2 to 4 visits:
+
+  visits  states after each visit  reader's read  value the writer left  recovered
+  wr      10                                  1                      1  yes
+  rw      10                                  0                      0  no
+  wwr     101                                 0                      0  yes
+  wrw     101                                 1                      1  yes
+  wrr     101                                 0                      0  no
+  rww     101                                 0                      0  no
+  rwr     101                                 0                      0  yes
+  rrw     101                                 1                      1  no
+  wwwr    1010                                1                      1  yes
+  wwrw    1010                                0                      0  yes
+  wwrr    1010                                1                      1  no
+  wrww    1010                                1                      1  yes
+  wrwr    1010                                1                      1  yes
+  wrrw    1010                                0                      0  no
+  wrrr    1010                                1                      1  no
+  rwww    1010                                0                      0  no
+  rwwr    1010                                1                      1  yes
+  rwrw    1010                                0                      0  yes
+  rwrr    1010                                1                      1  no
+  rrww    1010                                1                      1  no
+  rrwr    1010                                1                      1  yes
+  rrrw    1010                                0                      0  no
+
+  recovered exactly when the reader immediately follows its writer: 11/22
+  A read is destructive, and any visit between the write and the read silently
+  complements the value. So a rendezvous needs an arrival schedule, not just a route.
+
+==============================================================================
+PART B  can a second ant reach a value at all?
+==============================================================================
+  AND1   in1  (8, 0)     reachable from outside without crossing a gate body or corridor: yes
+  AND1   in2  (16, 0)    reachable from outside without crossing a gate body or corridor: yes
+  AND1   out  (9, 21)    reachable from outside without crossing a gate body or corridor: no
+  NOT1   in1  (9, 21)    reachable from outside without crossing a gate body or corridor: no
+  NOT1   out  (9, 33)    reachable from outside without crossing a gate body or corridor: no
+  AND2   in1  (9, 33)    reachable from outside without crossing a gate body or corridor: no
+  AND2   in2  (17, 33)   reachable from outside without crossing a gate body or corridor: yes
+  AND2   out  (10, 54)   reachable from outside without crossing a gate body or corridor: no
+  NOT2   in1  (10, 54)   reachable from outside without crossing a gate body or corridor: no
+  NOT2   out  (10, 66)   reachable from outside without crossing a gate body or corridor: yes
+
+  reachable register cells: 4 of 10
+
+==============================================================================
+PART C  a carrier ant reads a register after the machine's pass
+==============================================================================
+  The value at AND1's output is consumed by NOT1 inside the machine's pass. A
+  carrier that arrives after the pass reads the cell NOT1 left behind. If the gate
+  read it once, the carrier sees the complement; the machine's own answer is
+  untouched because the carrier comes after it.
+
+  inputs | AND1 value | machine out | carrier read | carrier sees | steps | cells
+  000    0           1           1            1 (=1 comp)   500   494
+  001    0           0           1            1 (=1 comp)   500   494
+  010    0           1           1            1 (=1 comp)   500   494
+  011    0           0           1            1 (=1 comp)   500   494
+  100    0           1           1            1 (=1 comp)   500   494
+  101    0           0           1            1 (=1 comp)   500   494
+  110    1           1           0            0 (=0 comp)   500   494
+  111    1           1           0            0 (=0 comp)   500   494
+
+  rows where the carrier read exactly the complement of the AND value: 8/8
+  The complement is deterministic: the gate read the register first. A carrier
+  arriving before the gate would read the value itself, not its complement.

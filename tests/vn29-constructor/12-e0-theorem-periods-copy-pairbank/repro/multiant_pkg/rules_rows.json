@@ -1,0 +1,242 @@
+[
+ {
+  "role": 0,
+  "order": 0,
+  "collision": 0,
+  "ants": 2,
+  "collisions": 0,
+  "refusals": 4,
+  "steps": 64,
+  "cells": 52
+ },
+ {
+  "role": 0,
+  "order": 0,
+  "collision": 0,
+  "ants": 3,
+  "collisions": 0,
+  "refusals": 4,
+  "steps": 64,
+  "cells": 52
+ },
+ {
+  "role": 0,
+  "order": 0,
+  "collision": 1,
+  "ants": 2,
+  "collisions": 0,
+  "refusals": 4,
+  "steps": 64,
+  "cells": 48
+ },
+ {
+  "role": 0,
+  "order": 0,
+  "collision": 1,
+  "ants": 3,
+  "collisions": 0,
+  "refusals": 4,
+  "steps": 64,
+  "cells": 48
+ },
+ {
+  "role": 0,
+  "order": 0,
+  "collision": 2,
+  "ants": 2,
+  "collisions": 4,
+  "refusals": 0,
+  "steps": 64,
+  "cells": 48
+ },
+ {
+  "role": 0,
+  "order": 0,
+  "collision": 2,
+  "ants": 3,
+  "collisions": 4,
+  "refusals": 0,
+  "steps": 64,
+  "cells": 48
+ },
+ {
+  "role": 0,
+  "order": 1,
+  "collision": 0,
+  "ants": 2,
+  "collisions": 0,
+  "refusals": 6,
+  "steps": 64,
+  "cells": 46
+ },
+ {
+  "role": 0,
+  "order": 1,
+  "collision": 0,
+  "ants": 3,
+  "collisions": 0,
+  "refusals": 6,
+  "steps": 64,
+  "cells": 46
+ },
+ {
+  "role": 0,
+  "order": 1,
+  "collision": 1,
+  "ants": 2,
+  "collisions": 0,
+  "refusals": 4,
+  "steps": 64,
+  "cells": 44
+ },
+ {
+  "role": 0,
+  "order": 1,
+  "collision": 1,
+  "ants": 3,
+  "collisions": 0,
+  "refusals": 4,
+  "steps": 64,
+  "cells": 44
+ },
+ {
+  "role": 0,
+  "order": 1,
+  "collision": 2,
+  "ants": 2,
+  "collisions": 4,
+  "refusals": 0,
+  "steps": 64,
+  "cells": 36
+ },
+ {
+  "role": 0,
+  "order": 1,
+  "collision": 2,
+  "ants": 3,
+  "collisions": 4,
+  "refusals": 0,
+  "steps": 64,
+  "cells": 36
+ },
+ {
+  "role": 1,
+  "order": 0,
+  "collision": 0,
+  "ants": 2,
+  "collisions": 0,
+  "refusals": 8,
+  "steps": 128,
+  "cells": 92
+ },
+ {
+  "role": 1,
+  "order": 0,
+  "collision": 0,
+  "ants": 3,
+  "collisions": 0,
+  "refusals": 8,
+  "steps": 128,
+  "cells": 92
+ },
+ {
+  "role": 1,
+  "order": 0,
+  "collision": 1,
+  "ants": 2,
+  "collisions": 0,
+  "refusals": 8,
+  "steps": 128,
+  "cells": 84
+ },
+ {
+  "role": 1,
+  "order": 0,
+  "collision": 1,
+  "ants": 3,
+  "collisions": 0,
+  "refusals": 8,
+  "steps": 128,
+  "cells": 84
+ },
+ {
+  "role": 1,
+  "order": 0,
+  "collision": 2,
+  "ants": 2,
+  "collisions": 12,
+  "refusals": 0,
+  "steps": 128,
+  "cells": 88
+ },
+ {
+  "role": 1,
+  "order": 0,
+  "collision": 2,
+  "ants": 3,
+  "collisions": 12,
+  "refusals": 0,
+  "steps": 128,
+  "cells": 88
+ },
+ {
+  "role": 1,
+  "order": 1,
+  "collision": 0,
+  "ants": 2,
+  "collisions": 0,
+  "refusals": 12,
+  "steps": 128,
+  "cells": 90
+ },
+ {
+  "role": 1,
+  "order": 1,
+  "collision": 0,
+  "ants": 3,
+  "collisions": 0,
+  "refusals": 12,
+  "steps": 128,
+  "cells": 90
+ },
+ {
+  "role": 1,
+  "order": 1,
+  "collision": 1,
+  "ants": 2,
+  "collisions": 0,
+  "refusals": 8,
+  "steps": 128,
+  "cells": 76
+ },
+ {
+  "role": 1,
+  "order": 1,
+  "collision": 1,
+  "ants": 3,
+  "collisions": 0,
+  "refusals": 8,
+  "steps": 128,
+  "cells": 76
+ },
+ {
+  "role": 1,
+  "order": 1,
+  "collision": 2,
+  "ants": 2,
+  "collisions": 11,
+  "refusals": 0,
+  "steps": 128,
+  "cells": 86
+ },
+ {
+  "role": 1,
+  "order": 1,
+  "collision": 2,
+  "ants": 3,
+  "collisions": 11,
+  "refusals": 0,
+  "steps": 128,
+  "cells": 86
+ }
+]

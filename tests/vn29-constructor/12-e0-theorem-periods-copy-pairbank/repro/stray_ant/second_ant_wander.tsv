@@ -1,0 +1,15 @@
+register	labels	heading	corridor_cells	start	launch_heading	first_ant_steps	first_ant_end	wrong_cell	second_steps	endpoint	endpoint_manhattan_from_corridor	max_manhattan_from_corridor	fate	reentered_machine	body_cells_touched	body_flips	first_body_hit_step	register_cells_touched	register_visits	first_register_hit_step	corridor_cells_touched
+(8, 0)	AND1.in1	E	132	(-58, -38)	E	182	(7, 1)	(-58, -38)	50000	(836, -810)	1638	1647	highway signature in final 416 steps (period 104, drift (2, -2))	True	229	796	153	7	38	132	132
+(8, 0)	AND1.in1	E	324	(-58, 158)	W	374	(7, 1)	(-58, 158)	50000	(-902, 962)	1648	1657	highway signature in final 416 steps (period 104, drift (-2, 2))	True	98	280	345	8	27	324	324
+(16, 0)	AND1.in2	E	148	(-58, -38)	E	198	(17, 1)	(-58, -38)	50000	(-862, 926)	1767	1776	highway signature in final 416 steps (period 104, drift (-2, 2))	True	120	394	169	7	19	148	148
+(16, 0)	AND1.in2	E	328	(-58, 158)	W	378	(17, 1)	(-58, 158)	50000	(-870, 926)	1580	1581	highway signature in final 416 steps (period 104, drift (-2, 2))	True	140	460	349	10	32	328	328
+(9, 21)	AND1.out,NOT1.in1	E	134	(-58, -38)	E	184	(10, 24)	(-58, -38)	50000	(832, -804)	1648	1651	highway signature in final 416 steps (period 104, drift (2, -2))	True	238	1163	135	9	47	134	134
+(9, 21)	AND1.out,NOT1.in1	E	282	(-58, 158)	W	332	(10, 24)	(-58, 158)	50000	(-900, 958)	1642	1645	highway signature in final 416 steps (period 104, drift (-2, 2))	True	157	361	283	9	30	282	282
+(9, 33)	NOT1.out,AND2.in1	E	150	(-58, -38)	E	200	(4, 32)	(-58, -38)	50000	(-868, 934)	1773	1776	highway signature in final 416 steps (period 104, drift (-2, 2))	True	94	316	151	6	11	150	150
+(9, 33)	NOT1.out,AND2.in1	E	258	(-58, 158)	W	308	(18, 28)	(-58, 158)	50000	(534, 498)	932	934	highway signature in final 416 steps (period 104, drift (2, 2))	True	192	598	259	11	47	258	258
+(17, 33)	AND2.in2	E	182	(-58, -38)	E	232	(18, 32)	(-58, -38)	50000	(-858, 926)	1755	1760	highway signature in final 416 steps (period 104, drift (-2, 2))	True	109	348	191	8	27	182	182
+(17, 33)	AND2.in2	E	262	(-58, 158)	W	312	(16, 34)	(-58, 158)	50000	(-896, 952)	1632	1637	highway signature in final 416 steps (period 104, drift (-2, 2))	True	76	247	283	6	20	262	262
+(10, 54)	AND2.out,NOT2.in1	E	184	(-58, -38)	E	234	(11, 59)	(-58, -38)	50000	(784, 838)	1559	1565	highway signature in final 416 steps (period 104, drift (2, 2))	True	129	828	185	4	57	184	184
+(10, 54)	AND2.out,NOT2.in1	E	216	(-58, 158)	W	266	(11, 57)	(-58, 158)	50000	(930, -902)	1876	1879	highway signature in final 416 steps (period 104, drift (2, -2))	True	201	431	217	8	26	216	216
+(10, 66)	NOT2.out	N	219	(-57, -38)	E	269	(5, 71)	(-57, -38)	50000	(-579, -508)	992	1000	highway signature in final 416 steps (period 104, drift (-2, -2))	True	192	1506	326	9	91	219	219
+(10, 66)	NOT2.out	N	183	(-57, 158)	W	233	(7, 65)	(-57, 158)	50000	(-653, -530)	1260	1268	highway signature in final 416 steps (period 104, drift (-2, -2))	True	83	398	194	4	44	183	183

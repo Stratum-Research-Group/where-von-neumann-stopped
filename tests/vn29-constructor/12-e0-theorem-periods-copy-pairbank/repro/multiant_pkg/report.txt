@@ -1,0 +1,308 @@
+MULTIPLE ANTS ON ONE LATTICE: INTERFERENCE, THE CARRY ANT, AND A RULE SET FOR ROLES
+
+14 December 2026
+
+
+0. WHAT THIS IS
+
+The question was whether more than one ant can walk the same lattice usefully, and
+whether a second ant can ferry a value out of a register so that one value feeds two
+consumers. That device is called the carry ant and the architecture the
+carry-ant-lattice.
+
+Every number here comes from stepping the real ant on the real lattice, with the gate
+bodies transcribed from Gajardo, Moreira and Goles as in the earlier package. Nothing
+is a gate-level simulation standing in for a run. The engine is multiant.py; the rule
+set is rules.py.
+
+
+1. PRIOR ART, AND WHAT THIS ADDS
+
+Multiple ants computing is established and is not claimed here.
+
+  - Lachmann and Sella, "The computationally complete ant colony: global coordination
+    in a system with no hierarchy", Advances in Artificial Life (ECAL 1995), LNCS 929,
+    pp. 784-800. DOI 10.1007/3-540-59496-5_343. Paper:
+    https://sites.santafe.edu/~lachmann/publications/Lachmann_Sella_1995_The%20computationally%20complete%20ant%20colony.pdf
+    Establishes: a colony of identical ants, each with a finite number of internal
+    states, whose states change by interaction with the environment and with each
+    other, is computationally complete. The completeness is of the colony as a
+    dynamical system; the ants are not writing a shared grid of cells as turmites, and
+    the paper says nothing about gate geometry or fan-out.
+
+  - Michael, "Ant-Based Computing", Artificial Life 15(3), 2009, pp. 337-349.
+    DOI 10.1162/artl.2009.15.3.michael.008. Paper:
+    https://gwern.net/doc/cs/computable/2009-michael.pdf
+    Establishes: a pheromone-mediated model in which arbitrary logic circuits can be
+    designed and simulated, giving universal computation from ant-like processes. This
+    is the closest prior art to gates built out of ants, and it already has fan-out,
+    because arbitrary circuits need it. The mechanism is pheromone deposition and
+    evaporation on a continuous field, not a two-colour cell that an ant flips.
+
+  - Belgacem and Fates, "Robustness of multi-agent models: the example of collaboration
+    between turmites with synchronous and asynchronous updating", Complex Systems 21(3),
+    2012. DOI 10.25088/complexsystems.21.3.165. Project page with the model and the
+    simulator: https://members.loria.fr/nazim.fates/multiagent/Turmites.html
+    Establishes: multi-turmite collaboration on one grid, and that the global behaviour
+    depends on the update scheme (synchronous versus asynchronous) as much as on the
+    agents' own rules. This is exactly the question of section 6: the tick order decides
+    what happens, so it has to be fixed by the rule set rather than left to the scheme.
+
+What this run adds, and it is narrow: all three bodies of work use their own ant model.
+None of them uses the gate geometry of Gajardo, Moreira and Goles, which is the
+geometry the earlier packages proved is read-once: a register pair can be read by
+exactly one gate, and no gate writes two registers from one input, so a value has
+exactly one consumer. The question here is not whether ants can compute together, which
+is settled, but whether a second ant can break that specific read-once ceiling by
+reading a register that a gate has already read, and carrying the value away. The answer
+below is: it can read it, deterministically, and it can carry it away for one of the two
+values only. The ceiling is not broken; it is made value-asymmetric.
+
+
+2. THE ENGINE
+
+  multiant.py   several ants on one shared dict of cell states. The single-ant rule is
+                unchanged: read the cell you stand on, turn right if it is to-right and
+                left if it is to-left, flip it, step forward. Ants interact only by
+                writing cells another ant later reads. There is no collision rule in the
+                bare model, which is why section 6 adds one.
+  rules.py      the rule set: role by entry direction, fixed total order by ant id,
+                refusal of an occupied cell. Each rule can be switched off, so the design
+                space in section 7 is the rule set itself.
+
+
+3. TWO ANTS ON DISJOINT REGIONS ARE EXACTLY INDEPENDENT
+
+Two copies of the verified k=2 NAND-fold machine (4 gates, 3 inputs, 8 truth-table rows)
+placed on one lattice 400 columns apart, two ants, five interleavings: round robin,
+A-first, B-first, and random order with seeds 7, 11 and 23.
+
+  result: all 8 input rows, all 5 interleavings, each ant's step count and answer
+  identical to its single-ant run. Failures: 0.
+
+  two identical machines: 2 x s steps sequentially, s ticks with two ants, so the
+  speedup is exactly 2.00x, and n for n disjoint machines. Disjoint ants never wait.
+
+  (interfere.log, part A)
+
+
+4. INTERFERENCE IS ONLY WHERE CELLS ARE SHARED, AND THE SECOND ANT READS THE FIRST'S WRITE
+
+Part B. Ant A runs the k=2 machine on inputs 000, 942 steps, writing 942 cells. Probes
+then step onto cells A wrote, one step each, and the turn each probe takes is compared
+with the state A left.
+
+  result: 12 of 12 probes turned exactly as the state A left predicted, on cells drawn
+  from the start and the middle of A's trail.
+
+So the interaction channel is exactly the cell: a second ant that stands where the first
+ant has been reads what the first ant wrote, and nothing else.
+
+Part C. Two ants on the same cell in the same tick. The bare model has no collision
+rule, so the only thing that decides the outcome is who is processed first.
+
+  A then B: A reads 0, turns N; B reads 1, turns N; the cell ends 0.
+  B then A: A reads 1, turns S; B reads 0, turns S; the cell ends 0.
+
+Both orders leave the cell in the same state and send the two ants opposite ways, so the
+cell's history cannot record which happened. Any multi-ant result has to state its update
+scheme. That is Belgacem and Fates' point, and section 6 is the answer to it.
+
+  (interfere.log, parts B and C)
+
+
+5. THE RENDEZVOUS: WHEN A SECOND ANT RECOVERS A VALUE, AND WHEN IT SILENTLY DOES NOT
+
+A visit always reads the cell and flips it, so a cell's state is the parity of the number
+of visits it has had. Enumerating every visit sequence of length 2 to 4 over {write,
+read}:
+
+  the reader recovers the value its writer left exactly when it is the writer's immediate
+  successor: 11 of 22 sequences, and every failure is a sequence with an intervening
+  visit, which complements the value without any error signal.
+
+So a rendezvous needs an arrival schedule, not just a route. A handoff that works only
+under a schedule is usable, but the schedule has to be stated, and the failure mode is
+silent: the value is complemented, not corrupted.
+
+  (rendezvous.log, part A)
+
+
+6. THE CARRY ANT, VERIFIED ON THE REAL ANT
+
+Part C of rendezvous.py. The k=2 machine runs; the value at AND1's output register is
+consumed by NOT1 inside the pass. A carry ant then routes in from outside the lattice,
+after the pass, and steps on that register.
+
+  result: 8 of 8 input rows. The carry ant reads exactly the complement of the AND value,
+  every time, because the gate read the register first and a read flips. The machine's
+  own answer is untouched, because the carry ant comes after it.
+
+  cost: 494 corridor cells and about 500 carry-ant steps to reach one register from
+  outside the lattice, against 123 steps for the AND gate itself.
+
+So one value does reach a second consumer, deterministically, with a known polarity. That
+is the fan-out the read-once machine cannot do inside a pass.
+
+
+7. WHY THE HANDOFF DOES NOT CLOSE: THE REGISTER IS VALUE-ASYMMETRIC
+
+The carry ant can read any register. It cannot always leave. Its turn at the cell is
+fixed by the bit it reads, so the exit direction depends on the bit, and at a register
+that sits between two gate bodies one of the two exits points into a body.
+
+  register            arrival  exit for bit 0   exit for bit 1
+  (9,21)  AND1 out    E        N (blocked)      S (blocked)
+  (10,66) NOT2 out    E        N (blocked)      S (free)
+  (17,33) AND2 in2    E        N (free)         S (blocked)
+  (8,0)   AND1 in1    E        N (free)         S (blocked)
+
+At AND1's output the carry ant is trapped for both values: it can read the value and
+cannot leave. At the machine's final output one of the two values can be carried away and
+the other traps the ant. None of the ten registers of the k=2 machine has both exits free
+for the same arrival heading, so no register hands on an arbitrary value.
+
+This is the honest answer to "what does it buy". The carry ant converts the read-once
+ceiling into a value-asymmetric one: a value can be read a second time, and can be carried
+away only if the bit happens to point at a free exit. A circuit built on this would have to
+guarantee, per register, that the carried value is always the escapable one, which costs an
+upstream inversion. That is a design constraint on the gate set, not a solved device, and
+it is where the next build should start.
+
+  (carry_geo.log, carry.py which records the failed handoff route)
+
+
+8. THE RULE SET
+
+R1 role by entry direction. A rule is a function of cell colour and heading, so an ant
+arriving from the north is in a different state from one arriving from the east. A
+four-arm role junction was built and every entry direction run for both junction colours:
+
+  colour 0: entry S exits E, entry W exits S, entry N exits W, entry E exits N
+  colour 1: entry S exits W, entry W exits N, entry N exits E, entry E exits S
+
+All eight (colour, entry) combinations are distinct: the entry direction names the role
+and the colour selects the handedness, with no internal state.
+
+  The junction cell flips on every visit, so four consecutive traversals from the same
+  entry exit E, W, E, W. A single-cell junction toggles its role. A stable role junction
+  needs a body that restores its cells, which is why the drawn gates have bodies rather
+  than single cells.
+
+  (rules.log)
+
+R2 fixed total order by ant id. Measured on collision-prone ant pairs: a fixed order
+gives 1.0 distinct outcomes over 20 interleavings; a random order gives 2.0 to 3.0.
+Reproducibility is a property of the order, not of the ants.
+
+R3 refusal of an occupied cell. On random ant pairs on a 13x13 lattice, same-tick
+occupancy under the ignore policy is common: 4 collision events over 6 pairs x 4 seeds,
+and 11 over the same pairs once the role flag is on. Under refusal and under queueing the
+collision count is zero.
+
+  Refusal removes same-tick collisions. It does not remove a visit on a later tick, so it
+  does not by itself remove the silent complement of section 5: it removes the same-tick
+  interleaving, and the fixed order of R2 removes the rest.
+
+  (rules3.log)
+
+The rule set is a choice, one line each on what the alternative changes:
+  - role by internal state instead of entry direction: the role survives a change of
+    approach, but the ant is no longer a pure turmite and the rule is no longer a
+    function of (colour, heading) alone.
+  - random order instead of fixed order by ant id: reproducibility is lost, and the
+    number of distinct outcomes measures the ambiguity.
+  - a queueing cell instead of refusal: the ant keeps its role while it waits, but two
+    ants can occupy the junction on consecutive ticks, so the parity is no longer fixed
+    by the geometry.
+
+
+9. THE ANALYTIC TOOLKIT
+
+The design space is the rule set, because with more than one ant the system is no longer
+a single deterministic walk: the state is the pair (lattice state, vector of ant
+positions and headings), and the analysis below is over rule-set configurations, not over
+lattice states. Full factorial, 24 configurations: role (geometry, internal state) x
+order (fixed, random) x collision (refuse, queue, ignore) x ants (2, 3). Outcomes over 6
+collision-prone ant pairs x 4 seeds: collisions, refusals, steps, cells. Seed 12345.
+
+One limitation stated up front: the ant-count factor is inert in this harness, because
+the collision pairs are two-ant scenarios, so adding a third ant changed nothing. Its
+Sobol index is 0.0000 for every outcome, and no reading of it should be attempted. The
+space is therefore effectively 12 configurations in 3 factors.
+
+  PCA, leading: on a balanced full factorial the factors are orthogonal by construction,
+  so all four eigenvalues are 1.0435 and each component carries 25.00 per cent. That is a
+  fact about the design, not about the ants, and it is the reason the useful output is the
+  outcome loading rather than the explained variance.
+
+  Sobol, exact from the factorial (ANOVA decomposition):
+    collisions  V = 18.0764   collision policy S1 0.7384 ST 0.9128
+                              role S1 0.0864 ST 0.2605, order S1 0.0004, ants 0.0000
+    refusals    V = 14.7500   collision policy S1 0.7119 ST 0.8286
+                              role S1 0.1525 ST 0.2373, order S1 0.0169, ants 0.0000
+    steps       V = 1024.0    role S1 1.0000 ST 1.0000, everything else 0.0000
+    cells       V = 432.3056  role S1 0.9408 ST 0.9596
+                              order S1 0.0186, collision policy S1 0.0209, ants 0.0000
+
+  Morris, elementary effects along the factorial grid:
+    collisions  collision policy mu +3.875, mu* 3.875, sigma 4.702; role mu +2.500,
+                sigma 3.547; order mu -0.167; ants 0.000
+    refusals    collision policy mu -3.750, sigma 2.905; role mu +3.000, sigma 2.236;
+                order mu +1.000
+    steps       role mu +64.000, sigma 0.000; everything else 0.000
+  The large sigma against mu on the collision policy is the threshold: switching the policy
+  from refuse to queue to ignore changes the outcome by more than a step in one factor.
+
+  Mutual information, quartile bins:
+    collisions  collision policy 0.9183 bits, role 0.3333, order 0.0000, ants 0.0000
+    refusals    collision policy 1.0221 bits, role 0.3962, order 0.1038, ants 0.0000
+    steps       role 1.0000 bits, everything else 0.0000
+    cells       role 1.0000 bits, order 0.5409, collision policy 0.3333, ants 0.0000
+
+  k-means, k = 4, seed 12345: the clusters separate on the collision policy and the order.
+    cluster 0: n=7, mean collisions 0.00, mean refusals 6.29
+    cluster 1: n=7, mean collisions 5.57, mean refusals 0.57
+    cluster 2: n=3, mean collisions 3.67, mean refusals 6.67
+    cluster 3: n=7, mean collisions 1.71, mean refusals 5.71
+    MI(cluster; collisions) = 0.6455 bits, MI(cluster; refusals) = 0.8156 bits.
+
+  The one practical reading: the collision policy and the update order, which are the two
+  free choices in the rule set, are what the outcomes depend on. The ants' own rule is
+  fixed by the geometry, and the role choice changes how much lattice the ants cover.
+
+  (pca_output.txt, tables_sobol_morris.txt, tables_mi_kmeans.txt, rules_rows.json)
+
+
+10. WHAT IS NOT CLAIMED
+
+No claim that multiple ants compute, which Lachmann and Sella, Michael, and the
+multi-turmite literature already establish in their own models. No claim that the
+carry-ant-lattice breaks the read-once ceiling: it reads a register a second time,
+deterministically, and it carries the value away only for one of the two bits. No claim
+that a fan-out circuit has been built on the drawn gates; the handoff route to a second
+machine's primary input was attempted and fails at the register, for the reason in
+section 7. No claim that the rule set is the only reasonable one; section 8 states what
+each alternative would change.
+
+
+11. FILES AND RUN
+
+  multiant.py        the multi-ant engine and the corridor router
+  rules.py           the rule set: roles, fixed order, refusal; the role junction test
+  rules3.py          collisions, refusal and reproducibility
+  interfere.py       independence, interference, tick order
+  rendezvous.py      arrival-order enumeration, register reachability, the carry ant
+  carry.py           the attempted handoff between two machines (fails; see section 7)
+  carry_geo.py       reachable arrivals and exits per register
+  design_rules.py    the rule-set design space and the toolkit
+  design.py, machine.py, antlib.py   from the earlier package, unchanged
+  run_all.sh         regenerates every log and table here
+
+  every log: interfere.log, rendezvous.log, rules.log, rules3.log, carry_geo.log,
+  design_rules.log, plus pca_output.txt, tables_sobol_morris.txt, tables_mi_kmeans.txt,
+  rules_rows.json.
+
+  run: sh run_all.sh    (python3, numpy; single core; about 2 minutes)
+
+Instinct
