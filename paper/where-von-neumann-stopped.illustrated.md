@@ -4027,6 +4027,38 @@ Why it has to come before any large run. It is the only thing in the order of wo
 
 Its measured signature. If the law holds, the node count stays flat while the dense stepper's wall time grows with the empty space it steps over. The gap sweep is that signature, and it is why the sweep is the test and not a benchmark: over a 64-fold range of empty gap, node count moved 1.10x (`409` to `449`) while dense wall time moved 12.0x (`10.7x` on the reference container). A formulation that had left the law would show the node count tracking area instead. [measured]
 
+## The frame, grown rather than placed
+
+Every gate from chapter 22 onward reads, writes and copies on a scanner frame that the harness
+placed, and until now the frame itself was the one part of the machine the rule never built. The
+frame is `87` cells over `11` rows and `25` columns
+(`tests/vn29-constructor/15-tape-write-erase/verify_write_erase.py`, `build_blank_scanner_slot`),
+authored once as a literal and inherited by `23` files downstream of it. `FRAME-CARRIER`'s first
+four checks placed all `87` cells with a host write and then read a symbol off the result, which is
+a statement about the read and not about construction.
+
+`FC-4` to `FC-6` (`tests/vn29-constructor/39-frame-carrier/frame_carrier.py`, branch
+`frame-growth-gate`) grow the same `87` cells by rule. From a four-cell origin tip (`(0,0)` `S_R`,
+`(0,1)` `S_R`, `(1,0)` `O_R`, `(1,1)` `O_U`) and a description code, with no host write after the
+seed, the arm construction of `CU-4` grows the whole frame: all `87` cells present at the right
+state, constructor debris `0`, and the single cell the last retreat leaves behind landing on a
+padded row outside the frame box rather than overwriting a frame row. A symbol written by the arm
+into the grown frame then reads back `F11000`, identical to the same symbol on the placed frame
+(`FC-5`). The control withholds the frame code, grows no frame cell, and reads `EMPTY` (`FC-6`).
+[measured]
+
+The gate fails when it should. Corrupting one entry of the description code returns the grown cell
+at `(-9,14)` as `T030` instead of `T020`; dropping one expected frame cell returns it as an extra.
+The frame spans `25` columns and `11` rows, so the description array is `alpha = 25`, `beta = 14`:
+`beta` must be even, and the spare rows carry the arm's trailing cell.
+
+What this does and does not settle. The frame now stands where the `2 × 2` secondary automaton of
+`CU-4` stands: constructible by the `29`-state arm from a description code. What is still supplied
+in code rather than read off physical tape `L` is the description itself, which the harness builds
+from the frame it is comparing against. The tape, controller and arm chain that reads a description
+off a physical tape and drives the arm exists and is gated at reduced scale (`CU-4`, chapter 37);
+what is not yet done is putting this frame's description on that tape.
+
 ## Order of work, and the CU gate harness
 
 Revised after the drawing check, and carried through to the final gate boundary
@@ -4050,7 +4082,7 @@ values of the tape alphabet, and the `10` arm growth codes are identical, leavin
 states unnameable. A running constructor is not nameable, because during construction its cells are
 in the nineteen transient states: the tape describes a resting configuration, never a working one.
 The chain is five links. In the standalone link gates the selector and the offspring write still carry their data in Python: the selector chooses the slot and the bits are copied in from a slot grid built in the harness (`30-s-to-t/s_to_t.py` lines 41-48), and the offspring write is a Python copy of five cells per slot (`33-a-to-o/a_to_o.py` lines 27-39). In the assembled chain the opcode stream is a pulse sequence placed on the grid at build time and gated by the store bits the tape reader sets, the child is written by the arm, and the host issues nothing after t=0 (`tests/vn29-constructor/153-crossover/cu5_end_to_end_gate.py`). What is cell-carried in each link is the address in S to T, the latch's phase in C to A, and the site in R to T.
-An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `86` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
+An exhaustive check over all `29` states finds `0` neighbour states that distinguish `T010` from `U` while leaving `T010` intact, so in this rule every read of a quiescent cell must be destructive (Level A: cell-driven read, cell-driven write, value carried outside the grid). A read consumes `2` of the `87` frame cells (`(-1,0)` `T010 -> U` and `(0,1)` `U -> T000`) and `0` of the `5` data cells; restoring `(-1,0)` to `T010` must come from the frame's own `S` cell at `(-1,-1)` (`25` steps, `2.07e7` total over `6,499` slots), whereas restoring from `(-2,0)` returns `T030` instead of `T020` (a plausible wrong character rather than `EMPTY`).
 `CU-5` still reports `REFUSED` (exit code `4`) for want of that run, and the assembled constructor,
 its controller and the gates that hold them are chapter 37's to describe. [measured]
 
