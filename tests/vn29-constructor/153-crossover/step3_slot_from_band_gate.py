@@ -18,10 +18,14 @@ WHAT IS MEASURED
   SB-1  A from b0 drives the confluent: the slot fires, and only at the one
         advance-train start that puts the strobe at the confluent with A. The
         sweep over 70..100 is the strobe window.
-  SB-2  NEGATIVE: B from b1 does not inhibit at any launch step. The export is
-        ordinary class and the slot's inhibit input takes a special excitation.
-  SB-3  control: injecting an excited special at the inhibit input does inhibit,
-        so the path is sound and the gap is a class conversion plus delay.
+  SB-2  B from b1 inhibits, through a one-confluent bridge on the line. The
+        export is ordinary class and the inhibit input takes a special
+        excitation, and vn29.py lines 145-148 let a transmission cell receive
+        only from its own class, so no wire can carry it. Lines 149-155 let an
+        excited confluent excite either class, so a C00 on the line is the
+        bridge. The window is 23 launch steps wide and closes at 23.
+  SB-3  the bridge measured on its own: an ordinary pulse at (70,83) produces an
+        excited special at (70,85) three steps later.
   SB-4  control: severing the A route makes the slot fire with A=0, which shows
         the confluent fires only when every aimed ordinary input is excited in
         the same step. An attached but quiescent wire blocks; an absent one does
@@ -45,6 +49,7 @@ T, C = vn29.T, vn29.C
 R, UP, LEFT, DN = vn29.DIR_RIGHT, vn29.DIR_UP, vn29.DIR_LEFT, vn29.DIR_DOWN
 O_R, O_U, O_L, O_D = T(0, R, 0), T(0, UP, 0), T(0, LEFT, 0), T(0, DN, 0)
 SO_U = T(1, UP, 0)
+SO_R = T(1, R, 0)
 SX_U = T(1, UP, 1)
 
 ORIGIN = (66, 90)
@@ -64,7 +69,10 @@ A_ROUTE = ([(14, c) for c in range(71, 101)]
            + [(66, c) for c in range(99, 94, -1)])
 B_ROUTE = ([(22, c) for c in range(71, 73)]
            + [(r, 72) for r in range(23, 71)]
-           + [(70, c) for c in range(73, 90)])
+           + [(70, c) for c in range(73, 84)])
+CONV = (70, 84)                       # ordinary-to-special bridge: one confluent
+CONV_PREV = (70, 83)                  # last ordinary cell, aimed at the bridge
+B_SPECIAL = [(70, c) for c in range(85, 90)]   # special line from the converter to the inhibit input
 S_ROUTE = [(54, c) for c in range(86, 91)] + [(r, 90) for r in range(55, 62)]
 
 TRAIN_SRC = (54, 75)
@@ -85,6 +93,9 @@ def build(bits_4=(0, 0, 0, 0), sever_train=None):
     def put(pos, val, who):
         vb.set_guarded(cells, owners, pos, val, who)
 
+    put(CONV, C(0, 0), "conv")
+    for p in B_SPECIAL:
+        put(p, SO_R, "b_special")
     put(CF, C(0, 0), "slot_cf")
     put(OUT, O_R, "slot_out")
     for p in A_WIRE:
@@ -96,7 +107,7 @@ def build(bits_4=(0, 0, 0, 0), sever_train=None):
     for p in B_WIRE:
         put(p, SO_U, "slot_B")
     for route, far, who in ((A_ROUTE, A_FAR, "route_A"),
-                            (B_ROUTE, B_FAR, "route_B"),
+                            (B_ROUTE, CONV, "route_B"),
                             (S_ROUTE, STROBE_FAR, "route_S")):
         for i, p in enumerate(route):
             nxt = route[i + 1] if i + 1 < len(route) else far
@@ -150,17 +161,28 @@ def main():
           "arm excited at t=%s  %s"
           % (fired_at, fires[0] if fires else None, "ok" if good else "MISS"))
 
-    silent = [bs for bs in range(60, 129) if not run((1, 1, 0, 0), b_start=bs)]
-    print("SB-2 B from b1: inhibits at %d of 69 launch steps 60..128  %s"
-          % (len(silent), "NEGATIVE (class mismatch)" if not silent else "inhibits"))
-
-    window = [bs for bs in range(96, 121) if not run((1, 0, 0, 0), b_inject=bs)]
-    good = bool(window) and max(window) < 118
+    window = [bs for bs in range(0, 60) if not run((1, 1, 0, 0), b_start=bs)]
+    late = run((1, 1, 0, 0), b_start=40)
+    good = bool(window) and bool(late)
     ok = ok and good
-    print("SB-3 special injected at the inhibit input: inhibits at launch steps "
-          "%s..%s against a fire at t=118  %s"
+    print("SB-2 B from b1 through the confluent bridge: inhibits at launch steps %s..%s, "
+          "and fires at t=%s when launched at 40  %s"
           % (window[0] if window else None, window[-1] if window else None,
-             "ok" if good else "MISS"))
+             late[0] if late else None, "ok" if good else "MISS"))
+
+    cells_c, _ = build(bits_4=(1, 1, 0, 0))
+    ag_c = vb.cu4.ActiveGrid(cells_c)
+    t_ord = t_spec = None
+    for t in range(160):
+        if t_ord is None and excited(ag_c.get(*CONV_PREV)):
+            t_ord = t
+        if t_spec is None and excited(ag_c.get(*B_SPECIAL[0])):
+            t_spec = t
+        ag_c.step()
+    good = t_ord is not None and t_spec is not None and t_spec > t_ord
+    ok = ok and good
+    print("SB-3 bridge: ordinary pulse at %s t=%s -> excited special at %s t=%s  %s"
+          % (CONV_PREV, t_ord, B_SPECIAL[0], t_spec, "ok" if good else "MISS"))
 
     blocked = not run((0, 0, 0, 0))
     unblocked = bool(run((0, 0, 0, 0), sever_A=True))
@@ -173,8 +195,8 @@ def main():
     cells, _ = build(bits_4=(1, 0, 0, 0))
     print()
     print("cells: band %d, routes %d, slot 17, total %d" % (len(band), len(routes), len(cells)))
-    print("GATE SLOT-FROM-BAND: %s (A and the strobe come off the band; the inhibit "
-          "line needs a class converter)" % ("PASS" if ok else "FAIL"))
+    print("GATE SLOT-FROM-BAND: %s (A, B and the strobe all come off the band; B crosses "
+          "from ordinary to special through one confluent)" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
 
 
