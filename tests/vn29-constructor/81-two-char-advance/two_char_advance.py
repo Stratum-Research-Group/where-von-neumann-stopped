@@ -93,10 +93,12 @@ def main():
     )
     print(f"TCA-1 cut delay wire: char1(-20,-6)=T000, char2 scan=None, (-20,20)=U  ok")
 
-    # TCA-2: tail stop in the same 2-char grid rescues T000->T100 and T020->T110
+    # TCA-2: tail stop in the same 2-char grid rescues T000, T020, T100, T120
     ts1, ts2, _, _, _ = run_single_grid(ch1="T000", ch2="T020", with_tail_stop=True)
     assert set(ts1) == {"T100"} and set(ts2) == {"T110"}, f"TCA-2 failed: {set(ts1)}, {set(ts2)}"
-    print("TCA-2 tail stop in 2-char grid: T000->T100, T020->T110  ok")
+    ts3, ts4, _, _, _ = run_single_grid(ch1="T100", ch2="T120", with_tail_stop=True)
+    assert "U" not in set(ts3) and "U" not in set(ts4), f"TCA-2 (T100/T120) failed: {set(ts3)}, {set(ts4)}"
+    print(f"TCA-2 tail stop in 2-char grid: T000->T100, T020->T110, T100->{sorted(set(ts3))[0]}, T120->{sorted(set(ts4))[0]}  ok")
     print("GATE TWO-CHAR-ADVANCE: PASS (3 of 3)")
 
 
