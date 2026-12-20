@@ -1,0 +1,50 @@
+#!/usr/bin/env python3
+"""STEP-5 WRITER gate (b3-only): write pattern into empty region, read back, byte-identical outside."""
+import os
+import sys
+
+REPO = os.environ.get(
+    "WVNS_REPO",
+    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")),
+)
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "21-fullscale-asm"))
+import fullscale_asm as fa
+import vn29
+
+
+def run_writer(sever_write=False):
+    ag = fa.build_single_grid("T030", sever_write=sever_write)
+    before_outside = {
+        (r, c): v for (r, c), v in ag.cells.items()
+        if 30 <= r <= 49 and c >= 30 and (r, c) not in ((49, 30), (49, 31))
+    }
+    assert vn29.NAMES.get(ag.get(49, 30), "U") == "U"
+    assert vn29.NAMES.get(ag.get(49, 31), "U") == "U"
+
+    for _ in range(1200):
+        ag.step()
+
+    written = (
+        vn29.NAMES.get(ag.get(49, 30), "U"),
+        vn29.NAMES.get(ag.get(49, 31), "U"),
+    )
+    after_outside = {
+        (r, c): v for (r, c), v in ag.cells.items()
+        if 30 <= r <= 49 and c >= 30 and (r, c) not in ((49, 30), (49, 31))
+    }
+    return written, before_outside == after_outside
+
+
+def main():
+    w_ok, same_ok = run_writer(sever_write=False)
+    assert w_ok == ("T030", "T020") and same_ok, f"writer failed: {w_ok}, outside_same={same_ok}"
+    print(f"STEP5-1 b3-driven write -> (49,30..31)={w_ok}, outside child region byte-identical={same_ok}  ok")
+
+    w_cut, same_cut = run_writer(sever_write=True)
+    assert w_cut == ("U", "U") and same_cut, f"sever control failed: {w_cut}"
+    print(f"STEP5-2 sever_write=True -> (49,30..31)={w_cut}, outside byte-identical={same_cut}  ok")
+    print("GATE STEP5-WRITER: PASS (2 of 2)")
+
+
+if __name__ == "__main__":
+    main()
