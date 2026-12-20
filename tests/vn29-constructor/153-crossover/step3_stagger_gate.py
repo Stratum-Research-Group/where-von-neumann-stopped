@@ -31,12 +31,13 @@ def build(bits_4=(1, 0, 0, 0)):
     for k, (r, col) in enumerate(SLOTS):
         put((r, col), C(0, 0), "slot%d_cf" % k)
         put((r + 1, col), O_R, "slot%d_out" % k)
-        for c in range(1, 5):
+        for c in range(1, 9):
             put((r, col + c), O_L, "slot%d_A" % k)
-            put((r + 1, col + c), O_R, "slot%d_arm" % k)
-        put((r, col + 5), C(0, 0), "slot%d_A_cf" % k)
+            if c < 5:
+                put((r + 1, col + c), O_R, "slot%d_arm" % k)
+        put((r, col + 9), C(0, 0), "slot%d_A_cf" % k)
         # Slot fires on A directly (no 3-slot strobe; strobe independence measured in step3_slot_from_band_gate.py)
-        put((r + 1, col - 2), O_R, "slot%d_tap" % k)
+        put((r + 1, col - 2), T(1, R, 0), "slot%d_tap" % k)
         put((r + 1, col - 1), T(1, R, 0), "slot%d_kill" % k)
     put(DA, C(0, 0), "dist_A")
     put(DA_IN, O_D, "DA_in")
@@ -168,7 +169,7 @@ def full(bits=(1, 0, 0, 0)):
     a_short = []
     for k in (1, 0, 2):
         r, col = SLOTS[k]
-        p = route(cells, a_starts[k], (r, col + 6), O_L, None, reserve=[x for i, x in enumerate(a_starts) if i != k] + b_boxes)
+        p = route(cells, a_starts[k], (r, col + 10), O_L, None, reserve=[x for i, x in enumerate(a_starts) if i != k] + b_boxes)
         if p is None:
             print('FAIL: shortest A%d returned None' % k, flush=True)
             sys.exit(1)
@@ -181,7 +182,7 @@ def full(bits=(1, 0, 0, 0)):
     for k in (1, 0, 2):
         r, col = SLOTS[k]
         print('route A%d'%k, flush=True)
-        p = route(cells, a_starts[k], (r, col + 6), O_L, a_len, reserve=[x for i, x in enumerate(a_starts) if i != k] + b_boxes)
+        p = route(cells, a_starts[k], (r, col + 10), O_L, a_len, reserve=[x for i, x in enumerate(a_starts) if i != k] + b_boxes)
         lay(cells, owners, p, "run%d" % k, dir_out=O_L)
         a_paths[k] = p
     from itertools import permutations
@@ -224,6 +225,7 @@ def run(bits, train_start, steps=360, built=None):
     A = []; AR = []; K = []
     watch = [DA, DA_IN, (60, 118), (62, 120), (61, 121)] + [(r, col + 5) for r, col in SLOTS] + list(SLOTS)
     first_ex = {pos: -1 for pos in watch}
+    TAPS = {}; KILLS = {}
     for t in range(steps):
         if t == train_start:
             ag.set(54, 75, T(0, R, 1))
@@ -237,10 +239,14 @@ def run(bits, train_start, steps=360, built=None):
                 A.append((k, t))
             if k >= len(AR) and excited(ag.get(r + 1, col + 4)):
                 AR.append((k, t))
+            if k not in TAPS and excited(ag.get(r + 1, col - 2)):
+                TAPS[k] = t
+            if k not in KILLS and excited(ag.get(r + 1, col - 1)):
+                KILLS[k] = t
             if k >= len(K) and excited(ag.get(r + 1, col)):
                 K.append((k, t))
         ag.step()
-    return A, AR, K, first_ex
+    return A, AR, K, first_ex, sorted(TAPS.items()), sorted(KILLS.items())
 
 
 def main():
@@ -253,16 +259,18 @@ def main():
         return 1
     ts = 117
     base_cells = dict(cells)
-    A, AR, K, fex = run((1, 0, 0, 0), ts, built=base_cells)
+    A, AR, K, fex, _, _ = run((1, 0, 0, 0), ts, built=base_cells)
     same = len(AR) == 3 and len({t for _, t in AR}) == 1
     print("%s A=1 B=0: A inputs %s, arms %s, all three at one step %s"
           % ("PASS" if same else "FAIL", A, AR, same))
     if not same:
         print("trace A=1 B=0:", {p: fex[p] for p in fex}, flush=True)
-    A2, AR2, K2, _ = run((1, 1, 0, 0), ts, built=base_cells)
-    ok11 = same and not AR2
-    print("%s A=1 B=1: arms %s, kills at %s" % ("PASS" if ok11 else "FAIL", AR2, K2))
-    A3, AR3, K3, _ = run((0, 0, 0, 0), ts, built=base_cells)
+    A2, AR2, K2, _, TAPS2, KILLS2 = run((1, 1, 0, 0), ts, built=base_cells)
+    margin = min(t for _, t in K) - max(t for _, t in KILLS2) if (K and KILLS2) else -1
+    ok11 = same and not AR2 and len(KILLS2) == 3 and margin > 0
+    print("%s A=1 B=1: arms %s, taps %s, kills %s, margin %d steps (out %d - last kill %d)"
+          % ("PASS" if ok11 else "FAIL", AR2, TAPS2, KILLS2, margin, min(t for _, t in K), max(t for _, t in KILLS2) if KILLS2 else -1))
+    A3, AR3, K3, _, _, _ = run((0, 0, 0, 0), ts, built=base_cells)
     ok00 = same and not AR3
     print("%s A=0 B=0: arms %s outputs %s" % ("PASS" if ok00 else "FAIL", AR3, K3))
     return 0 if (same and ok11 and ok00) else 1
