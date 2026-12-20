@@ -253,19 +253,33 @@ def main():
     try:
         cells, a_paths, s_paths, b_paths, a_len, s_len, owners = full()
         dir_vec = {R: (0, 1), UP: (-1, 0), LEFT: (0, -1), DN: (1, 0)}
-        aimed_cross = 0
+        intended_prefixes = (
+            ("b0_src", "b0_export"), ("b1_src", "b1_export"), ("b2_src", "b2_export"), ("b3_src", "b3_export"),
+            ("b0_export", "b0_to_DA"), ("b0_to_DA", "DA_in"), ("DA_in", "dist_A"), ("b1_export", "bfeed"),
+            ("DA_out", "run"), ("run", "slot"), ("slot", "slot"),
+            ("B", "slot"), ("bfeed", "BC"),
+        )
+        aimed_edges = []
+        unintended = []
         for (r, c), v in cells.items():
             if vn29.is_T(v):
                 dr, dc = dir_vec[vn29.t_parts(v)[1]]
                 if (r + dr, c + dc) in owners and owners[(r + dr, c + dc)] != owners[(r, c)]:
-                    aimed_cross += 1
+                    o1, o2 = owners[(r, c)], owners[(r + dr, c + dc)]
+                    aimed_edges.append((o1, o2))
+                    if not any(o1.startswith(p1) and o2.startswith(p2) for p1, p2 in intended_prefixes):
+                        unintended.append(((r, c), o1, (r + dr, c + dc), o2))
         adj_diff = sum(
             1 for (r, c), own in owners.items()
             for nr, nc in ((r, c + 1), (r + 1, c))
             if (nr, nc) in owners and owners[(nr, nc)] != own
         )
-        print("PASS no collision: %d cells, %d aimed cross-wire edges, %d parallel adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
-              % (len(cells), aimed_cross, adj_diff, [len(p) for p in a_paths], [len(p) for p in b_paths]))
+        ok_edges = not unintended
+        print("%s no collision: %d cells (set_guarded raises on differing overwrite; same-value unchecked), %d aimed cross-wire edges (%d unintended), %d parallel adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
+              % ("PASS" if ok_edges else "FAIL", len(cells), len(aimed_edges), len(unintended), adj_diff, [len(p) for p in a_paths], [len(p) for p in b_paths]))
+        if not ok_edges:
+            print("FAIL unintended aimed edges:", unintended[:5])
+            return 1
     except Cap:
         print("FAIL router hit the node cap of %d" % CAP)
         return 1
