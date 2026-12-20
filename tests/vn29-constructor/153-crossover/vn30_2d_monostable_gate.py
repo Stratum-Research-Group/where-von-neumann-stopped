@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VN31-2D-MONOSTABLE gate: uniform 2D vn29+DET_FIRE+DET_R (31 states, zero positional checks) + loop sweep."""
+"""VN32-2D-MONOSTABLE gate: uniform 2D vn29+3 (32 states: DET_ARMED, DET_FIRE, DET_R) + loop sweep."""
 import os
 import sys
 
@@ -90,10 +90,10 @@ def main():
     assert len(e_11) > 2, f"loop={l_11} expected >2 edges (leak), got {e_11}"
     assert len(e_17) == 2, f"loop={l_17} expected 2 edges, got {e_17}"
     assert len(e_ctrl) == 1, f"rearm=False expected 1 edge, got {e_ctrl}"
-    print(f"VN30-2D-SWEEP loop={l_11} (too short): edges={e_11} (leaks)  ok")
-    print(f"VN30-2D-SWEEP loop={l_17} (in band)  : edges={e_17} (1 per train)  ok")
-    print(f"VN30-2D-CTRL  loop={l_17} (no rearm) : edges={e_ctrl} (1st train only)  ok")
-    print("GATE VN30-2D-MONOSTABLE: PASS (3 of 3)")
+    print(f"VN32-2D-SWEEP loop={l_11} (too short): edges={e_11} (leaks)  ok")
+    print(f"VN32-2D-SWEEP loop={l_17} (in band)  : edges={e_17} (1 per train)  ok")
+    print(f"VN32-2D-CTRL  loop={l_17} (no rearm) : edges={e_ctrl} (1st train only)  ok")
+    print("GATE VN32-2D-MONOSTABLE: PASS (3 of 3)")
 
 
 if __name__ == "__main__":
