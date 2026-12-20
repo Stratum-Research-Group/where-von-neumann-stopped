@@ -44,7 +44,7 @@ SO_U = T(1, UP, 0)
 
 COL = 90
 SLOT_ROWS = [66, 86, 106]
-DA = (60, 100)
+DA = (60, 120)   # east of the slots so the descent columns clear their A wires
 TRAIN_ROWS = [50, 54, 58]
 
 
@@ -74,21 +74,45 @@ def build(bits_4=(1, 0, 0, 0), with_runs=True):
     return cells, owners
 
 
-# Three direct A runs, no meanders yet. Assignment is forced by the corridor:
-# the topmost slot must take the westernmost vertical or the lower runs cross it.
-#   slot 0 (row 66)  from DA's west output (60,99), down column 98
-#   slot 1 (row 86)  from DA's south output (61,100), straight down column 100
-#   slot 2 (row 106) from DA's east output (60,101), down column 101
-RUN0 = ([(60, 98)] + [(r, 98) for r in range(61, 67)] + [(66, c) for c in range(97, 94, -1)])
-RUN1 = ([(r, 100) for r in range(62, 87)] + [(86, c) for c in range(99, 94, -1)])
-RUN2 = ([(r, 101) for r in range(61, 107)] + [(106, c) for c in range(100, 94, -1)])
+# Three equal-length A runs, TARGET cells each, laid east of the slots' A wires.
+# DA sits at (60,120) and the turn columns increase with depth: 110, 120, 121.
+# A run turning west at its own row crosses every column east of its turn, so the
+# deeper run has to descend further east or the shallower one cuts it.
+DA_IN = (59, 120)
+DA_OUT = [(60, 119), (61, 120), (60, 121)]
+TARGET = 72
+
+RUN0 = (  # (60,119) west, serpentine rows 60-65, then west on row 66 into (66,95)
+    [((60, c), O_L) for c in range(118, 105, -1)]
+    + [((60, 105), O_D), ((61, 105), O_D), ((62, 105), O_R)]
+    + [((62, c), O_R) for c in range(106, 116)]
+    + [((62, 116), O_D), ((63, 116), O_D), ((64, 116), O_L)]
+    + [((64, c), O_L) for c in range(115, 100, -1)]
+    + [((64, 100), O_D), ((65, 100), O_R)]
+    + [((65, c), O_R) for c in range(101, 110)]
+    + [((65, 110), O_D), ((66, 110), O_L)]
+    + [((66, c), O_L) for c in range(109, 94, -1)]
+)
+RUN1 = (  # (61,120) down, serpentine rows 70-73, then west on row 86 into (86,95)
+    [((r, 120), O_D) for r in range(62, 70)]
+    + [((70, 120), O_L)]
+    + [((70, c), O_L) for c in range(119, 108, -1)]
+    + [((70, 108), O_D), ((71, 108), O_D), ((72, 108), O_D), ((73, 108), O_R)]
+    + [((73, c), O_R) for c in range(109, 119)]
+    + [((73, 119), O_D)]
+    + [((r, 119), O_D) for r in range(74, 86)]
+    + [((86, 119), O_L)]
+    + [((86, c), O_L) for c in range(118, 94, -1)]
+)
+RUN2 = (  # (60,121) straight down column 121 to row 106, then west
+    [((r, 121), O_D) for r in range(61, 106)]
+    + [((106, 121), O_L)]
+    + [((106, c), O_L) for c in range(120, 94, -1)]
+)
 RUNS = [RUN0, RUN1, RUN2]
-DA_IN = (59, 100)
-DA_OUT = [(60, 99), (61, 100), (60, 101)]
-# b0 export (row 14, col 70) to DA's only input, (59,100) pointing down into it
-B0_TO_DA = ([(14, c) for c in range(71, 105)]
-            + [(r, 104) for r in range(15, 60)]
-            + [(59, c) for c in range(103, 100, -1)])
+B0_TO_DA = ([(14, c) for c in range(71, 131)]
+            + [(r, 130) for r in range(15, 60)]
+            + [(59, c) for c in range(129, 120, -1)])
 
 
 def dir_to(a, b):
@@ -107,10 +131,9 @@ def build_runs(cells, owners):
         nxt = B0_TO_DA[i + 1] if i + 1 < len(B0_TO_DA) else DA_IN
         put(p, dir_to(p, nxt), "b0_to_DA")
     for k, run in enumerate(RUNS):
-        put(DA_OUT[k], dir_to(DA_OUT[k], run[0]), "DA_out%d" % k)
-        for i, p in enumerate(run):
-            nxt = run[i + 1] if i + 1 < len(run) else (SLOT_ROWS[k], 94)
-            put(p, dir_to(p, nxt), "run%d" % k)
+        put(DA_OUT[k], dir_to(DA_OUT[k], run[0][0]), "DA_out%d" % k)
+        for p, st in run:
+            put(p, st, "run%d" % k)
 
 
 def excited(v):
@@ -150,16 +173,17 @@ def main():
     good = skew == want
     print("measured skew %s, run-length difference %s, equal: %s" % (skew, want, good))
 
-    longest = max(lengths)
-    pad = [longest - n for n in lengths]
-    print("to equalise at %d cells, meanders of %s on runs 0 and 1, none on run 2" % (longest, pad))
-    print("all pads even, so meanders alone close it: %s" % all(p % 2 == 0 for p in pad))
+    equal = len(set(lengths)) == 1
     print()
-    print("STATUS: the A distribution reaches all three slots and the skew equals the route-length "
-          "difference exactly. The meanders are sized but not laid, and B and the three strobes are "
-          "not laid, so no slot has been fired and nothing here is a selection result.")
-    print("GATE SLOT3-SHARED-DELAY: %s (distribution measured, equalisation not yet laid)"
-          % ("PARTIAL" if good else "FAIL"))
+    print("SB-A0 three runs of %s cells, all equal: %s" % (lengths, equal))
+    print("SB-A1 all three A inputs excited on the same step %s, skew %s: %s"
+          % (got[0], skew, "zero" if skew == [0, 0] else "NOT zero"))
+    print()
+    print("STATUS: the shared delay is laid and measured. All three slots see A on the same step "
+          "with no skew. B and the three strobes are not laid, so no slot has been fired and "
+          "nothing here is a selection result.")
+    print("GATE SLOT3-SHARED-DELAY: %s (A equalised with zero skew; B and strobes not laid)"
+          % ("PARTIAL" if (good and equal) else "FAIL"))
     return 0 if good else 1
 
 
