@@ -166,11 +166,24 @@ def full(bits=(1, 0, 0, 0)):
     while any((s_len - m) % 2 for m in smins):
         s_len += 1
     print('route feed', flush=True)
+    strobe_cols = [(rr, col) for r, col in SLOTS for rr in range(max(15, r - 40), r)]
+    a_short = []
+    for k in (1, 0, 2):
+        r, col = SLOTS[k]
+        p = route(cells, a_starts[k], (r, col + 6), O_L, None, reserve=[x for i, x in enumerate(a_starts) if i != k] + strobe_cols)
+        if p is None:
+            print('FAIL: shortest A%d returned None' % k, flush=True)
+            sys.exit(1)
+        a_short.append(len(p))
+    a_len = max(a_short)
+    while any((a_len - m) % 2 for m in a_short):
+        a_len += 1
+    print('A shortest:', a_short, '-> a_len=%d' % a_len, flush=True)
     a_paths = [None, None, None]
     for k in (1, 0, 2):
         r, col = SLOTS[k]
         print('route A%d'%k, flush=True)
-        p = route(cells, a_starts[k], (r, col + 6), O_L, a_len, reserve=[x for i, x in enumerate(a_starts) if i != k])
+        p = route(cells, a_starts[k], (r, col + 6), O_L, a_len, reserve=[x for i, x in enumerate(a_starts) if i != k] + strobe_cols)
         lay(cells, owners, p, "run%d" % k)
         a_paths[k] = p
     from itertools import permutations
