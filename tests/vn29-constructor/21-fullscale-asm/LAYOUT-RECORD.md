@@ -101,3 +101,8 @@ Variant A (`320df19`) remains frozen with its two documented limits. Variant B a
 | `B-NO-CROSSOVER` & `B-TRAIN-CAUSAL` | `PASS (4 of 4)` (`90eadb6`) | `117` cells, `11` disjoint routes, `0` crossovers; identical@`t=4`, `post_diff@t=10 == {(r_tr, 85)}`. |
 | `B-DETERMINISM` | `PASS (2 of 2)` (`9629738`) | Two fresh `(1,0,1,0)` runs cell-for-cell identical across `50` steps; `(0,1,0,1)` differs. |
 | `B-CHILD-6329` | `PASS (2 of 2)` (`f1be09f`) | Staged `[1528, 3928, 6329]` coordinate differential gated by `write` train (`sever_train='write'` -> `0`). |
+
+## Result: Externally Clocked Sequence vs. Self-Driven Iteration (`vn29`)
+
+- **Externally clocked sequence**: **Yes.** The `6,499`-character reader and `SLOT = 38` clocked schedule (`arm_clock_gate.py`, `ongrid_vadv_gate.py`) execute an externally clocked sequence of arbitrary length.
+- **Self-driven iteration (`vn29`)**: **No.** Although `op_done` from the arm (`c=31`) has a planar route back to `in_pos (53, ic)` (`c=35 -> r=55 -> c=ic`), `op_done` is a multi-pulse train rather than a single end-of-cycle edge, and `rule_monotonicity_gate.py` proved `vn29` has no non-destructive single-cell inhibit to build a reusable edge / missing-pulse detector. Consequently, in `vn29` the constructor cannot feed its own completion back into its own start (`b_growth_ladder_gate.py` at `74ddb00`: `1x2` = `2` cells with `ActiveGrid.set` locked out).
