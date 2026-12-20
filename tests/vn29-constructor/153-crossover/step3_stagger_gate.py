@@ -12,7 +12,7 @@ O_R, O_U, O_L, O_D = T(0, R, 0), T(0, UP, 0), T(0, LEFT, 0), T(0, DN, 0)
 SLOTS = [(66, 90), (86, 100), (106, 110)]
 DA = (60, 120); DA_IN = (59, 120)
 DA_OUT = [(60, 119), (61, 120), (60, 121)]
-DS = (60, 80)
+DS = (56, 95)
 BC = (108, 88)
 CAP = 200000
 MOVES = [(0, 1, O_R), (0, -1, O_L), (1, 0, O_D), (-1, 0, O_U)]
@@ -34,8 +34,10 @@ def build(bits_4=(1, 0, 0, 0)):
         for c in range(1, 5):
             put((r, col + c), O_L, "slot%d_A" % k)
             put((r + 1, col + c), O_R, "slot%d_arm" % k)
-        for rr in range(r - 1, r - 5, -1):
+        put((r, col + 5), C(0, 0), "slot%d_A_cf" % k)
+        for rr in range(r - 1, r - 6, -1):
             put((rr, col), O_D, "slot%d_strobe" % k)
+        put((r - 6, col), C(0, 0), "slot%d_S_cf" % k)
         put((r + 1, col - 2), O_R, "slot%d_tap" % k)
         put((r + 1, col - 1), T(1, R, 0), "slot%d_kill" % k)
     put(DA, C(0, 0), "dist_A")
@@ -50,11 +52,9 @@ def build(bits_4=(1, 0, 0, 0)):
         d = (o[0] - DA[0], o[1] - DA[1])
         put(o, O_D if d[0] > 0 else O_L, "DA_out%d" % k)
     put(DS, C(0, 0), "DS")
-    for p, st in [(54, 86), (55, 86), (56, 86), (57, 86), (58, 86), (59, 86)]:
-        put(p, O_D, "sfeed")
-    for c in range(85, 80, -1):
-        put((59, c), O_L, "sfeed")
-    put((59, 80), O_D, "sfeed")
+    for c in range(86, 96):
+        put((54, c), O_R, "sfeed")
+    put((55, 95), O_D, "sfeed")
     put(BC, C(0, 0), "BC")
     return cells, owners
 
@@ -131,6 +131,9 @@ def route(cells, start, goal, dir_out, length=None, cap=CAP, reserve=()):
 
 
 def lay(cells, owners, path, who, special=False, dir_out=None):
+    if path is None:
+        print(f"FAIL: route {who} returned None", flush=True)
+        sys.exit(1)
     for i, cell in enumerate(path):
         if i + 1 < len(path):
             nxt = path[i + 1]
@@ -150,30 +153,33 @@ def excited(v):
 def full(bits=(1, 0, 0, 0)):
     cells, owners = build(bits_4=bits)
     a_starts = [(60, 118), (62, 120), (61, 121)]   # one cell on from each DA_OUT
-    mins = [abs(a_starts[k][0] - SLOTS[k][0]) + abs(a_starts[k][1] - (SLOTS[k][1] + 5)) + 1 for k in range(3)]
+    mins = [abs(a_starts[k][0] - SLOTS[k][0]) + abs(a_starts[k][1] - (SLOTS[k][1] + 6)) + 1 for k in range(3)]
     a_len = max(mins)
     while any((a_len - m) % 2 for m in mins):
         a_len += 1
-    s_starts = [(DS[0], DS[1] + 1), (DS[0] + 1, DS[1]), (DS[0], DS[1] - 1)]
-    smins = [abs(s_starts[k][0] - (SLOTS[k][0] - 5)) + abs(s_starts[k][1] - SLOTS[k][1]) + 1 for k in range(3)]
+    s_starts = [(DS[0], DS[1] - 1), (DS[0] + 1, DS[1]), (DS[0], DS[1] + 1)]
+    smins = [abs(s_starts[k][0] - (SLOTS[k][0] - 7)) + abs(s_starts[k][1] - SLOTS[k][1]) + 1 for k in range(3)]
     s_len = max(smins)
     while any((s_len - m) % 2 for m in smins):
         s_len += 1
-    s_paths = [None, None, None]
-    for k in (2, 1, 0):
-        r, col = SLOTS[k]
-        print('route S%d len=%d'%(k, s_len), flush=True)
-        p = route(cells, s_starts[k], (r - 5, col), O_D, s_len, reserve=[x for i, x in enumerate(s_starts) if i != k])
-        lay(cells, owners, p, "S%d" % k)
-        s_paths[k] = p
     print('route feed', flush=True)
     a_paths = [None, None, None]
     for k in (2, 1, 0):
         r, col = SLOTS[k]
         print('route A%d'%k, flush=True)
-        p = route(cells, a_starts[k], (r, col + 5), O_L, a_len, reserve=[x for i, x in enumerate(a_starts) if i != k])
+        p = route(cells, a_starts[k], (r, col + 6), O_L, a_len, reserve=[x for i, x in enumerate(a_starts) if i != k])
         lay(cells, owners, p, "run%d" % k)
         a_paths[k] = p
+    s_paths = [None, None, None]
+    for k in (2, 1, 0):
+        r, col = SLOTS[k]
+        p = route(cells, s_starts[k], (r - 7, col), O_D, s_len, reserve=[x for i, x in enumerate(s_starts) if i != k])
+        if p is None:
+            print('FAIL: route S%d len=%d returned None' % (k, s_len), flush=True)
+            sys.exit(1)
+        print('route S%d len=%d' % (k, len(p)), flush=True)
+        lay(cells, owners, p, "S%d" % k)
+        s_paths[k] = p
     feed = route(cells, (22, 71), (BC[0], BC[1] - 1), O_R)
     lay(cells, owners, feed, "bfeed")
     b_paths = []
