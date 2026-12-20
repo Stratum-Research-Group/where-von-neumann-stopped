@@ -200,7 +200,7 @@ def main():
     for a_bit in (0, 1):
         for b_bit in (0, 1):
             for s_bit in (0, 1):
-                arm_t = run((a_bit, b_bit, 0, 0), train_start=85 if s_bit else None, b_start=0 if b_bit else None)
+                arm_t = run((a_bit, b_bit, 0, 0), train_start=85 if s_bit else 100, b_start=0 if b_bit else None)
                 expected_fire = (a_bit == 1 and b_bit == 0 and s_bit == 1)
                 assert bool(arm_t) == expected_fire, (
                     f"SB-5 matrix fail at (A={a_bit}, B={b_bit}, S={s_bit}): arm_t={arm_t}"
