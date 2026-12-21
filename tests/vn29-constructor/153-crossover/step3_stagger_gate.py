@@ -2,7 +2,16 @@
 """SLOT3-STAGGER: three Step 3 slots staggered in column (90, 100, 110), west kill,
 three independent B runs off one bridge confluent, strobes on each slot's own column."""
 import os, sys
-REPO = os.environ.get("WVNS_REPO", os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")))
+def _find_repo():
+    d = os.path.dirname(os.path.abspath(__file__))
+    while d != os.path.dirname(d):
+        if os.path.isdir(os.path.join(d, "tests", "vn29-constructor", "153-crossover")):
+            return d
+        d = os.path.dirname(d)
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
+REPO = os.environ.get("WVNS_REPO", _find_repo())
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "01-stage2-figure-fidelity"))
 import variant_b as vb, vn29
@@ -253,12 +262,21 @@ def main():
     try:
         cells, a_paths, s_paths, b_paths, a_len, s_len, owners = full()
         dir_vec = {R: (0, 1), UP: (-1, 0), LEFT: (0, -1), DN: (1, 0)}
-        intended_prefixes = (
+        intended_exact = {
             ("b0_src", "b0_export"), ("b1_src", "b1_export"), ("b2_src", "b2_export"), ("b3_src", "b3_export"),
             ("b0_export", "b0_to_DA"), ("b0_to_DA", "DA_in"), ("DA_in", "dist_A"), ("b1_export", "bfeed"),
-            ("DA_out", "run"), ("run", "slot"), ("slot", "slot"),
-            ("B", "slot"), ("bfeed", "BC"),
-        )
+            ("DA_out0", "run0"), ("DA_out1", "run1"), ("DA_out2", "run2"),
+            ("bfeed", "BC"),
+        }
+        for k in range(3):
+            intended_exact.update({
+                (f"run{k}", f"slot{k}_A_cf"),
+                (f"B{k}", f"slot{k}_tap"),
+                (f"slot{k}_tap", f"slot{k}_kill"),
+                (f"slot{k}_kill", f"slot{k}_out"),
+                (f"slot{k}_out", f"slot{k}_arm"),
+                (f"slot{k}_A", f"slot{k}_cf"),
+            })
         aimed_edges = []
         unintended = []
         for (r, c), v in cells.items():
@@ -267,7 +285,7 @@ def main():
                 if (r + dr, c + dc) in owners and owners[(r + dr, c + dc)] != owners[(r, c)]:
                     o1, o2 = owners[(r, c)], owners[(r + dr, c + dc)]
                     aimed_edges.append((o1, o2))
-                    if not any(o1.startswith(p1) and o2.startswith(p2) for p1, p2 in intended_prefixes):
+                    if (o1, o2) not in intended_exact:
                         unintended.append(((r, c), o1, (r + dr, c + dc), o2))
         adj_diff = sum(
             1 for (r, c), own in owners.items()
@@ -275,7 +293,7 @@ def main():
             if (nr, nc) in owners and owners[(nr, nc)] != own
         )
         ok_edges = not unintended
-        print("%s no collision: %d cells (set_guarded raises on differing overwrite; same-value unchecked), %d aimed cross-wire edges (%d unintended), %d parallel adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
+        print("%s no collision: %d cells (set_guarded raises on any overwrite), %d aimed cross-wire edges (%d unintended), %d parallel adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
               % ("PASS" if ok_edges else "FAIL", len(cells), len(aimed_edges), len(unintended), adj_diff, [len(p) for p in a_paths], [len(p) for p in b_paths]))
         if not ok_edges:
             print("FAIL unintended aimed edges:", unintended[:5])

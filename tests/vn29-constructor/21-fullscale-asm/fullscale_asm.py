@@ -172,27 +172,27 @@ def self_test():
     assert rbr.read_bits(ag_s1) == [0, 1, 0, 1], f"F0 failed: T030 store={rbr.read_bits(ag_s1)}"
 
     # F1: Straight-through single-grid run (T030 advances the arm head, T020 stays U, host silent after t=0)
-    ag1, head1 = run_single_grid("T030", sever_write=False, steps=900)
+    ag1, head1 = run_single_grid("T030", sever_write=False, steps=3000)
     assert head1 == "T030,T020", f"F1 failed: head={head1}"
-    _, head_t020 = run_single_grid("T020", sever_write=False, steps=900)
+    _, head_t020 = run_single_grid("T020", sever_write=False, steps=3000)
     assert head_t020 == "U,U", f"F1 failed: T020 advanced the arm head ({head_t020})"
     print(f"F1 single-grid T030 -> head(49,30..31)={head1} (T020={head_t020})  ok")
 
     # F2: Sever only the sequencer->arm port -> head stays U,U
-    ag2, head2 = run_single_grid("T030", sever_write=True, steps=900)
+    ag2, head2 = run_single_grid("T030", sever_write=True, steps=3000)
     assert head2 == "U,U", f"F2 failed: head={head2} despite severed sequencer"
     print(f"F2 sever write link -> head(49,30..31)={head2} (control failed)  ok")
 
     # F3: Fresh-process kill & resume mid-write + identity verification
     with tempfile.TemporaryDirectory() as tmpdir:
         subprocess.run(
-            [sys.executable, __file__, "--char", "T030", "--steps", "450",
-             "--checkpoint-dir", tmpdir, "--checkpoint-every", "450"],
+            [sys.executable, __file__, "--char", "T030", "--steps", "1500",
+             "--checkpoint-dir", tmpdir, "--checkpoint-every", "1500"],
             check=True,
         )
         # Verify mismatched flags are rejected
         bad = subprocess.run(
-            [sys.executable, __file__, "--char", "T100", "--steps", "450",
+            [sys.executable, __file__, "--char", "T100", "--steps", "1500",
              "--checkpoint-dir", tmpdir, "--resume"],
             capture_output=True, text=True,
         )
@@ -200,7 +200,7 @@ def self_test():
 
         # Resume with matching flags to 320
         subprocess.run(
-            [sys.executable, __file__, "--char", "T030", "--steps", "450",
+            [sys.executable, __file__, "--char", "T030", "--steps", "1500",
              "--checkpoint-dir", tmpdir, "--resume"],
             check=True,
         )
@@ -208,7 +208,7 @@ def self_test():
             os.path.join(tmpdir, "ckpt_latest.json"), config_identity("T030", False)
         ) if os.path.exists(os.path.join(tmpdir, "ckpt_latest.json")) else (None, 0)
         # Also run in-process resume to compare full ActiveGrid
-        ag_resumed2, head_r = run_single_grid("T030", sever_write=False, steps=450, ckpt_dir=tmpdir, resume=True)
+        ag_resumed2, head_r = run_single_grid("T030", sever_write=False, steps=1500, ckpt_dir=tmpdir, resume=True)
         assert ag1.cells == ag_resumed2.cells, "F3 failed: resumed grid differs from straight-through"
         assert head_r == head1, f"F3 failed: {head_r} != {head1}"
         print(f"F3 fresh-process kill/resume + identity check: exact grid match ({len(ag1.cells)} cells)  ok")

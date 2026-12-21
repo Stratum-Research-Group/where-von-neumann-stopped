@@ -20,7 +20,7 @@ B_EXPORT_COL = 70
 
 
 def set_guarded(cells, owners, pos, val, owner):
-    if pos in cells and cells[pos] != val:
+    if pos in cells:
         raise AssertionError(
             f"BUILD-NO-OVERWRITE collision at {pos}: {owners.get(pos)} ({cells[pos]}) vs {owner} ({val})"
         )

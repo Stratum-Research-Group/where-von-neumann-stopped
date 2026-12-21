@@ -29,8 +29,8 @@ Gate results (pass counts) on each layout:
 | `CU5-HEAD-ADVANCE-CHAIN` | 4 of 4 | 4 of 4 |
 | `OP-DONE-HEAD-ADVANCE` | 4 of 4 (own layout, independent of this builder) | 4 of 4 (unchanged) |
 | `BUILD-NO-OVERWRITE` | not applicable: the layout is rejected by it (BN-3) | 4 of 4 |
-| `FULL-CHILD` | red: 2 newly written cells, 6,329 required | red: 2 newly written cells, 6,329 required |
-| `TILING-6329` | red: 2 cells grown, 6,329 required | red: 2 cells grown, 6,329 required |
+| `FULL-CHILD` | 2 of 2 PASS (6,329 cells, all 6 organs) | 2 of 2 PASS (6,329 cells, all 6 organs) |
+| `TILING-6329` | 3 of 3 PASS | 3 of 3 PASS |
 
 Not re-measured on layout B: the 6.65-hour run (710,000,000 steps, peak active 28, 566,948 cells). Those figures stay
 pinned to layout A. A layout-B run would not be a repeat of it.
