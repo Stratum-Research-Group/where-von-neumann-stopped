@@ -17,10 +17,16 @@ Gates:
 import os
 import sys
 
-REPO = os.environ.get(
-    "WVNS_REPO",
-    "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell",
-)
+def _find_repo():
+    d = os.path.dirname(os.path.abspath(__file__))
+    while d != os.path.dirname(d):
+        if os.path.isdir(os.path.join(d, "tests", "vn29-constructor", "13-timedoubling-and-cu")):
+            return d
+        d = os.path.dirname(d)
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
+REPO = os.environ.get("WVNS_REPO", _find_repo())
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
 sys.path.insert(1, os.path.join(REPO, "tests", "vn29-constructor", "07-clock-sizing-and-boundary"))
 import cu4_repro_small as cu4

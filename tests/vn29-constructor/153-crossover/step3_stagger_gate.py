@@ -293,7 +293,7 @@ def main():
             if (nr, nc) in owners and owners[(nr, nc)] != own
         )
         ok_edges = not unintended
-        print("%s no collision: %d cells (set_guarded raises on differing overwrite; same-value unchecked), %d aimed cross-wire edges (%d unintended), %d parallel adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
+        print("%s no collision: %d cells (set_guarded raises on any overwrite), %d aimed cross-wire edges (%d unintended), %d parallel adjacencies; A runs %s, B %s cells (slot fires on A; strobe not an input at 3 slots, see step3_slot_from_band_gate.py; one-shot limit: rule_monotonicity_gate.py)"
               % ("PASS" if ok_edges else "FAIL", len(cells), len(aimed_edges), len(unintended), adj_diff, [len(p) for p in a_paths], [len(p) for p in b_paths]))
         if not ok_edges:
             print("FAIL unintended aimed edges:", unintended[:5])
