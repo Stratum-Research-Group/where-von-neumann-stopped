@@ -36,10 +36,16 @@ Run:  WVNS_REPO=<checkout> python3 tests/vn29-constructor/153-crossover/step3_sl
 import os
 import sys
 
-REPO = os.environ.get(
-    "WVNS_REPO",
-    os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "..")),
-)
+def _find_repo():
+    d = os.path.dirname(os.path.abspath(__file__))
+    while d != os.path.dirname(d):
+        if os.path.isdir(os.path.join(d, "tests", "vn29-constructor", "153-crossover")):
+            return d
+        d = os.path.dirname(d)
+    return os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
+
+
+REPO = os.environ.get("WVNS_REPO", _find_repo())
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "01-stage2-figure-fidelity"))
 import variant_b as vb
@@ -222,7 +228,11 @@ def main():
 
     cells, _ = build(bits_4=(1, 0, 0, 0))
     print()
-    print("cells: band %d, routes %d, slot 17, total %d" % (len(band), len(routes), len(cells)))
+    bridge_n = 1 + len(B_SPECIAL)
+    slot_n = len(cells) - len(band) - len(routes) - bridge_n
+    assert len(band) + len(routes) + bridge_n + slot_n == len(cells)
+    print("cells: band %d, routes %d, bridge %d, slot %d, total %d" % (
+        len(band), len(routes), bridge_n, slot_n, len(cells)))
     print("GATE SLOT-FROM-BAND: %s (A, B and the strobe all come off the band; B crosses "
           "from ordinary to special through one confluent)" % ("PASS" if ok else "FAIL"))
     return 0 if ok else 1
