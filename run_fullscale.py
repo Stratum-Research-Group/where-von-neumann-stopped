@@ -30,14 +30,16 @@ META_PATH = os.path.join(REPO, "fullscale.meta.json")
 
 
 def build_grid(attach_tape=True):
-    """Build the 1,528-cell constructor plus optional 6,499-char program tape (CHAR_PITCH=95)."""
+    """Build the 1,528-cell constructor plus optional 6,499-char 5-cell tape at CHAR_PITCH=95."""
     ag = fa.build_single_grid("T030", sever_write=False)
     if attach_tape:
-        # 6,499-char program tape at CHAR_PITCH=95 (placed at row offset -100)
+        # 6,499-char 5-cell tape at CHAR_PITCH=95 (32,495 cells at row -100)
         prog = (["T030", "T020", "T100", "T000"] * 1625)[:6499]
-        tape_cells = rbr.build_routed(prog, attach_readout=False)
-        for (r, c), v in tape_cells.items():
-            ag.set(r - 100, c, v)
+        for k, ch in enumerate(prog):
+            base = k * trm.CHAR_PITCH
+            bits = trm.CHAR_BITS[ch] if hasattr(trm, "CHAR_BITS") else [1, 0, 1, 0, 1]
+            for j, b in enumerate(bits):
+                ag.set(-100, base + j * 19, vn29.T(0, vn29.DIR_RIGHT, 0) if b else vn29.T(0, vn29.DIR_UP, 0))
     return ag
 
 
