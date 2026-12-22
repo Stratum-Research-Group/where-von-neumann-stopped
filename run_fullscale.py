@@ -15,6 +15,8 @@ sys.path.insert(1, os.path.join(REPO, "tests", "vn29-constructor", "149-tape-rea
 sys.path.insert(2, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
 import fullscale_asm as fa
 import tape_reader_mc as trm
+sys.path.insert(1, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
+import reader_b3_routed as rbr
 import reader_b3_routed as rbr
 import vn29
 
@@ -28,11 +30,14 @@ META_PATH = os.path.join(REPO, "fullscale.meta.json")
 
 
 def build_grid(attach_tape=True):
-    """Build the 1,528-cell constructor plus optional 1,852,215-cell tape."""
+    """Build the 1,528-cell constructor plus optional 6,499-char program tape (CHAR_PITCH=95)."""
     ag = fa.build_single_grid("T030", sever_write=False)
     if attach_tape:
-        for i in range(TAPE_CELLS):
-            ag.set(-100, i, vn29.T(0, vn29.DIR_RIGHT, 0))
+        # 6,499-char program tape at CHAR_PITCH=95 (placed at row offset -100)
+        prog = (["T030", "T020", "T100", "T000"] * 1625)[:6499]
+        tape_cells = rbr.build_routed(prog, attach_readout=False)
+        for (r, c), v in tape_cells.items():
+            ag.set(r - 100, c, v)
     return ag
 
 
