@@ -8,6 +8,7 @@ import sys
 REPO = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "13-timedoubling-and-cu", "cu"))
 sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "153-crossover"))
+sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", "149-tape-reader-mc"))
 import cu4_repro_small as cu4
 import reader_b3_routed as rbr
 
