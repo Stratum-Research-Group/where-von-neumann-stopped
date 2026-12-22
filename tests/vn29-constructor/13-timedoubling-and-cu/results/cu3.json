@@ -1,0 +1,14 @@
+{
+ "gate": "CU-3",
+ "verdict": "PASS",
+ "at": "2026-12-16T18:40:07",
+ "checks": [
+  {
+   "check": "tapes matching the reference stream",
+   "expected": "8",
+   "measured": "8",
+   "ok": true
+  }
+ ],
+ "note": ""
+}
