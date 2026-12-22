@@ -29,6 +29,11 @@ fires, at t = 118.
 **Assembly.** `fullscale_asm --self-test` passes 3 of 3, with F3 matching the grid
 exactly at 2,097 cells.
 
+**The ring gate is the design of record.** `two_char_ring_gate.py` is the one
+that works, so it is the one that gets used. The older `two_char_advance.py`
+still advances a second character with a delay wire (TCA-0 runs on it, TCA-1
+cuts it); it is superseded and is left in place as a gate, not as the design.
+
 **Both scripts run bare.** No `/home/akarta` path remains in `two_char_advance.py`
 or `ring_lap_count.py`; both resolve the repo through `_find_repo()` and run with
 `WVNS_REPO` unset.
