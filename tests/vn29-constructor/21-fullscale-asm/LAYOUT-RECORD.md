@@ -106,3 +106,7 @@ Variant A (`320df19`) remains frozen with its two documented limits. Variant B a
 
 - **Externally clocked sequence**: **Yes.** The `6,499`-character reader and `SLOT = 38` clocked schedule (`arm_clock_gate.py`, `ongrid_vadv_gate.py`) execute an externally clocked sequence of arbitrary length.
 - **Self-driven iteration (`vn29`)**: **No.** Although `op_done` from the arm (`c=31`) has a planar route back to `in_pos (53, ic)` (`c=35 -> r=55 -> c=ic`), `op_done` is a multi-pulse train rather than a single end-of-cycle edge, and `rule_monotonicity_gate.py` proved `vn29` has no non-destructive single-cell inhibit to build a reusable edge / missing-pulse detector. Consequently, in `vn29` the constructor cannot feed its own completion back into its own start (`b_growth_ladder_gate.py` at `74ddb00`: `1x2` = `2` cells with `ActiveGrid.set` locked out).
+
+## Full-Scale 5-Cell/Char Run (`run_fullscale.py`, `4ad5e57`)
+
+- `build_grid(attach_tape=True)` starts at `34,590` cells (`2,095` constructor + `32,495` tape cells at `CHAR_PITCH=95`). During the `2.4e8`-step run (`fullscale.meta.json`), `live_cells` is `34,592` (`+2` cells written by the arm head at `(49, 30..31)`, `T030,T020`) and `offspring` is `62` (constant from `step=2,000,000` through `156,000,000`). The `+2` gap is those two written arm-head cells, not ongoing offspring growth.
