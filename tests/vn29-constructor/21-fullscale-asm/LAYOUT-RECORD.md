@@ -109,4 +109,4 @@ Variant A (`320df19`) remains frozen with its two documented limits. Variant B a
 
 ## Full-Scale 5-Cell/Char Run (`run_fullscale.py`, `4ad5e57`)
 
-- `build_grid(attach_tape=True)` starts at `34,590` cells (`2,095` constructor + `32,495` tape cells at `CHAR_PITCH=95`). During the `2.4e8`-step run (`fullscale.meta.json`), `live_cells` is `34,592` (`+2` cells written by the arm head at `(49, 30..31)`, `T030,T020`) and `offspring` is `62` (constant from `step=2,000,000` through `156,000,000`). The `+2` gap is those two written arm-head cells, not ongoing offspring growth.
+- `build_grid(attach_tape=True)` starts at `34,590` cells (`2,095` constructor + `32,495` tape cells at `CHAR_PITCH=95`). During the `2.4e8`-step run (`fullscale.meta.json`), `live_cells` is `34,592` (`+2` cells written by the arm head at `(49, 30..31)`, `T030,T020`, settled by `t=1067`) and `offspring` is `62` (constant from `step=2,000,000` through `156,000,000`). Because `vn29` cannot self-iterate (`rule_monotonicity_gate.py`), spawning is bounded to that single one-shot write, fixing `live_cells` at `34,592` and steady-state `active=224` by construction rather than observation.
