@@ -89,3 +89,32 @@ reproduce. Until NOT's 76 is settled, a chain figure would be drawing numbers it
 
 **What would close it.** The stop condition NOT's 76 was measured under, or a decision to let the
 caption take the run's numbers (144 and 48). Then the composition, then the figure.
+
+### 4. Figure 10's chain: where does a gate write its answer?
+
+**What is blocked.** Composing AND, NOT and Copy into the chain the caption's four numbers describe
+(292, 292, 300 and 364). The parts re-derive: AND at 124, 124, 132, 224, Copy at 108, 108, 144, 144,
+and NOT at 76, 76, 76, 48 for the two inputs the chain feeds it, and 124 + 92 + 76 = 292,
+132 + 92 + 76 = 300, 224 + 92 + 48 = 364, so the caption's arithmetic is the tree's parts plus a
+92-step corridor.
+
+**What stops the composition.** The AND's output register, (9,21) and (10,21), is never visited by
+the AND's own ant: on every input the ant exits at (28,5) after 124, 124, 132 or 224 steps, never
+goes below row 18, and leaves both register cells at 0. A NOT reading that pair therefore always
+reads 0 0 and always computes 1, and the chain cannot produce 1, 1, 1, 0 however the corridor is
+built. The harness has only ever measured steps to exit, so the tree has a validated way to time a
+gate and no validated statement of where a gate writes its answer.
+
+**Two readings, and what settles each.** If the output pair is (9,21),(10,21), the drawn AND does
+not write it and the chain needs a different AND or a different convention: settle it by reading
+the AND's drawn output port off the page. If the output is read where the ant actually passes, most
+likely the exit row, then the caption's "the AND's register (9,21) and (10,21)" names where the
+NOT's input sits rather than where the AND's answer is, and the chain is built by reading the exit
+pair: settle it by finding the output port in the drawn AND and running the NOT against that.
+
+**A second finding while routing.** A beam search over the ant's own turn rule, with the gates'
+cells fixed, finds a corridor from the AND's exit to the NOT's entry at (0,27) heading east: 38
+cells, 80 steps. It goes over the top of the second gate, not under it. Constrained to the paper's
+route, down the right at x 28 to 29, west at rows 35 to 36, up at x -1 and -2, the search finds no
+path at all, so the 48-cell 92-step corridor the chapter describes may not be reachable as a single
+ant corridor. That needs checking against the paper's own drawing before it is called a divergence.
