@@ -16,6 +16,7 @@ Langton's rule as chapter 7 states it, in `checker/lib/ant.py`. The two records 
 | `clear_bus.py` | `paper/figs/fig23-clear-bus.png` | the three-stage counter, chain4_measure.build3(26, 4, 0) run for 760 steps, every number the step that cell is first excited; prints and asserts the caption's numbers: 50 live cells per block, gates at (2,15), (2,36), (2,57), the clock's 58 cells and period 57, d4 at 254, 368, 482, the first pulse's window 29 to 80 (chapter 8) |
 | `clock_organ.py` | `paper/figs/fig-19-clock-organ.png` | the Fig. 42(b) four-cell clock drawn and run: every cell period 2, the trains 101010 and 010101 in antiphase, as the caption states (chapter 23) |
 | `crossing_organ.py` | `paper/figs/fig-20-crossing-organ.png` | the Fig. 42(a) transcription as one complete frame, every cell outlined, with a cell-scale inset: 56 live cells, 10 excited in the transcription's own state, a1 reaching b1, b2 never reaching a2, and D8's internal in-degree 0 (chapter 23) |
+| `arm_head.py` | `paper/figs/fig-18-arm-head.png` | the two arm-head forms of Fig. 44 transcribed cell for cell, with their ports marked: 44(b) a 5 by 2 block fed at s and o from the left, 44(c) a 2 by 5 block fed at s' and o' from below, both checked quiescent with no drift over 40 steps; the annotation records chapter 24's correction to the earlier reading of 45(b) (chapter 24) |
 | `ant_exit_spiral.py` | `paper/figs/vn-ant-exit-spiral.png` | one run from a 50 per cent cloud of half-width 8, seed 20261214, at seven steps from 137 to 2597, with the flipped cell marked both ways (chapter 7; lag as chapter 32) |
 | `arm_advance_trace.py` | `paper/figs/vn-arm-advance-event-trace.png` | the arm's horizontal advance, 11101101110000 into s (Burks p. 274; chapter 24) |
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
@@ -48,6 +49,7 @@ python3 scripts/figures/colour_ladder.py
 python3 scripts/figures/onset_hist.py
 python3 scripts/figures/clear_bus.py
 python3 scripts/figures/clock_organ.py
+python3 scripts/figures/arm_head.py
 python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
 python3 scripts/figures/vertical_retreat_trace.py
