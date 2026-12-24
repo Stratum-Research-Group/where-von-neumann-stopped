@@ -29,9 +29,14 @@ REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 for sub in (("13-timedoubling-and-cu", "cu"), ("09-decoder-and-recognizer",)):
     sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", *sub))
 
+FIG_PX, DPI = (2040, 980), 200   # the canvas is fixed, in pixels, so its size is a check
+# matplotlib truncates inches times dpi, so half a pixel of slack makes the canvas exact
+FIG_W, FIG_H = (FIG_PX[0] + 0.5) / DPI, (FIG_PX[1] + 0.5) / DPI
+
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from PIL import Image
 from matplotlib.patches import Rectangle
 import cu4_repro_small as cu4
 import decoder
@@ -97,7 +102,7 @@ def run(sever_arm=False, sever_upstream=False, steps=160):
 
 
 def draw(fires, land, total):
-    fig, ax = plt.subplots(figsize=(10.2, 4.9), dpi=200)
+    fig, ax = plt.subplots(figsize=(FIG_W, FIG_H), dpi=DPI)
     ax.set_xlim(-13.0, 72)
     ax.set_ylim(3.05, 10.15)
     ax.axis("off")
@@ -163,7 +168,10 @@ def draw(fires, land, total):
              ha="center", fontsize=6.8, color=GREY)
     plt.subplots_adjust(left=0.135, right=0.995, top=0.975, bottom=0.175)
     out = os.path.join(REPO, "paper", "figs", "vn-handshake-event-trace.png")
-    fig.savefig(out, facecolor="white")
+    fig.savefig(out, facecolor="white", bbox_inches=None, pad_inches=0)
+    canvas = Image.open(out).size
+    want = FIG_PX
+    assert canvas == want, "canvas is %s, this figure is fixed at %s" % (canvas, want)
     print("\nwrote", os.path.relpath(out, REPO))
     return out
 
