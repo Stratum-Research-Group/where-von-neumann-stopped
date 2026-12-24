@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gatekit.pdfx import render
 from gatekit.gate import transcribe, run, read, close_rows
 
-BOX={'AND':(7,(1333,1392,3033,2709),20),'NOT':(7,(3574,1372,4784,2281),None),
+BOX={'AND':(7,(1333,1392,3033,2709),20),'NOT':(7,(3574,1372,4784,2281),11),
      'Copy':(8,(1334,3539,2745,4792),20),'Duplicate':(8,(3309,3541,4758,4490),13),
      'Cross':(8,(2009,5600,3962,6933),None)}
 HEAD={'N':0,'E':1,'S':2,'W':3}
