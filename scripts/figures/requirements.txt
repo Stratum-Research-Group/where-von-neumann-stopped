@@ -1,3 +1,5 @@
+# Python 3.13. numpy 2.2.6 has no Python 3.14 wheel, so this pin is only satisfiable on
+# Python 3.13 or below; on 3.14 pip builds numpy from source and fails in x86-simd-sort.
 # The toolchain the committed figures were drawn with.
 #
 # The PNGs in paper/figs are only reproducible under these versions: a different matplotlib
