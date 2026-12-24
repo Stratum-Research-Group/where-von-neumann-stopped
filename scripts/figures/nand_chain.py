@@ -263,6 +263,12 @@ if __name__ == "__main__":
     assert [(tuple(g), s) for _, _, g, s in rows] == PAPER, rows
     assert len(c["corridor"]) == 48 and c["corridor_steps"] == 92, (len(c["corridor"]),
                                                                    c["corridor_steps"])
+    assert c["and_p"]["entry"] == (0, 5), c["and_p"]["entry"]
+    assert (28, 5) in c["corridor"], "the corridor does not start at the AND's exit at (28,5)"
+    assert c["not_p"]["entry"] == (0, 27), c["not_p"]["entry"]
+    assert c["not_p"]["out"] == [(9, 33), (10, 33)], c["not_p"]["out"]
+    print("the caption's coordinates, read off the machine: entry %s, corridor from (28,5), NOT "
+          "entry %s, output %s" % (c["and_p"]["entry"], c["not_p"]["entry"], c["not_p"]["out"]))
     sec, sec_path, chain = second_route()
     print()
     print("the second route, read from %s:" % os.path.relpath(sec_path, REPO))

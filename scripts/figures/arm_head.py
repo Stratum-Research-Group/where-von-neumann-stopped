@@ -229,6 +229,13 @@ if __name__ == "__main__":
     m = measure()
     print("the arm head, Burks Fig. 44: %d cells in 44(b), %d in 44(c)"
           % (len(m["left"]), len(m["below"])))
+    for name, blk in (("44(b)", m["left"]), ("44(c)", m["below"])):
+        xs = {p[0] for p in blk}; ys = {p[1] for p in blk}
+        print("  %s is %d by %d" % (name, len(xs), len(ys)))
+        if name == "44(b)":
+            assert (len(xs), len(ys)) == (5, 2), (len(xs), len(ys))
+        else:
+            assert (len(xs), len(ys)) == (2, 5), (len(xs), len(ys))
     assert m["left_ok"] and m["below_ok"], "a head is not quiescent"
     print("both heads quiescent and stable over 40 steps: %s" % (m["left_ok"] and m["below_ok"]))
     cells = dict(m["left"]); cells.update(m["below"])
