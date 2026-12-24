@@ -52,6 +52,15 @@ python3 scripts/figures/injection_divergence.py
 Each prints the numbers the figure rests on, so a mismatch shows up in the console as well
 as in the image.
 
+## Checking a figure on another machine
+
+Each script's check reads its own PNG back and compares the cells with the run, and that check is
+meant to pass on any machine. Byte identity of the PNG is not: matplotlib writes its own version
+into a tEXt chunk, so the same drawing under a different matplotlib differs in the header even
+when every pixel matches. Compare decoded pixels instead, by loading both images, comparing the
+RGBA arrays and reporting the count of differing pixels; byte identity is a same-machine check and
+is what the figure commits here rely on.
+
 ## What the ablation means
 
 For each effect the script runs the stage again with only its first *k* bits and finds the
