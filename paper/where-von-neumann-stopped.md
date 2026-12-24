@@ -4714,7 +4714,9 @@ under a header that says steps to exit: the ant arrives at the exit cell one ste
 through it, so the archive's 123, 131 and 223 are arrivals and 124, 132 and 224 are the exit counts
 used in chapters 8, 9 and 36. Rebuilding the gate writes
 `results.json` and `gate_grids.json` byte identical to the archived copies, the same md5
-`5b7afa36ee9822f1b7708be17953cbf4` for the first. [measured]
+`5b7afa36ee9822f1b7708be17953cbf4` for the first. [measured] Neither file is in this repository,
+so the hash is a record of a comparison made against the 13 December archive rather than a check a
+reader can repeat from the tree; the gate's own numbers are the paragraph above, and those are.
 
 One line of the re-test was not made here. The comparison of 33 archived per-script logs, of which 30
 come back byte identical once runtime strings are normalised, needs every archive open at once and
