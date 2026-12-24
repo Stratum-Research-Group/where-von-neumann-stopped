@@ -83,10 +83,20 @@ run that produced it, then write the generator against that.
 descent corridor at zero columns of horizontal wrap, the redrawn 29-column right-to-left NOT, and
 its output read at (9,33) and (10,33), with rows 00 -> 1,1 at 553, 01 -> 1,1 at 553, 10 -> 1,1 at
 561 and 11 -> 0,0 at 441. `scripts/figures/nand_chain.py` rebuilds that circuit and reproduces all
-four rows and steps. The paper's 92 appears in that file only as `vs_left_wrap_corridor_steps`, a
-comparison against a route the tree never built, so its 292, 292, 300 and 364 belong to a
-construction that does not exist here. Figure 10 now draws the verified circuit and its caption
-says which route the numbers belong to.
+four rows and steps. Figure 10 now draws the verified circuit and its caption says which route the
+numbers belong to.
+
+**A withdrawn claim, recorded.** An earlier version of this entry, and the caption committed with
+Figure 10, said the paper's 292 route was never built and that its numbers belonged to a
+construction that does not exist here. That was wrong. The route is built and runs in the tree:
+`tests/vn29-constructor/12-e0-theorem-periods-copy-pairbank/repro/antmachine_pkg/antmachine.zip`
+carries `chain_verify.py`, which assembles the drawn AND at (0,0) and the drawn NOT at (0,21) on one
+grid, routes a 48-cell corridor by breadth-first search over ant-legal turn-only paths, and runs one
+continuous ant from (0,5) east. Run from that extraction it prints a 48 to-right-cell,
+93-path-cell corridor and, for 00, 01, 10 and 11, NAND at 292, 292, 300 and 364 with the output
+correct on all four rows. The 292 numbers are that run's. What the open-problems search could not
+find is a corridor confined to the exact 72-cell path chapter 9 describes in words, which is a
+narrower claim than the one this entry used to make.
 
 ### 4. Where a gate writes its answer: answered by measurement
 
@@ -113,5 +123,7 @@ deep, with the gates' cells fixed and the search confined to that route plus eve
 of it (222 cells), finds no corridor that delivers the ant to (0,27) heading east. Outside that
 envelope it finds one in two seconds: 38 cells, 80 steps, over the top of the second gate. Run as
 one machine that corridor leaves the NOT's output at (0,0) on all four cases, so arriving at the
-entry heading east is necessary and not sufficient. The paper's 92-step corridor therefore remains
-unbuilt and unmeasured; the figure does not depend on it any more.
+entry heading east is necessary and not sufficient for that body. The paper's 92-step corridor is a
+separate matter and it is built: see item 3's correction, where `chain_verify.py` walks it and reads
+NAND on all four rows. What stays open is the exact 72-cell path chapter 9 describes in words,
+which no search has walked.
