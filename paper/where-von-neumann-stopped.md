@@ -63,9 +63,14 @@
 18. The horizontal advance as an event trace.
 19. The arm head in both transcribed forms.
 20. The retreat on the same plan: clock, bit strip, one row per effect.
-21. CU as the book prints it.
-22. The onset distribution at every box size.
-23. One exit from the material, and the spiral after it.
+21. The vertical retreat, reconstructed to the 47 bits of p.277.
+22. CU as the book prints it.
+23. The onset distribution at every box size.
+24. One exit from the material, and the spiral after it.
+25. The emitter: the opcode carried in a pulser.
+26. The phase ring as a staircase, one row per cell.
+27. The handshake, and the done lane as a tap.
+28. The halt, and the tail that does not depend on the stop.
 
 
 
@@ -3684,16 +3689,35 @@ from the figure, 110111011, drops one of the four adjacent ones at the middle bo
 4 of 5, B1 ending T110, quiescent special-up, where the frame draws the quiescent special-right
 T100: the tenth bit is what lets B1's construction complete and settle. [measured]
 
+**Table 1.** The vertical advance of Fig. 46 as printed, measured. The printed string driven into the three cropped ports reaches 2 of 5 cells in frame (b) and 2 of 5 in frame (c); frame (b) is reached at 5 of 5 by 1,142 of 7,770 feeds with the string held in s' and o; frame (c) is not reachable from those ports at all, 46,620 runs over both classes at all three topping out at 3 of 5 with A1 and B1 unmoved. The feed that reaches it carries 1101111011 delivered special at (-1,0) or (0,-1), 5 of 5 either way, ending A1 T100, B1 T100, A2 T010, B2 T010, B3 T010. [measured]
+
+| drive | frame (b) | frame (c) |
+|---|---|---|
+| the printed string, three cropped ports | 2 of 5 | 2 of 5 |
+| best of 7,770 feeds, string held in s' and o | 5 of 5 | not reachable |
+| 46,620 runs, both classes, all three ports | — | 3 of 5, A1 and B1 unmoved |
+| 1101111011 special at (-1,0) or (0,-1) | 5 of 5 | 5 of 5 |
+| 1101111011 driven ordinary | — | 3 of 5 |
+| 110111011, the figure's own string | — | 4 of 5, B1 ends T110 |
+
+Source: Fig. 46(b) and (c); `scripts/figures/vadv_divergence.py` prints every row, and `docs/fig46-vertical-advance-divergence.md` has the cells and steps behind them.
+
 
 ## What is not started
 
-The retreats of Figures 47 and 48, the construction of 7 and 8, the crossing organ run. None of
-them is half-written; the run stopped clean at its limit.
+The construction of 7 and 8, and the crossing organ run. Neither is half-written; the run stopped
+clean at its limit. The retreats of Figures 47 and 48 are no longer among them: both are typed in
+from their printed frames, driven from the printed sequences and compared cell for cell at every
+stage, and both take gamma and delta over all 100 quiescent pairs, quiet forty steps after the
+retreat, with the negative controls on the earlier readings recorded. [measured]
 
 
 
 <figure><img src="figs/fig-18-arm-head.png" alt="figs/fig-18-arm-head.png">
 <figcaption><strong>Figure 19.</strong> 44(b) and 44(c) cell for cell with their ports marked, and the correction to the earlier reading annotated beside them. ["The two arm-head forms transcribed from Fig. 44, drawn cell for cell from the transcription's own account: 44(b) a 5 by 2 block with row 1 all special-right and row 2 four ordinary-right with an ordinary-up in the fifth column, fed at s and o from the left; 44(c) a 2 by 5 block with row 1 both special-right and special-up in the fourth column below, fed at s' and o' from below. Blue special-right, tan ordinary-right, green special-up, lilac ordinary-up. The annotation records the correction chapter 24 makes to the earlier reading of 45(b): C2 turns out special-left and B2 ordinary-right, which is what the printed stimulus sequence forced. A reading, not a run: the head is checked quiescent, the advance is reproduced separately. [measured for quiescence]"] <span class="src">Source: chapter 24; arm.py transcription of Burks Fig. 44 at 600 dpi, message 1a276288e103440f.</span></figcaption></figure>
+
+<figure><img src="figs/vn-vertical-retreat-event-trace.png" alt="figs/vn-vertical-retreat-event-trace.png">
+<figcaption><strong>Figure 20.</strong> The arm's vertical retreat: four stages into o' and s, 47 bits, 38 base plus 4 for gamma = C00 and 5 for delta = T000, which is p.277's length; 111 steps, nine changes, every frame 5 of 5, quiet for forty more. The reading is the one Fig. 44(c) draws, A2 special-up with the two arrows read as special: on the earlier 600-dpi reading, A2 ordinary and the same arrows single, stage (c) scores 1 of 5 with A1 and B1 unmoved, and the script prints both. Each of the nine changes is timed by nothing: flipping any bit up to and including its own prefix loses it, and it is the prefix that lands it. [measured] <span class="src">Source: Fig. 44(c)'s vertical stem; script scripts/figures/vertical_retreat_trace.py, which prints the frames, the bit-length audit and the per-change ablation.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -3757,7 +3781,7 @@ example on p.275 decodes as 1 + 1011 + 1 + 1111 = 1101111111. [proven] from the 
 [measured] as a run.
 
 <figure><img src="figs/vn-retreat-event-trace.png" alt="figs/vn-retreat-event-trace.png">
-<figcaption><strong>Figure 20.</strong> The retreat on the same plan: clock, bit strip, one row per effect, a connector from the bit that delivers it. Every connector is ablated in scripts/figures/retreat_trace.py, and each effect fails when the bit its line is drawn from is removed. <span class="src">Source: own run of the retreat on the 1200-dpi transcription of Fig. 47.</span></figcaption></figure>
+<figcaption><strong>Figure 21.</strong> The retreat on the same plan: clock, bit strip, one row per effect, a connector from the bit that delivers it. Every connector is ablated in scripts/figures/retreat_trace.py, and each effect fails when the bit its line is drawn from is removed. <span class="src">Source: own run of the retreat on the 1200-dpi transcription of Fig. 47.</span></figcaption></figure>
 
 ## What this changes
 
@@ -3799,7 +3823,17 @@ the construction protocol and not the description language.
 The pulse is the case that has to be stated carefully. A configuration containing an excited cell is not
 impossible, because a running loop holds one indefinitely, which is the pulser. What construction
 cannot do is produce one. A configuration that needs a pulse is built quiescent and then started, and
-that is what Fig. 49's starting stimulus is for. The class of buildable configurations is therefore
+that is what Fig. 49's starting stimulus is for.
+
+**Table 2.** The starting-stimulus injection of Fig. 49 as printed, measured. The mixed-class reading the figure invites delivers no pulse and leaves (-1,4) at T120; both class-consistent drives deliver one pulse at t = 22 and restore the tip, so what fails is the class reading and not the block. [measured]
+
+| drive | pulses delivered | tip after the run |
+|---|---|---|
+| mixed classes, as the figure reads | none | (-1,4) left at T120 |
+| ordinary into ordinary | one, at t = 22 | restored |
+| special into special | one, at t = 22 | restored |
+
+Source: Fig. 49; `scripts/figures/injection_divergence.py` prints the three runs, and `docs/fig49-injection-divergence.md` has the cells. The class of buildable configurations is therefore
 the configurations over the ten quiescent states.
 
 ## What this chapter does not establish
@@ -4029,7 +4063,7 @@ been fixed, and no result should be cited from it.
 
 
 <figure><img src="figs/fig-17-cu-blocks.png" alt="figs/fig-17-cu-blocks.png">
-<figcaption><strong>Figure 21.</strong> CU as the book gives it, a block diagram with four PP(1) stores and the delay blocks, drawn as a schematic because the book prints no cell layout for it. The shading separates what the book prints as blocks from what this paper reconstructs. It is a block diagram and not a cell drawing, and it shows no count. [open] <span class="src">Source: chapters 25 and 26; Burks pp.281-285 for the stores and delays.</span></figcaption></figure>
+<figcaption><strong>Figure 22.</strong> CU as the book gives it, a block diagram with four PP(1) stores and the delay blocks, drawn as a schematic because the book prints no cell layout for it. The shading separates what the book prints as blocks from what this paper reconstructs. It is a block diagram and not a cell drawing, and it shows no count. [open] <span class="src">Source: chapters 25 and 26; Burks pp.281-285 for the stores and delays.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -4202,7 +4236,7 @@ chapter 31 reports the one that looked like it did, and why it was size inferenc
 
 
 <figure><img src="figs/fig-20-onset-hist.png" alt="figs/fig-20-onset-hist.png">
-<figcaption><strong>Figure 22.</strong> Counts against onset on log axes for two colours at k = 1 to 5, exhaustive at each size. The onset distribution for two colours at each box size k = 1 to 5, exhaustive over each box, counts against onset on log axes. The k = 5 curve is the 33,554,432-configuration census. What it does not show is the large-cloud tail, which no census reaches. <span class="src">Source: onset_hist_n2_k1..4.csv in the onset reference repository, message 1a2761be477cfd69, and the k = 5 census histogram of message 1a276517c7a00cea.</span></figcaption></figure>
+<figcaption><strong>Figure 23.</strong> Counts against onset on log axes for two colours at k = 1 to 5, exhaustive at each size. The onset distribution for two colours at each box size k = 1 to 5, exhaustive over each box, counts against onset on log axes. The k = 5 curve is the 33,554,432-configuration census. What it does not show is the large-cloud tail, which no census reaches. <span class="src">Source: onset_hist_n2_k1..4.csv in the onset reference repository, message 1a2761be477cfd69, and the k = 5 census histogram of message 1a276517c7a00cea.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -4593,7 +4627,7 @@ permanence, and chapter 21 says what it does certify instead.
 
 
 <figure><img src="figs/vn-ant-exit-spiral.png" alt="figs/vn-ant-exit-spiral.png">
-<figcaption><strong>Figure 23.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled at seven steps from 137 to 2597, not consecutive; the step numbers give the intervals. The ant first steps outside the cloud's square at step 49, so every panel here begins well after the material is first left behind. Red is the cell flipped in that step, filled where the flip turns it black and ringed where it turns it white, so all seven panels are marked. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_exit_spiral.py, which builds the cloud the seed names (the 17 by 17 square, cells in x-major order, black where the draw falls below 0.5, 156 cells), measures the step at which the ant first steps outside the square (49), draws the seven panels, and reads its own PNG back and compares all 8,092 cells with the run.</span></figcaption></figure>
+<figcaption><strong>Figure 24.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled at seven steps from 137 to 2597, not consecutive; the step numbers give the intervals. The ant first steps outside the cloud's square at step 49, so every panel here begins well after the material is first left behind. Red is the cell flipped in that step, filled where the flip turns it black and ringed where it turns it white, so all seven panels are marked. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_exit_spiral.py, which builds the cloud the seed names (the 17 by 17 square, cells in x-major order, black where the draw falls below 0.5, 156 cells), measures the step at which the ant first steps outside the square (49), draws the seven panels, and reads its own PNG back and compares all 8,092 cells with the run.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -5438,20 +5472,32 @@ sequence, and the pulser is the organ of chapter 23. What the ROM had to satisfy
 reaches the arm, and reaches it through the sequencer's port rather than by any other path; the sever
 in `SEQUENCER-ARM` above is that test. [measured]
 
+<figure><img src="figs/vn-cu-emitter-event-trace.png" alt="figs/vn-cu-emitter-event-trace.png">
+<figcaption><strong>Figure 25.</strong> The control unit's emitter driving the arm: the nineteen-bit v_adv opcode carried as a pulse pattern on the grid, emitted at the port over steps 42 to 60, landing (50,11) T100 to T010 at t = 50, (49,11) U to T020 at t = 55, (49,10) U to T030 at t = 60 and (50,10) T100 to T110 at t = 66. Prefix truncation gives the bit each effect starts from, 6, 10, 13 and 17 of 19. Single-bit flips separate gated from timed: the first three are lost by flipping any bit up to their own, the fourth is lost by all nineteen, so no bit gates it and the train's tail times it. Dropping a bit starts the pattern two steps earlier, which is the pulser's own cadence and not a fixed gate delay. [measured] <span class="src">Source: SEQUENCER-ARM; script scripts/figures/cu_emitter_trace.py, which prints the landings, the prefix test, the flips and the latency table.</span></figcaption></figure>
+
 The phase ring. Reading a stored sequence at a fixed rate needs a clock whose phase is unambiguous.
 `PHASE-RING-ROM-8` checks an eight-phase one-hot ring over seventy-two ticks: one hot cell at every
 tick, at most one tap active per tick, and a strict order over the eight taps, three full cycles
 over, with a two-hot ring caught at the first tick (2 of 2, `1638612`). [measured]
+
+<figure><img src="figs/vn-phase-ring-staircase.png" alt="figs/vn-phase-ring-staircase.png">
+<figcaption><strong>Figure 26.</strong> The eight-phase one-hot ring that clocks the ROM, as a staircase, one row per ring cell with a marker at every tick that cell is hot, which is the form its claim needs: the hot cell advances one ring cell per tick and the eight taps sit every third cell, at ring cells 0, 3, 6, 9, 12, 15, 18 and 21, so a tap fires every three ticks, one lap is 24 ticks and the seventy-two ticks are three laps. Over those ticks exactly one cell is hot at every tick, at most one tap fires per tick, and the taps run 1 to 7 then 0 three times over. The greyed row is the control, a ring with two cells hot caught at the first tick. [measured] <span class="src">Source: PHASE-RING-ROM-8; script scripts/figures/phase_ring_staircase.py, and scripts/figures/README.md says why this figure is not an event trace.</span></figcaption></figure>
 
 The handshake. The controller must not advance until the arm has finished, and the arm must not be
 driven mid-operation. The done signal fans out to ten cells; severing the arm leaves the arm head
 unmoved with the done line still populated, and severing upstream empties the done line
 (`OP-DONE-HEAD-ADVANCE`, 4 of 4, `226d641`). [measured]
 
+<figure><img src="figs/vn-handshake-event-trace.png" alt="figs/vn-handshake-event-trace.png">
+<figcaption><strong>Figure 27.</strong> The handshake: one emitted train split to the arm port and to the op-done lane. The split's own input fires at steps 43, 44, 48, 49, 52, 53, 55, 57, 58 and 59; both lanes carry ten pulses at 44, 45, 49, 50, 53, 54, 56, 58, 59 and 60, and the lane's far end runs one step behind. Severing the arm leaves the lane with all ten pulses at the same steps and the head at U, U; cutting the split's input empties the lane. That is what makes done a tap on the emission and not a report from the arm. [measured] <span class="src">Source: OP-DONE-HEAD-ADVANCE; script scripts/figures/handshake_trace.py, which prints both severs.</span></figcaption></figure>
+
 The halt. A machine that stops issuing pulses is not a machine that has stopped. `HALT` separates the
 two: with the stop issued, PP(1) runs a nineteen-pulse tail, reaches quiescence at t = 82 and leaves
 0 excited cells; without it the tail runs to eighty pulses, never quiets, and leaves 6 excited (2 of
 2, `19677c6`). [measured]
+
+<figure><img src="figs/vn-halt-event-trace.png" alt="figs/vn-halt-event-trace.png">
+<figcaption><strong>Figure 28.</strong> The halt: PP(1) stopped at t = 60, the nineteen-pulse tail running to its last pulse at t = 78, quiescent at t = 82 with no excited cell, against the same machine with no stop, which runs 121 pulses by t = 140, never quiets and leaves six cells excited. The tail does not depend on when the stop lands: stopping at any of t = 20, 30, 40, 50, 60, 70, 80, 90 or 100 gives nineteen pulses and quiescence twenty-two steps later. [measured] <span class="src">Source: HALT; script scripts/figures/halt_trace.py, which prints the sweep over the stop time.</span></figcaption></figure>
 
 Each of those is a claim about a part. None of them is a claim about the machine.
 
