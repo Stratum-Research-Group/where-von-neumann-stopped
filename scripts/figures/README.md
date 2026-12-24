@@ -1,22 +1,24 @@
 # Figure sources
 
-Two scripts, each self-contained: it runs the operation from the 29-state rule in
-`tests/vn29-constructor/01-stage2-figure-fidelity/vn29.py`, prints the prefix-truncation
-ablation that backs every connector in the figure, and writes the PNG into `paper/figs/`.
+Each script is self-contained: it runs the operation from the 29-state rule in
+`tests/vn29-constructor/01-stage2-figure-fidelity/vn29.py`, prints the numbers the figure
+rests on, and writes the PNG into `paper/figs/`.
 
 | script | figure | operation |
 | --- | --- | --- |
 | `arm_advance_trace.py` | `paper/figs/vn-arm-advance-event-trace.png` | the arm's horizontal advance, 11101101110000 into s (Burks p. 274; chapter 24) |
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
+| `vadv_divergence.py` | none, see `docs/fig46-vertical-advance-divergence.md` | the vertical advance as printed (Burks Fig. 46; chapter 24): 2 of 5 from the printed port, so a record and not a trace |
 
-Run either from the repo root:
+Run any of them from the repo root:
 
 ```bash
 python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
+python3 scripts/figures/vadv_divergence.py
 ```
 
-Both print the numbers the figures rest on, so a mismatch shows up in the console as well
+Each prints the numbers the figure rests on, so a mismatch shows up in the console as well
 as in the image.
 
 ## What the ablation means
@@ -34,3 +36,12 @@ Two readings the figures depend on:
 - **The retreat** runs on Fig. 47(a) at the 1200-dpi reading: three cells in row 1, two in
   row 2, the row-two block offset one column right, so its cells sit under B1 and C1. The
   row offset is what the figure carries and what the earlier aligned reading lost.
+
+## Operations with no figure
+
+Where the printed block does not reach its printed frames, the deliverable is the run and not
+a drawing, because a trace would have to show a drive the figure does not print:
+
+- **The vertical advance (Fig. 46).** 2 of 5 driven into the port chapter 24 names, and stage
+  (c) cannot be reached from the three cropped ports at all. `docs/fig46-vertical-advance-divergence.md`
+  has the cells, the steps and the smallest change of the drive that reaches each frame.
