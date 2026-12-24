@@ -9,6 +9,7 @@ rests on, and writes the PNG into `paper/figs/`.
 | `arm_advance_trace.py` | `paper/figs/vn-arm-advance-event-trace.png` | the arm's horizontal advance, 11101101110000 into s (Burks p. 274; chapter 24) |
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
 | `vertical_retreat_trace.py` | `paper/figs/vn-vertical-retreat-event-trace.png` | the arm's vertical retreat with gamma and delta, four stages reconstructed to p. 277's length of 47 (Burks p. 277; chapter 24) |
+| `cu_emitter_trace.py` | `paper/figs/vn-cu-emitter-event-trace.png` | the control unit's emitter driving the arm: the 19-bit v_adv opcode carried in a pulser, one seed pulse, no host writes after t = 0 (chapter 37) |
 | `vadv_divergence.py` | none, see `docs/fig46-vertical-advance-divergence.md` | the vertical advance as printed (Burks Fig. 46; chapter 24): 2 of 5 from the printed port, so a record and not a trace |
 | `injection_divergence.py` | none, see `docs/fig49-injection-divergence.md` | the starting-stimulus injection (Burks Fig. 49; chapter 24): the mixed-class reading delivers no pulse, so a record and not a trace |
 
@@ -18,6 +19,7 @@ Run any of them from the repo root:
 python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
 python3 scripts/figures/vertical_retreat_trace.py
+python3 scripts/figures/cu_emitter_trace.py
 python3 scripts/figures/vadv_divergence.py
 python3 scripts/figures/injection_divergence.py
 ```
@@ -40,6 +42,14 @@ Two readings the figures depend on:
 - **The retreat** runs on Fig. 47(a) at the 1200-dpi reading: three cells in row 1, two in
   row 2, the row-two block offset one column right, so its cells sit under B1 and C1. The
   row offset is what the figure carries and what the earlier aligned reading lost.
+- **The emitter** is `SEQUENCER-ARM` from `tests/vn29-constructor/153-crossover/`. Its pattern is
+  a ROM: the pulser carries the opcode sequence, so the same nineteen bits are the drive and
+  the program. Two of its four effects are gated by a bit and two are not. `(50,11)` to T010 is
+  gated by bit 6, `(49,11)` to T020 by bit 10, `(49,10)` to T030 by bit 13; `(50,10)` to T110 is
+  gated by nothing, since every one of the nineteen flips loses it while a seventeen-bit prefix
+  still lands it, so it is timed by the train's tail and the figure says so. The delay after a
+  bit is the pulser's own and not a fixed gate delay: the pattern is two steps faster to start
+  for every bit it does not carry, which the script prints as a table.
 - **The vertical retreat** runs on Fig. 44(c)'s vertical stem: A2 special-up, as the figure
   draws the left column, and stage (c)'s two arrows read as special. The earlier 600-dpi
   reading, A2 ordinary and the same arrows read as single, leaves A1 and B1 unmoved and
