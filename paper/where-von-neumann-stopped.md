@@ -394,9 +394,12 @@ The reverse process kills, and killing dominates reception, which was V4. [measu
 an unexcitable region a barrier rather than a slow wire, and it is why a machine can be confined
 by structure rather than by distance.
 
-The unexcitable state is stable and a lone pulse cannot excite it, V1, and a four-cell loop
-circulates a pulse with measured period 4, V5. [measured] Both are needed: the first for
-barriers, the second for anything that has to repeat.
+The unexcitable state is stable and a lone pulse cannot excite it, V1, and a four-cell ring of
+ordinary cells circulates a pulse with measured period 4, V5. [measured] That ring carries no
+confluent. A loop costs one step per cell of its perimeter, plus one more for each confluent it
+holds, so the four-cell ring, perimeter 4 and no confluent, runs at 4, and the 13 by 7 ring of
+chapter 3, perimeter 36 and one confluent, runs at 37. Both are needed: the first for barriers,
+the second for anything that has to repeat.
 
 ## What this chapter does not establish
 

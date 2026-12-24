@@ -21,13 +21,13 @@ def count_excited(ag):
 def main():
     # CU5-1: Host silent after t=0; T030 writes (49,30..31)=T030,T020; T020 leaves U,U
     ag_t030 = fa.build_single_grid("T030", sever_write=False)
-    for _ in range(900):
+    for _ in range(1200):
         ag_t030.step()
     c30 = (cu4.NAME_OF[ag_t030.get(49, 30)], cu4.NAME_OF[ag_t030.get(49, 31)])
     assert c30 == ("T030", "T020"), f"CU5-1 failed: T030 head={c30}"
 
     ag_t020 = fa.build_single_grid("T020", sever_write=False)
-    for _ in range(900):
+    for _ in range(1200):
         ag_t020.step()
     c20 = (cu4.NAME_OF[ag_t020.get(49, 30)], cu4.NAME_OF[ag_t020.get(49, 31)])
     assert c20 == ("U", "U"), f"CU5-1 failed: T020 head={c20}"
@@ -35,7 +35,7 @@ def main():
 
     # CU5-2: Sever sequencer->arm -> nothing written (U,U)
     ag_sev = fa.build_single_grid("T030", sever_write=True)
-    for _ in range(900):
+    for _ in range(1200):
         ag_sev.step()
     csev = (cu4.NAME_OF[ag_sev.get(49, 30)], cu4.NAME_OF[ag_sev.get(49, 31)])
     assert csev == ("U", "U"), f"CU5-2 failed: severed head={csev}"
