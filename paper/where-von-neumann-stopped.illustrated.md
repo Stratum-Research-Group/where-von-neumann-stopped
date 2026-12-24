@@ -2531,8 +2531,8 @@ measures what a visit costs it, and the answer is why it cannot be used as a cha
 
 
 
-<figure><img src="figs/fig-highway-readset.png" alt="figs/fig-highway-readset.png">
-<figcaption><strong>Figure 13.</strong> The highway after 20,000 steps with the cells read in one 104-step period outlined (41 cells at this phase). The orbit is 104 steps with drift (-2,-2), 58 right turns and 46 left; the read set count runs 38 to 53 across the 104 phases and the swept width is 10.000000 cells at every phase (chapter 20). <span class="src">Source: own run; counts as chapter 20; script figs/make_ant_figs.py.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-highway-readset.png" alt="figs/vn-ant-highway-readset.png">
+<figcaption><strong>Figure 13.</strong> The highway after 20,000 steps with the cells read in one 104-step period outlined in blue (41 cells at this phase), and the ant as the filled blue cell. The orbit is 104 steps with drift (-2,-2), 58 right turns and 46 left; the read set count runs 38 to 53 across the 104 phases and the swept width is 10.000000 cells at every phase (chapter 20). <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_highway_readset.py, which measures the 41 cells, the 38-to-53 range, the drift and the 58 and 46 turns before it draws, and then reads its own PNG back and compares all 8,649 cells of the window with the run.</span></figcaption></figure>
 
 ## Reproduction
 
