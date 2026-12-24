@@ -92,7 +92,7 @@ def draw(m):
     rows = [p[0] for p in cells]
     cols = [p[1] for p in cells]
     r0, r1, c0, c1 = min(rows), max(rows), min(cols), max(cols)
-    fig = plt.figure(figsize=(12.0, 3.6), dpi=200)
+    fig = plt.figure(figsize=(12.0, 3.6), dpi=400)
     ax = fig.add_axes([0.035, 0.12, 0.93, 0.80])
     ax.set_xlim(c0 - 1, c1 + 1)
     ax.set_ylim(r1 + 1, r0 - 1)
@@ -106,12 +106,12 @@ def draw(m):
     for (r, c), state in cells.items():
         confluent = vn29.is_C(state)
         ax.add_patch(Rectangle((c - 0.5, r - 0.5), 1, 1, facecolor=CONFLUENT if confluent
-                               else ORDINARY, edgecolor=EDGE, linewidth=0.25, zorder=1))
+                               else ORDINARY, edgecolor=EDGE, linewidth=0.4, zorder=1))
         t = first[(r, c)]
         if t is not None:
-            ax.text(c, r, str(t), fontsize=3.4, color=INK, ha="center", va="center", zorder=3)
+            ax.text(c, r, str(t), fontsize=6.4, color=INK, ha="center", va="center", zorder=3)
     ax.set_title("the three-stage counter, every number the step that cell is first excited",
-                 fontsize=7.5, color=INK, pad=4)
+                 fontsize=11, color=INK, pad=6)
     out = os.path.join(REPO, "paper", "figs", "fig23-clear-bus.png")
     fig.savefig(out, facecolor="white")
     box = ax.get_window_extent().bounds
