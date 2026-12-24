@@ -46,11 +46,11 @@
 ## Figures
 
 1. The programme in one page, and where each part sits.
-2. The first eight steps, one panel per step.
+2. The first eight steps, one panel per step, with both directions of the flip marked.
 3. The two state spaces side by side.
 4. The ladder's maxima.
 5. The first forty steps, sampled.
-6. The transient and the moment the road locks in.
+6. The transient and the road, at step 9,900 and at step 12,000.
 7. The machine of this part, block by block.
 8. AND as drawn, cell for cell.
 9. NOT as drawn, cell for cell.
@@ -286,8 +286,8 @@ classes; chapter 7 gives Langton's rule and the conventions that decide its beha
 
 
 
-<figure><img src="figs/fig-ant-8steps.png" alt="figs/fig-ant-8steps.png">
-<figcaption><strong>Figure 2.</strong> The first eight steps of Langton's ant from an empty plane, one panel per step, consecutive. Red marks the cell flipped in that step, black a cell flipped earlier, blue square and arrow the ant and its heading. Panels span the same window and the same scale. <span class="src">Source: own run of the rule as stated in chapter 7 (right on white, left on black); script figs/make_ant_figs.py.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-step-frames.png" alt="figs/vn-ant-step-frames.png">
+<figcaption><strong>Figure 2.</strong> The first eight steps of Langton's ant from an empty plane, one panel per step, consecutive. Red is the cell flipped in that step: filled where the flip turns it black, ringed where the flip turns it white, so every step's flip is marked in both directions. Black is a cell flipped earlier, and the blue square and arrow are the ant and its heading. The panels share one window of five cells square and one scale. <span class="src">Source: own run of the rule as stated in chapter 7 (right on white, left on black), from checker/lib/ant.py; script scripts/figures/ant_step_frames.py, which reads its own PNG back and compares all eight panels with the run.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -1039,8 +1039,8 @@ chapters can rely on them without repeating the citations.
 <figcaption><strong>Figure 5.</strong> Steps 0 to 40 of the same run, sampled every 5 steps (not consecutive). The pattern grows but no diagonal exists yet: the periodic road does not begin until about step 9,978, counting from the first periodic step; 9,977 in the turn trace (chapter 27). <span class="src">Source: own run, rule as chapter 7; script figs/make_ant_figs.py.</span></figcaption></figure>
 
 
-<figure><img src="figs/fig-transient.png" alt="figs/fig-transient.png">
-<figcaption><strong>Figure 6.</strong> The transient and the lock-in, sampled at steps 9,400, 9,700, 9,900, 9,978, 10,060, 10,300 and 10,600, so the interval between panels is not constant and the jump from 9,900 to 9,978 is 78 steps, not one. Step 9,978 is the empty-grid onset the paper uses, counted from the first periodic step; chapter 5's turn trace counts the same onset as 9,977. Red is the cell flipped in that panel, black a cell flipped earlier, blue the ant and its heading. <span class="src">Source: own run of the rule as stated in chapter 7; onset as chapter 27.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-transition-frames.png" alt="figs/vn-ant-transition-frames.png">
+<figcaption><strong>Figure 6.</strong> The transient and the road, the same run at step 9,900 and at step 12,000. Red is the ant's path over the last 104 steps, blue its path over the 104 before them, both at their true positions in one window and at one scale. At 12,000 the blue path is the red one carried two cells along each axis, which is the road; at 9,900 no single shift carries one onto the other. The onset on the turn trace is 9,977, chapter 7's number, and the second panel is two thousand steps past it, which is why the road is long enough there to see. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_transition_frames.py, which measures the two paths and the onset and prints both.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -3558,22 +3558,34 @@ over the same twenty-one organs plus the figures CU itself depends on. [measured
 
 | class | what it means | figures | count |
 | --- | --- | --- | --- |
-| wrong | the printed cells are inconsistent with the printed transition rule, so the figure cannot be executed as drawn | 47(a) to 47(b) | 1 |
+| wrong | the printed cells are inconsistent with the printed transition rule, so the figure cannot be executed as drawn | none | 0 |
 | schematic | drawn as labelled blocks, not cells, so a cell-level version is a design of ours | 37, 39, 40, 41, 53, and 50 not to scale | 5 |
 | mid-operation | cells are drawn, but the figure begins with pulses already in flight, so there is no quiescent state to test from | 42(a) | 1 |
 | prose-only schedule | the pulse sequence is printed in the text or a table rather than in the figure | p.274, p.275 twice, p.281, pp.283-285 | 5 places |
 
-The other ten figures are sound: three transcribe as printed (Figs 12, 42(b) and 44(b)/(c)) and seven
-are parametric with ellipses (Figs 15-30), where the figure fixes the shape and the book deliberately
-leaves k and u to the designer. Parametric is not an obstacle in the same sense: nothing is missing.
+The other eleven figures are sound: four transcribe as printed (Figs 12, 42(b), 44(b)/(c) and 47) and
+seven are parametric with ellipses (Figs 15-30), where the figure fixes the shape and the book
+deliberately leaves k and u to the designer. Parametric is not an obstacle in the same sense: nothing is missing.
 
-The wrong one is worth stating precisely because it is the only one. Fig. 47(a) cannot reach 47(b)
-under the rule: C1 must go from special-right to special-down, that requires destroying a special
-cell, only a special stimulus can destroy one, the only cell pointing at C1 is B1, and B1 is special
-in (a), so its pulse changes C1 to T100 or T101 and never to special-down. B1 becomes ordinary only
-at frame (d), and an exhaustive search of the rule gives two outcomes and no path. The prose settles
-that the five frames are one operation in order, the arrows were re-read at 900 dpi and B1 does point
-right, so the likely error is a state letter. [measured]
+Nothing falls in the first class now, and Fig. 47 is worth the sentence because it was the only one. It
+was counted wrong on a reading that put row two under A1 and B1. The row-two block is offset one
+column right, so its cells sit under B1 and C1, and B2 is an ordinary-up cell directly below C1. The
+old argument also had the rule backwards. A pulse destroys the cell of the opposite class and excites
+the cell of its own, measured one step at a time with a single excited neighbour to the west:
+
+| cell | ordinary pulse | special pulse |
+| --- | --- | --- |
+| T000 | T001 | U |
+| T010 | T011 | U |
+| T030 | T031 | U |
+| T100 | U | T101 |
+| T130 | U | T131 |
+| C00 | C01 | U |
+
+So B2 firing upward is exactly the stimulus that kills C1, and the printed string says as much: U,
+then down-special, 11110. Driven from o' below B2, 47(a) reaches 47(b) 5 of 5, and the three stages
+after it follow, so the five frames are one operation in order. The error was in the reading, not in
+the book. [measured]
 
 The mid-operation one is Fig. 42(a), the crossing organ: transcribed cell for cell as an 8 by 8 with
 56 occupied cells and ports a1, b2, a2 and b_j, it is not initially quiescent, with four cells and two
