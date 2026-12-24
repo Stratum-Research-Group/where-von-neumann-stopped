@@ -61,23 +61,36 @@ The first two are prose about paths. The other five are inside recorded output: 
 historical artifact, and rewriting a path in it would be falsifying the record. Code paths are all
 built from the file's own location, which is what the 152-path fix did, and that count is unchanged.
 
-## Figures 8 and 9: the digitisation and the library disagree at eight cells
+## Figures 8 and 9: eight cells of the digitisation are corrected, by a run
 
-**What is now backed.** `scripts/figures/gate_grids.py` draws both gates from `antlib.GATES` in the
+**What is backed.** `scripts/figures/gate_grids.py` draws both gates from `antlib.GATES` in the
 committed palette, checks its own PNG cell for cell, and compares every cell with the committed
 digitisation, which is kept at
 `tests/vn29-constructor/01-stage2-figure-fidelity/gate_transcriptions/`. The direction colouring is
 reproducible and checked. The hatched breaks and the 600 dpi remain provenance with no artifact in the
-tree; the captions keep that claim on the author's word.
+tree, and the captions keep that claim on the author's word.
 
-**What it found.** Four cells per gate disagree, and they are the output register's cells. In the AND,
-rows 20 and 21 at columns 9 and 10: the digitisation has blue above tan, the library tan above blue.
-In the NOT, rows 11 and 12 at the same columns, the same swap. The figures draw the library and the
-reference copy keeps the digitisation; neither was adjusted.
+**The eight cells.** Four per gate, and they are the output register's cells. In the AND, rows 20 and
+21 at columns 9 and 10: the digitisation has blue above tan, the library tan above blue. In the NOT,
+rows 11 and 12 at the same two columns, the same swap.
 
-**What would close it.** The author's word on which reading the figures should carry at those eight
-cells, and a one-line change to the captions' phrase "coloured by the arrow direction the digitiser
-recorded" if the drawing is to stay the library's.
+**What settles them, and it is a run, not a preference.** `gate_grids.py` builds each gate from the
+digitisation's reading, flipping those four cells, and runs every input under `antlib` beside the
+library's body:
+
+    AND, library:       124, 124, 132, 224 steps, outputs (0,0), (0,0), (0,0), (1,1)
+    AND, digitisation:  124, 124, 132, no exit on 11, 200,000 steps
+    NOT, library:       76, 48 steps, outputs (1,1), (0,0)
+    NOT, digitisation:  144, 48 steps, input 0 reads (0,0), which is the wrong answer
+
+So the digitisation misread the output register in both gates, the same swap in each, and the
+library's body is the corrected one. The script asserts both halves of that on every run: the
+library's step counts are the paper's, and the digitisation's reading fails to compute.
+
+**What is drawn.** The figure draws the corrected body. The reference copies keep the digitisation as
+it was, so the correction is visible rather than silent. What is still open is a clause in the
+captions: their phrase "coloured by the arrow direction the digitiser recorded" is now true of the
+drawing except at those eight cells, and the author's wording for that is what closes it.
 
 ## A caption number that a run does not reproduce
 

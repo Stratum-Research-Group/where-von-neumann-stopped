@@ -25,8 +25,8 @@ here, not passing.
 | 5 forty steps | `ant_forty_steps.py` measures the longest run (four, and three at step 40); 9,978 is the ladder's, 9,977 is chapter 27's printed onset | tested by run and printed number |
 | 6 transient and road | `ant_transition_frames.py` measures both paths and the shift between them | tested by run |
 | 7 the machine | `arch_machine.py` checks blocks and arrows; the counts are chapter 8's and chapter 9's | tested by printed number |
-| 8 AND | `gate_grids.py` draws it from `antlib.GATES`, checks its own cells, and compares every cell against the committed digitisation: 4 cells disagree, below | direction reproducible, digitisation differs at 4 cells |
-| 9 NOT | same, and the same 4-cell pattern | direction reproducible, digitisation differs at 4 cells |
+| 8 AND | `gate_grids.py` draws it from `antlib.GATES`, checks its own cells, and compares every cell against the committed digitisation; the 4 cells that differ are settled by a run, below | direction reproducible, 4 cells corrected |
+| 9 NOT | same, and the same 4-cell pattern, settled by the same run | direction reproducible, 4 cells corrected |
 | 10 the chain | `nand_chain.py` runs the chain and prints 292/292/300/364; it now also prints the entry (0,5), the corridor from (28,5), the NOT entry (0,27) and the output (9,33),(10,33), which the caption states | tested by run |
 | 11 the tapes | `arch_tapes.py` checks blocks and arrows; the claims are chapter 17's and 20's | tested by construction and printed number |
 | 12 tree against merge | no generator: the colour and merge packages are not in the tree | untestable, blocked |
@@ -68,13 +68,15 @@ What that establishes: the direction colouring is reproducible from the library 
 the digitisation. What it does not: the hatched breaks and the 600 dpi are provenance with no artifact
 in the tree, and the captions keep that claim on the author's word.
 
-What it found, and it is reported rather than reconciled: four cells per gate disagree. In the AND
-they are rows 20 and 21, columns 9 and 10, where the digitisation has blue above tan and the library
-has tan above blue; in the NOT, rows 11 and 12, the same two columns, the same swap. Those are the
-output register's cells in both gates. The figure draws the library, the reference copy keeps the
-digitisation, and neither was adjusted. The captions' phrase "coloured by the arrow direction the
-digitiser recorded" is now true of the drawing except at those eight cells, and the caption question
-is the author's.
+What it found, and what settles it: four cells per gate differ, the output register's cells, rows 20
+and 21 at columns 9 and 10 in the AND and rows 11 and 12 in the NOT, the same swap of blue and tan in
+both. The script builds the digitisation's reading and runs it beside the library's: the library's AND
+computes in 124, 124, 132 and 224 steps, the digitisation's never exits on 11; the library's NOT
+computes in 76 and 48, the digitisation's reads (0,0) for input 0 at 144. So the digitisation misread
+the register and the figure draws the corrected body, with the reference copies keeping the
+digitisation as it was. The captions' phrase "coloured by the arrow direction the digitiser recorded"
+is true of the drawing except at those eight cells, and the author's clause for that is what closes
+it.
 
 **Figure 10's corridor shape.** The caption says the corridor wraps the left side and threads the
 empty cells around the second gate. The run settles its size (48 cells, 92 steps) and its endpoints,
