@@ -24,6 +24,7 @@ OP2_SEQ = "11101101110000"       # h_adv   (14-bit, different opcode)
 
 
 def run_two_char_loop(tape, sever_loop=False):
+    op1_res = None
     # Drive 2 characters from tape via reader_b3_routed, clear between slots,
     # and verify op1 (v_adv_O) writes (49,30..31) and op2 (h_adv) advances the grown tip.
     cells = rbr.build_routed(tape, attach_readout=True)
@@ -88,11 +89,17 @@ def run_two_char_loop(tape, sever_loop=False):
 
 def main():
     c_intact, op2_intact, t_p1, t_p2 = run_two_char_loop(["T120", "T030"], sever_loop=False)
-    print(f"POST-READ-LOOP intact: t_p1={t_p1}, t_p2={t_p2} (dt={t_p2 - t_p1}, SLOT={SLOT}), op1={c_intact}, op2_tip={op2_intact}")
+    dt = None if t_p1 is None or t_p2 is None else t_p2 - t_p1
+    print(f"POST-READ-LOOP intact: t_p1={t_p1}, t_p2={t_p2} (dt={dt}, SLOT={SLOT}), op1={c_intact}, op2_tip={op2_intact}")
     c_sev, op2_sev, _, t_p2_sev = run_two_char_loop(["T120", "T030"], sever_loop=True)
     print(f"POST-READ-LOOP sever : op1={c_sev}, op2_tip={op2_sev}, t_p2={t_p2_sev}")
+    # The run's own verdict first: a crash in the subtraction above tells you nothing about the
+    # loop, so a run that produced no timing says so and fails on that.
+    assert dt is not None, (
+        "the run produced no timing (t_p1=%s, t_p2=%s): op1=%s, op2_tip=%s, so the arm never "
+        "reached op1's port or the second opcode never landed" % (t_p1, t_p2, c_intact, op2_intact))
     assert c_intact == ("T030", "T020"), f"op1 failed: {c_intact}"
-    assert t_p2 - t_p1 == SLOT, f"op2 did not land at SLOT={SLOT} after op1: dt={t_p2 - t_p1}"
+    assert dt == SLOT, f"op2 did not land at SLOT={SLOT} after op1: dt={dt}"
     assert op2_intact != op2_sev and t_p2_sev is None, (
         f"sever control failed: intact={op2_intact}, sever={op2_sev}, t_p2_sev={t_p2_sev}"
     )
