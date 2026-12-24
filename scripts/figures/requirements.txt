@@ -1,0 +1,8 @@
+# The toolchain the committed figures were drawn with.
+#
+# The PNGs in paper/figs are only reproducible under these versions: a different matplotlib
+# rasterises the grid differently, which moves the panel edges and every cell boundary with them.
+# Each figure script asserts the matplotlib version and exits rather than draw under another one.
+matplotlib==3.10.9
+numpy==2.2.6
+pillow==12.3.0

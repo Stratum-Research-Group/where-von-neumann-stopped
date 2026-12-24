@@ -39,6 +39,11 @@ FIG_PX, DPI = (2040, 980), 200   # the canvas is fixed, in pixels, so its size i
 FIG_W, FIG_H = (FIG_PX[0] + 0.5) / DPI, (FIG_PX[1] + 0.5) / DPI
 
 import matplotlib
+PINNED_MATPLOTLIB = "3.10.9"
+if matplotlib.__version__ != PINNED_MATPLOTLIB:
+    sys.exit("matplotlib %s is not the pinned %s: the committed PNG was drawn under %s, and a "
+             "different renderer moves the grid, so this script will not claim to reproduce it"
+             % (matplotlib.__version__, PINNED_MATPLOTLIB, PINNED_MATPLOTLIB))
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from PIL import Image

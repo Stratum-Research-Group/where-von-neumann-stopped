@@ -57,6 +57,12 @@ of its four edges: the ant's blue box is drawn at zorder 6 over the ring at zord
 the ring on the edge the two cells share. Three of four is a complete ring, and the checks read it
 that way.
 
+The figures are reproducible under the pinned toolchain in `scripts/figures/requirements.txt`,
+matplotlib 3.10.9, numpy 2.2.6 and pillow 12.3.0, which is what the committed PNGs were drawn with.
+A different matplotlib rasterises the grid differently and moves every panel edge with it; each
+script refuses to draw under another version rather than claim a reproduction it cannot make, and
+the checks report the moved grid correctly instead of masking it.
+
 ## Checking a figure on another machine
 
 Each script's check reads its own PNG back and compares the cells with the run, and that check is

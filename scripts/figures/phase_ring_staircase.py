@@ -35,6 +35,11 @@ for sub in (("13-timedoubling-and-cu", "cu"), ("07-clock-sizing-and-boundary",))
     sys.path.insert(0, os.path.join(REPO, "tests", "vn29-constructor", *sub))
 
 import matplotlib
+PINNED_MATPLOTLIB = "3.10.9"
+if matplotlib.__version__ != PINNED_MATPLOTLIB:
+    sys.exit("matplotlib %s is not the pinned %s: the committed PNG was drawn under %s, and a "
+             "different renderer moves the grid, so this script will not claim to reproduce it"
+             % (matplotlib.__version__, PINNED_MATPLOTLIB, PINNED_MATPLOTLIB))
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import cu4_repro_small as cu4

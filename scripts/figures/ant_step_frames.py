@@ -26,6 +26,11 @@ sys.path.insert(0, os.path.join(REPO, "checker", "lib"))
 
 import numpy as np
 import matplotlib
+PINNED_MATPLOTLIB = "3.10.9"
+if matplotlib.__version__ != PINNED_MATPLOTLIB:
+    sys.exit("matplotlib %s is not the pinned %s: the committed PNG was drawn under %s, and a "
+             "different renderer moves the grid, so this script will not claim to reproduce it"
+             % (matplotlib.__version__, PINNED_MATPLOTLIB, PINNED_MATPLOTLIB))
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import Rectangle, FancyArrow
