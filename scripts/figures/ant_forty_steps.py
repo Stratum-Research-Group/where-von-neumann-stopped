@@ -13,7 +13,9 @@ blue square and arrow are the ant and its heading. Nothing is marked red: a samp
 apart has no single flipped cell to point at, so this figure does not pretend to.
 
 The caption's claim is negative and this script is what makes it checkable: after forty steps
-there is no diagonal in the picture. The script draws the frames, reads its own PNG back,
+there is no diagonal in the picture. The script measures that as the longest straight run of black
+cells in any of the eight directions, over all forty-one states: it never exceeds four cells, and
+at step 40 it is three, which is what "no diagonal yet" means here. The script draws the frames, reads its own PNG back,
 recovers every cell and the ant's cell in all nine panels, and compares them with the run. A
 mismatch fails the run.
 
@@ -40,6 +42,24 @@ INK = "#1a1a1a"
 ANT = "#2d5c94"
 GRID = "#c9ced6"
 EDGE = "#8d949e"
+
+
+DIRS = [(1, 0), (0, 1), (1, 1), (1, -1)]
+
+
+def longest_run(black):
+    """The longest straight run of black cells, in cells, over the four axes and two diagonals."""
+    best = 0
+    for dx, dy in DIRS:
+        for (px, py) in black:
+            if (px - dx, py - dy) in black:
+                continue                      # not the first cell of a run
+            n, cx, cy = 0, px, py
+            while (cx, cy) in black:
+                n += 1
+                cx, cy = cx + dx, cy + dy
+            best = max(best, n)
+    return best
 
 
 def run(n=LAST):
@@ -154,5 +174,10 @@ if __name__ == "__main__":
     for t in range(0, LAST + 1, EVERY):
         black, pos, head = states[t]
         print("step %2d  ant %s heading %d  black %2d" % (t, pos, head, len(black)))
+    runs = [longest_run(states[t][0]) for t in range(0, LAST + 1)]
+    print("longest straight run of black cells, any direction: %d at step 40, %d over the "
+          "forty steps" % (runs[LAST], max(runs)))
+    assert max(runs) <= 4, "a run of %d cells is longer than this figure's caption allows" % max(
+        runs)
     path = draw(states)
     check(path, states)
