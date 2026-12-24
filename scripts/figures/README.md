@@ -11,6 +11,8 @@ Langton's rule as chapter 7 states it, in `checker/lib/ant.py`. The two records 
 | `ant_step_frames.py` | `paper/figs/vn-ant-step-frames.png` | Langton's ant, steps 0 to 7, one panel per step, with the cell flipped in each step marked both ways (chapter 7) |
 | `ant_forty_steps.py` | `paper/figs/vn-ant-forty-steps.png` | the same run, steps 0 to 40, one panel every five steps, nothing marked because a sample five steps apart has no single flipped cell to point at (chapter 7) |
 | `ant_highway_readset.py` | `paper/figs/vn-ant-highway-readset.png` | the highway after 20,000 steps with the cells read in one 104-step period outlined, 41 cells at that phase (chapter 7; counts as chapter 20) |
+| `colour_ladder.py` | `paper/figs/fig-21-colour-ladder.png` | the largest onset at each colour count, read from certificates.json and the five onset histograms in the tree and asserted against each other and the caption: 9,978, 11,386, 43,264, 119,673, 233,232 for k = 1 to 5 (chapters 4 and 33) |
+| `onset_hist.py` | `paper/figs/fig-20-onset-hist.png` | counts against onset for k = 1 to 5 from the five exhaustive censuses, each checked to add up to the whole space and to end at the caption's largest onset (chapter 4) |
 | `clear_bus.py` | `paper/figs/fig23-clear-bus.png` | the three-stage counter, chain4_measure.build3(26, 4, 0) run for 760 steps, every number the step that cell is first excited; prints and asserts the caption's numbers: 50 live cells per block, gates at (2,15), (2,36), (2,57), the clock's 58 cells and period 57, d4 at 254, 368, 482, the first pulse's window 29 to 80 (chapter 8) |
 | `clock_organ.py` | `paper/figs/fig-19-clock-organ.png` | the Fig. 42(b) four-cell clock drawn and run: every cell period 2, the trains 101010 and 010101 in antiphase, as the caption states (chapter 23) |
 | `crossing_organ.py` | `paper/figs/fig-20-crossing-organ.png` | the Fig. 42(a) transcription as one complete frame, every cell outlined, with a cell-scale inset: 56 live cells, 10 excited in the transcription's own state, a1 reaching b1, b2 never reaching a2, and D8's internal in-degree 0 (chapter 23) |
@@ -42,6 +44,8 @@ python3 scripts/figures/ant_forty_steps.py
 python3 scripts/figures/ant_highway_readset.py
 python3 scripts/figures/ant_exit_spiral.py
 python3 scripts/figures/crossing_organ.py
+python3 scripts/figures/colour_ladder.py
+python3 scripts/figures/onset_hist.py
 python3 scripts/figures/clear_bus.py
 python3 scripts/figures/clock_organ.py
 python3 scripts/figures/arm_advance_trace.py
@@ -89,6 +93,11 @@ on the edge the two cells share. Three of four is a ring. A ring's line is centr
 boundary, so each edge strip reaches a pixel past the boundary, and an edge counts only when the
 line runs along its full length: a neighbouring cell's ring touching a corner is not an edge.
 Colours are read by hue, so a blended edge pixel still counts and no palette value is assumed.
+
+When a check reads a grid of drawn cells, the axes run half a cell past the outermost cells on
+every side, not a whole one. A frame computed with a whole-cell margin drifts, and the drift is
+worst at the far corner: it has produced 3 wrong cells and then 93 on the same figure. Read the
+frame as box + 0.5 * cell, and check the corner cells first, because they show the drift.
 
 A check that takes its expected value from the same source as the value it is checking verifies
 nothing. This is the third time that defect has been found in this repository, after the Lean gate
