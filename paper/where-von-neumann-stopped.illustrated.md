@@ -62,10 +62,12 @@
 15. The three-stage counter: one clock, three blocks, three gates, one clear bus.
 16. The clock organ, four cells.
 17. The crossing organ, transcribed.
-18. The arm head in both transcribed forms.
-19. CU as the book prints it.
-20. The onset distribution at every box size.
-21. One exit from the material, and the spiral after it.
+18. The horizontal advance as an event trace.
+19. The arm head in both transcribed forms.
+20. The retreat on the same plan: clock, bit strip, one row per effect.
+21. CU as the book prints it.
+22. The onset distribution at every box size.
+23. One exit from the material, and the spiral after it.
 
 
 
@@ -296,7 +298,7 @@ transcribed and checked quiescent).
 Archives: the attachments of those messages. The simulator is vn29.py, the validation runs are
 validate.py and validate2.py, their output is validation-output.txt, and the arm head check is
 in the stage-two package vn29_stage2_figure_fidelity.zip.
-Commands: `python3 validate.py` and `python3 validate2.py` for the thirteen validations; in the
+Commands: `python3 validate.py` and `python3 validate2.py` for the thirteen validations, run from `tests/vn29-constructor/00-stage-one-validations`; in the
 stage-two package `python3 fig12.py`, `python3 measure.py`, `python3 toolkit.py`.
 Where the numbers appear: stage-one report sections 1 and 2 (alphabet, quiescence,
 validations); stage-two report section 1.7 and ledger.md (arm head, ten quiescent states,
@@ -329,7 +331,7 @@ U for the quiescent state and T for a transmission state, the encoding is
 
     U,  T_ua e
 
-with u the direction, a the class, ordinary or special, and e the excitation, 0, 1 or 2. The
+with u the class, ordinary or special, a the direction, and e the excitation, 0 or 1. The
 alphabet has 29 states, ten of them quiescent.
 
 The excitation count is not decoration. A cell goes through it as a pulse arrives and leaves,
@@ -404,9 +406,12 @@ The reverse process kills, and killing dominates reception, which was V4. [measu
 an unexcitable region a barrier rather than a slow wire, and it is why a machine can be confined
 by structure rather than by distance.
 
-The unexcitable state is stable and a lone pulse cannot excite it, V1, and a four-cell loop
-circulates a pulse with measured period 4, V5. [measured] Both are needed: the first for
-barriers, the second for anything that has to repeat.
+The unexcitable state is stable and a lone pulse cannot excite it, V1, and a four-cell ring of
+ordinary cells circulates a pulse with measured period 4, V5. [measured] That ring carries no
+confluent. A loop costs one step per cell of its perimeter, plus one more for each confluent it
+holds, so the four-cell ring, perimeter 4 and no confluent, runs at 4, and the 13 by 7 ring of
+chapter 3, perimeter 36 and one confluent, runs at 37. Both are needed: the first for barriers,
+the second for anything that has to repeat.
 
 ## What this chapter does not establish
 
@@ -471,7 +476,7 @@ the only place in the constructor work where the book checks itself.
 
 The nine sequences are not nine arbitrary codes. Read as a binary tree, each bit decides whether
 the next step takes the ordinary branch or the special one, until the last two bits choose the
-direction or the confluent. So the first bit chooses the class, which is the same two families
+direction or the confluent. So the second bit chooses the class, which is the same two families
 chapter 2 described, and the remaining bits choose the direction inside that class. The
 confluent is the exception: it is reached by 1111, which is the special branch with no direction
 chosen.
@@ -799,9 +804,9 @@ period cap raised to 5,000, and at 200,000 steps for two sizes. [measured]
 | 50 | 60,000 | 100 | 0.440 | 0.425 | +0.015 |
 | 60 | 200,000 | 50 | 0.540 | 0.550 | -0.010 |
 | 70 | 60,000 | 100 | 0.480 | 0.480 | 0.000 |
-| 90 | 60,000 | 100 | 0.490 | not run | |
-| 100 | 60,000 | 100 | 0.570 | not run | |
-| 100 | 200,000 | 50 | 0.580 | not run | |
+| 90 | 60,000 | 100 | 0.490 | 0.380 | +0.110 |
+| 100 | 60,000 | 100 | 0.570 | 0.525 | +0.045 |
+| 100 | 200,000 | 50 | 0.580 | 0.525 | +0.055 |
 
 Ten times the budget leaves the decline largely where it was, with a possible few points at high d. At
 d = 60 it takes 0.550 to 0.540; at d = 90 the 60,000-step rerun gives 0.490 against the sweep's 0.380,
@@ -900,7 +905,7 @@ tried and closed, with the kind of closure and where the proof or the bound live
 | more usable capacity than 1.585 bits per cell | impossible | proven | 4 |
 | merge cells to beat the 2^N floor | no saving in reads | measured | 4 |
 | dual rail to rescue a register read | 0 of 10 register pairs | measured | 4 |
-| native addition on a chain of write-back cells | impossible | proven | 4 |
+| native addition on a chain of write-back cells | impossible | proven | 18 |
 | a 3D highway | none in 576 rules | measured | 5 |
 | more routing from 4D than 3D | no | measured | 5 |
 | the parity invariant as a law above 2D | contingent, 213 of 576 | proven and measured | 5 |
@@ -2918,7 +2923,7 @@ Message ids: 1a275789f2fc752d (the simulator and the thirteen validations), 1a27
 Archives: vn29.py, validate.py, validate2.py and validation-output.txt from the first;
 vn29_subtlety_batteries.zip from the second, with every .py, every log, the three case files,
 report.txt, pca_output.txt, tables_mi_kmeans.txt, tables_sobol_morris.txt and mutation_table.txt.
-Commands: `python3 validate.py` and `python3 validate2.py` for the thirteen validations;
+Commands: `python3 validate.py` and `python3 validate2.py` for the thirteen validations, run from `tests/vn29-constructor/00-stage-one-validations`;
 `sh run_all.sh` in the battery package regenerates the 877 cases, the mutation matrix and the
 tables. Seed 20261214, and the exact command for every run is at the end of the battery report.
 Where the numbers appear: stage-one report section 2 (V1 to V13 and the 7.4 times memoisation);
@@ -3709,11 +3714,20 @@ Driven into the s port, the simulator reproduces all four effects in order on th
 |---|---|---|
 | 1110 | C1 goes U, S-eps, S-1, S-11, T130, which is special-down | 3 to 6 |
 | 1101 | C2 goes U, S-eps, S-1, S-10, T120, which is special-left | 8 to 11 |
-| 1 | B2 goes from special-up to U | 13 |
+| 1 | B2 goes from ordinary-up to U | 13 |
 | 10000 | B2 goes U, S-eps, S-0, S-00, S-000, T000, which is ordinary-right | 14 to 18 |
 
 The final block is A1 T100, B1 T100, C1 T130, A2 T000, B2 T000, C2 T120, which is exactly the
 prose's symbol string.
+
+The third row read special-up in an earlier transcription of this table. B2 enters the
+sub-sequence as ordinary-up, T010, and the run clears it at t = 13; with the cell set to
+special-up, T110, the single pulse leaves T111 and the cell is not cleared, so the row as
+printed described a cell the run does not contain. The row is corrected here on the same
+evidence that corrected the Fig. 47 block.
+
+<figure><img src="figs/vn-arm-advance-event-trace.png" alt="figs/vn-arm-advance-event-trace.png">
+<figcaption><strong>Figure 18.</strong> The horizontal advance drawn as an event trace rather than a frame strip, because the block never goes quiescent between t = 1 and t = 18. The clock runs across the top, the tape bit sits beneath it, and each of the four effects has its own row, with the bit that causes it joined to it by a line. <span class="src">Source: own run; script scripts/figures/arm_advance_trace.py, which removes each bit in turn and records whether its effect still lands.</span></figcaption></figure>
 
 What this reproduces, and what it does not. The reproduction is the p.274 sequence driven into the s
 port, and the effects it reproduces are the four in the table above, C1 to S_eps and on to T130 among
@@ -3777,7 +3791,7 @@ them is half-written; the run stopped clean at its limit.
 
 
 <figure><img src="figs/fig-18-arm-head.png" alt="figs/fig-18-arm-head.png">
-<figcaption><strong>Figure 18.</strong> 44(b) and 44(c) cell for cell with their ports marked, and the correction to the earlier reading annotated beside them. ["The two arm-head forms transcribed from Fig. 44, drawn cell for cell from the transcription's own account: 44(b) a 5 by 2 block with row 1 all special-right and row 2 four ordinary-right with an ordinary-up in the fifth column, fed at s and o from the left; 44(c) a 2 by 5 block with row 1 both special-right and special-up in the fourth column below, fed at s' and o' from below. Blue special-right, tan ordinary-right, green special-up, lilac ordinary-up. The annotation records the correction chapter 24 makes to the earlier reading of 45(b): C2 turns out special-left and B2 ordinary-right, which is what the printed stimulus sequence forced. A reading, not a run: the head is checked quiescent, the advance is reproduced separately. [measured for quiescence]"] <span class="src">Source: chapter 24; arm.py transcription of Burks Fig. 44 at 600 dpi, message 1a276288e103440f.</span></figcaption></figure>
+<figcaption><strong>Figure 19.</strong> 44(b) and 44(c) cell for cell with their ports marked, and the correction to the earlier reading annotated beside them. ["The two arm-head forms transcribed from Fig. 44, drawn cell for cell from the transcription's own account: 44(b) a 5 by 2 block with row 1 all special-right and row 2 four ordinary-right with an ordinary-up in the fifth column, fed at s and o from the left; 44(c) a 2 by 5 block with row 1 both special-right and special-up in the fourth column below, fed at s' and o' from below. Blue special-right, tan ordinary-right, green special-up, lilac ordinary-up. The annotation records the correction chapter 24 makes to the earlier reading of 45(b): C2 turns out special-left and B2 ordinary-right, which is what the printed stimulus sequence forced. A reading, not a run: the head is checked quiescent, the advance is reproduced separately. [measured for quiescence]"] <span class="src">Source: chapter 24; arm.py transcription of Burks Fig. 44 at 600 dpi, message 1a276288e103440f.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -3843,6 +3857,9 @@ Retreats are given the same way as advances: to leave a cell holding C, the sequ
 The strings are in the book's compressed notation and the compression is additive. The retreat
 example on p.275 decodes as 1 + 1011 + 1 + 1111 = 1101111111. [proven] from the notation, and
 [measured] as a run.
+
+<figure><img src="figs/vn-retreat-event-trace.png" alt="figs/vn-retreat-event-trace.png">
+<figcaption><strong>Figure 20.</strong> The retreat on the same plan: clock, bit strip, one row per effect, a connector from the bit that delivers it. Every connector is ablated in scripts/figures/retreat_trace.py, and each effect fails when the bit its line is drawn from is removed. <span class="src">Source: own run of the retreat on the 1200-dpi transcription of Fig. 47.</span></figcaption></figure>
 
 ## What this changes
 
@@ -3958,7 +3975,13 @@ in `0.012` s and completes simulation at step `6202` in `1.19` s—matching the 
 times (`217, 312, 407, 502, 6202` at `k = 0, 1, 2, 3, 63`) matched the predicted `95`-step
 cadence exactly, including the `64`th character. [measured] The tape is sized for the published
 machine. Nothing here builds a 6,329-cell grid; the assembled constructor is 1,528 cells at `cf77519` and the
-tape-length result is a statement about the tape, not about the assembly.
+tape-length result is a statement about the tape, not about the assembly. That count belongs to the
+layout it was measured on. At HEAD the same builder holds 2,095 cells at t = 0, and its self-test grid
+holds 2,097 after the 3,000 steps that test runs. The change is `761fa65`, which aligned the builder
+with the readout position of `653edb4`: measured with `measure_layout.py`, the count is 1,530 at
+`c73f369` and 2,095 at `761fa65`, and stays there. `c73f369` is itself the move of the sequencer
+pulser one column left so that its terminal confluent survives, which took 1,528 to 1,530 as
+`LAYOUT-RECORD.md` records. Both numbers stay on the record, each against its own commit.
 
 ## The pass condition
 
@@ -4112,7 +4135,7 @@ been fixed, and no result should be cited from it.
 
 
 <figure><img src="figs/fig-17-cu-blocks.png" alt="figs/fig-17-cu-blocks.png">
-<figcaption><strong>Figure 19.</strong> CU as the book gives it, a block diagram with four PP(1) stores and the delay blocks, drawn as a schematic because the book prints no cell layout for it. The shading separates what the book prints as blocks from what this paper reconstructs. It is a block diagram and not a cell drawing, and it shows no count. [open] <span class="src">Source: chapters 25 and 26; Burks pp.281-285 for the stores and delays.</span></figcaption></figure>
+<figcaption><strong>Figure 21.</strong> CU as the book gives it, a block diagram with four PP(1) stores and the delay blocks, drawn as a schematic because the book prints no cell layout for it. The shading separates what the book prints as blocks from what this paper reconstructs. It is a block diagram and not a cell drawing, and it shows no count. [open] <span class="src">Source: chapters 25 and 26; Burks pp.281-285 for the stores and delays.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -4293,7 +4316,7 @@ chapter 31 reports the one that looked like it did, and why it was size inferenc
 
 
 <figure><img src="figs/fig-20-onset-hist.png" alt="figs/fig-20-onset-hist.png">
-<figcaption><strong>Figure 20.</strong> Counts against onset on log axes for two colours at k = 1 to 5, exhaustive at each size. The onset distribution for two colours at each box size k = 1 to 5, exhaustive over each box, counts against onset on log axes. The k = 5 curve is the 33,554,432-configuration census. What it does not show is the large-cloud tail, which no census reaches. <span class="src">Source: onset_hist_n2_k1..4.csv in the onset reference repository, message 1a2761be477cfd69, and the k = 5 census histogram of message 1a276517c7a00cea.</span></figcaption></figure>
+<figcaption><strong>Figure 22.</strong> Counts against onset on log axes for two colours at k = 1 to 5, exhaustive at each size. The onset distribution for two colours at each box size k = 1 to 5, exhaustive over each box, counts against onset on log axes. The k = 5 curve is the 33,554,432-configuration census. What it does not show is the large-cloud tail, which no census reaches. <span class="src">Source: onset_hist_n2_k1..4.csv in the onset reference repository, message 1a2761be477cfd69, and the k = 5 census histogram of message 1a276517c7a00cea.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -4700,7 +4723,7 @@ permanence, and chapter 21 says what it does certify instead.
 
 
 <figure><img src="figs/vn-ant-exit-spiral.png" alt="figs/vn-ant-exit-spiral.png">
-<figcaption><strong>Figure 21.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled at seven steps from 137 to 2597, not consecutive; the step numbers give the intervals. The ant first steps outside the cloud's square at step 49, so every panel here begins well after the material is first left behind. Red is the cell flipped in that step, filled where the flip turns it black and ringed where it turns it white, so all seven panels are marked. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_exit_spiral.py, which builds the cloud the seed names (the 17 by 17 square, cells in x-major order, black where the draw falls below 0.5, 156 cells), measures the step at which the ant first steps outside the square (49), draws the seven panels, and reads its own PNG back and compares all 8,092 cells with the run.</span></figcaption></figure>
+<figcaption><strong>Figure 23.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled at seven steps from 137 to 2597, not consecutive; the step numbers give the intervals. The ant first steps outside the cloud's square at step 49, so every panel here begins well after the material is first left behind. Red is the cell flipped in that step, filled where the flip turns it black and ringed where it turns it white, so all seven panels are marked. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_exit_spiral.py, which builds the cloud the seed names (the 17 by 17 square, cells in x-major order, black where the draw falls below 0.5, 156 cells), measures the step at which the ant first steps outside the square (49), draws the seven panels, and reads its own PNG back and compares all 8,092 cells with the run.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -4827,7 +4850,9 @@ under a header that says steps to exit: the ant arrives at the exit cell one ste
 through it, so the archive's 123, 131 and 223 are arrivals and 124, 132 and 224 are the exit counts
 used in chapters 8, 9 and 36. Rebuilding the gate writes
 `results.json` and `gate_grids.json` byte identical to the archived copies, the same md5
-`5b7afa36ee9822f1b7708be17953cbf4` for the first. [measured]
+`5b7afa36ee9822f1b7708be17953cbf4` for the first. [measured] Neither file is in this repository,
+so the hash is a record of a comparison made against the 13 December archive rather than a check a
+reader can repeat from the tree; the gate's own numbers are the paragraph above, and those are.
 
 One line of the re-test was not made here. The comparison of 33 archived per-script logs, of which 30
 come back byte identical once runtime strings are normalised, needs every archive open at once and
@@ -5586,7 +5611,10 @@ The parts are assembled on one grid: the tape reader, the store, the sequencer a
 arm. After the grid is built the host issues nothing, and the tape drives the arm.
 
 `CU5-HEAD-ADVANCE-CHAIN` is the gate that says so, and its four assertions are chosen to make the claim
-falsifiable (4 of 4, `6807d2b`). The character `T030` leaves `('T030','T020')` in the two cells above the arm origin (the head advancing one row)
+falsifiable (4 of 4, `6807d2b`). The gate ran its three loops for 900 steps when it was written. The
+readout alignment of `761fa65` moved the advance past that budget, so at HEAD the gate failed on a
+budget rather than on the machine; its loops now run 1,200 steps and it passes 4 of 4 there too. A gate
+that fails for a budget is a fault in the gate. The character `T030` leaves `('T030','T020')` in the two cells above the arm origin (the head advancing one row)
 while `T020` leaves `('U','U')`, so the advance depends on the tape and not on the assembly merely
 being present. Severing the control leaves `('U','U')`, so the advance depends on the sequencer. The
 halt arrives at genuine quiescence, `tail_pulses=19`, `quiet_at=82`, `final_excited=0`; and a stall

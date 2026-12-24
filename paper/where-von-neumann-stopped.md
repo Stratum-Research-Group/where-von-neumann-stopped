@@ -60,10 +60,12 @@
 15. The three-stage counter: one clock, three blocks, three gates, one clear bus.
 16. The clock organ, four cells.
 17. The crossing organ, transcribed.
-18. The arm head in both transcribed forms.
-19. CU as the book prints it.
-20. The onset distribution at every box size.
-21. One exit from the material, and the spiral after it.
+18. The horizontal advance as an event trace.
+19. The arm head in both transcribed forms.
+20. The retreat on the same plan: clock, bit strip, one row per effect.
+21. CU as the book prints it.
+22. The onset distribution at every box size.
+23. One exit from the material, and the spiral after it.
 
 
 
@@ -4591,7 +4593,7 @@ permanence, and chapter 21 says what it does certify instead.
 
 
 <figure><img src="figs/vn-ant-exit-spiral.png" alt="figs/vn-ant-exit-spiral.png">
-<figcaption><strong>Figure 21.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled at seven steps from 137 to 2597, not consecutive; the step numbers give the intervals. The ant first steps outside the cloud's square at step 49, so every panel here begins well after the material is first left behind. Red is the cell flipped in that step, filled where the flip turns it black and ringed where it turns it white, so all seven panels are marked. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_exit_spiral.py, which builds the cloud the seed names (the 17 by 17 square, cells in x-major order, black where the draw falls below 0.5, 156 cells), measures the step at which the ant first steps outside the square (49), draws the seven panels, and reads its own PNG back and compares all 8,092 cells with the run.</span></figcaption></figure>
+<figcaption><strong>Figure 23.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled at seven steps from 137 to 2597, not consecutive; the step numbers give the intervals. The ant first steps outside the cloud's square at step 49, so every panel here begins well after the material is first left behind. Red is the cell flipped in that step, filled where the flip turns it black and ringed where it turns it white, so all seven panels are marked. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_exit_spiral.py, which builds the cloud the seed names (the 17 by 17 square, cells in x-major order, black where the draw falls below 0.5, 156 cells), measures the step at which the ant first steps outside the square (49), draws the seven panels, and reads its own PNG back and compares all 8,092 cells with the run.</span></figcaption></figure>
 
 ## Reproduction
 
