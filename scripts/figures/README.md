@@ -10,6 +10,7 @@ rests on, and writes the PNG into `paper/figs/`.
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
 | `vertical_retreat_trace.py` | `paper/figs/vn-vertical-retreat-event-trace.png` | the arm's vertical retreat with gamma and delta, four stages reconstructed to p. 277's length of 47 (Burks p. 277; chapter 24) |
 | `cu_emitter_trace.py` | `paper/figs/vn-cu-emitter-event-trace.png` | the control unit's emitter driving the arm: the 19-bit v_adv opcode carried in a pulser, one seed pulse, no host writes after t = 0 (chapter 37) |
+| `phase_ring_staircase.py` | `paper/figs/vn-phase-ring-staircase.png` | the eight-phase one-hot ring that clocks the ROM: a staircase, one row per ring cell, not an event trace (chapter 37) |
 | `handshake_trace.py` | `paper/figs/vn-handshake-event-trace.png` | the handshake: one emitted train split to the arm port and the op-done lane, and the lane carries it with the arm severed (chapter 37) |
 | `halt_trace.py` | `paper/figs/vn-halt-event-trace.png` | the halt: PP(1) stopped at t = 60, nineteen pulses of tail, quiescent at t = 82, against the same machine with no stop (chapter 37) |
 | `vadv_divergence.py` | none, see `docs/fig46-vertical-advance-divergence.md` | the vertical advance as printed (Burks Fig. 46; chapter 24): 2 of 5 from the printed port, so a record and not a trace |
@@ -22,6 +23,7 @@ python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
 python3 scripts/figures/vertical_retreat_trace.py
 python3 scripts/figures/cu_emitter_trace.py
+python3 scripts/figures/phase_ring_staircase.py
 python3 scripts/figures/handshake_trace.py
 python3 scripts/figures/halt_trace.py
 python3 scripts/figures/vadv_divergence.py
@@ -70,6 +72,16 @@ Two readings the figures depend on:
   scores 1 of 5 at frame (c); the script prints both. Its four stages are a reconstruction,
   not a printed sequence: the book gives only their length, 47, which is what the figure
   carries for gamma = C00 (4 bits) and delta = T000 (5 bits).
+
+## The one figure that is not an event trace
+
+`phase_ring_staircase.py` breaks the form on purpose. Every other figure here carries a bit
+strip on the time axis because its operation has a drive, a sequence of bits, and the figure's
+job is to say which bit delivers which effect. The ring has no such drive: it is seeded once,
+and its claim is an order over cells, one hot cell at every tick and the eight taps in a strict
+rotation. A strip would be decoration carrying nothing, so that figure is a staircase, one row
+per ring cell with a marker at each tick it is hot, and the two-hot control on its own greyed
+row. The deviation is a decision, not an inconsistency, and the caption says which form it is.
 
 ## Operations with no figure
 
