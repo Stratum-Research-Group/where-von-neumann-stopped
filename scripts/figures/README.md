@@ -22,6 +22,19 @@ Langton's rule as chapter 7 states it, in `checker/lib/ant.py`. The two records 
 | `vadv_divergence.py` | none, see `docs/fig46-vertical-advance-divergence.md` | the vertical advance as printed (Burks Fig. 46; chapter 24): 2 of 5 from the printed port, so a record and not a trace |
 | `injection_divergence.py` | none, see `docs/fig49-injection-divergence.md` | the starting-stimulus injection (Burks Fig. 49; chapter 24): the mixed-class reading delivers no pulse, so a record and not a trace |
 
+## The paper's orientation
+
+Every figure is drawn in the paper's lattice coordinates: x increases east, to the right, and y
+increases north, upward. That is chapter 1's convention, it is how every constructor figure here
+is drawn, and `scripts/build_ant_walk.py` says so in as many words when it places the reader's
+board on the page. A coordinate pair in the prose therefore maps to the page the same way in every
+figure: a drift of (-2,-2) is two cells west and two cells south, left and down on the page.
+
+Five ant scripts are drawn with y increasing downward today and are the exception:
+`ant_step_frames.py`, `ant_transition_frames.py`, `ant_forty_steps.py`, `ant_highway_readset.py`
+and `ant_exit_spiral.py`. Their pictures are mirrored against the convention. They are being
+flipped to match, and this paragraph goes when they are.
+
 Run any of them from the repo root:
 
 ```bash
