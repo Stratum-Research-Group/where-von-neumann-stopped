@@ -25,7 +25,7 @@ import sys
 
 REPO = os.environ.get(
     "WVNS_REPO",
-    "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell",
+    os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")),
 )
 if not os.path.isdir(os.path.join(REPO, "tests", "vn29-constructor")):
     sys.stderr.write("PACKAGING FAULT: no repo at %s (set WVNS_REPO)\n" % REPO)

@@ -1,3 +1,4 @@
+import os
 import json, glob, numpy as np
 x=json.load(open("x50_by_r.json")); lim=json.load(open("limit_fit.json"))
 ks=[8,16,32,64,128,256,512]
@@ -228,6 +229,6 @@ A("")
 A("Rebuild and rerun: cd src && gcc -O2 -o antsim antsim.c -lm; then, from the parent")
 A("directory, sh run_campaign.sh and python3 analyze2.py. Every run is deterministic in its seed")
 A("and the seed family is 9001 upward at every size and corridor.")
-open("/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/clearance_repro/clearance/clearance.txt","w").write("\n".join(L)+"\n")
+open(os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "clearance_repro/clearance/clearance.txt"),"w").write("\n".join(L)+"\n")
 print("\n".join(L[:40]))
 print("... total lines:", len(L))

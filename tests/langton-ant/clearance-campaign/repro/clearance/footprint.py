@@ -1,3 +1,4 @@
+import os
 """Exact geometry of the Langton highway orbit, in the (2,2)-moving frame.
 
 Independent implementation (dict grid, no dependence on the C simulator's conventions).
@@ -100,6 +101,6 @@ def analyse():
     json.dump({"summary": out,
                "footprint_cells": sorted([[k[0], k[1], mult[k]] for k in cells]),
                "flipped_cells": sorted([[k[0], k[1]] for k in laid])},
-              open("/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/clearance_repro/clearance/footprint.json", "w"), indent=1)
+              open(os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "clearance_repro/clearance/footprint.json"), "w"), indent=1)
 
 analyse()

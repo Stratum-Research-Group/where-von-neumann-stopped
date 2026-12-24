@@ -1,6 +1,7 @@
+import os
 import json, math, statistics as st, random
 
-W = '/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/lag_cert_repro/antwork'
+W = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "lag_cert_repro/antwork")
 def load(p):
     return [json.loads(l) for l in open(p) if l.strip()]
 

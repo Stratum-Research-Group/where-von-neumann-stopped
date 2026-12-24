@@ -1,6 +1,6 @@
 """Second pass: cage exponent against cloud size, T6 error metric, T10 with the larger samples."""
 import json, math, os, random, statistics as st
-OUT = '/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/extrabattery_repro/antbattery/out'
+OUT = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..", "..")), "extrabattery_repro/antbattery/out")
 
 
 def load(f):

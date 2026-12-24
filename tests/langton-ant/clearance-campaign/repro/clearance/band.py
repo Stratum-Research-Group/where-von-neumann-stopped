@@ -1,3 +1,4 @@
+import os
 """What the highway requires to be white: the must-be-white footprint, measured exactly.
 
 Run the blank plane to the cycle, then follow 200 periods. At every step record the cell read
@@ -60,5 +61,5 @@ print("W x extent * sqrt2 = %.2f" % ((max(xs) - min(xs) + 1) * math.sqrt(2)))
 # the same for the union of white and the ant's own path
 axs = [p[0] for p in W + B]; ays = [p[1] for p in W + B]
 print("all-read x extent", max(axs) - min(axs) + 1, "y extent", max(ays) - min(ays) + 1)
-json.dump({"white": W, "black": B}, open("/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/clearance_repro/clearance/band.json", "w"))
+json.dump({"white": W, "black": B}, open(os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "clearance_repro/clearance/band.json"), "w"))
 print("W:", W)

@@ -1,6 +1,6 @@
 import json, os, glob, collections
 
-W = "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/lag_cert_repro/antwork"
+W = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "lag_cert_repro/antwork")
 # dedupe done.jsonl by index
 seen = set(); rows = []
 for l in open(W + "/done.jsonl"):

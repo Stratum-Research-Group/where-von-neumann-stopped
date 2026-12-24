@@ -1,6 +1,6 @@
 import json, os, subprocess, sys, time
 
-W = "/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/lag_cert_repro/antwork"
+W = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "lag_cert_repro/antwork")
 BIN = W + "/antx"
 budget = float(sys.argv[1]) if len(sys.argv) > 1 else 100.0
 tag_filter = sys.argv[2] if len(sys.argv) > 2 else None

@@ -1,7 +1,7 @@
 import json, glob, os, random, math, statistics as st
 
-W = '/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/lag_cert_repro/antwork'
-V2 = '/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/lag_cert_repro/antv2/v2/out'
+W = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "lag_cert_repro/antwork")
+V2 = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "lag_cert_repro/antv2/v2/out")
 
 def load(p):
     out = []

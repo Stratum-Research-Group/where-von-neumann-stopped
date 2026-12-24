@@ -2,7 +2,7 @@
 Reads out/T*.jsonl, writes out/results.json, prints every number the txt quotes."""
 import json, math, os, random, statistics as st
 
-OUT = '/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/extrabattery_repro/antbattery/out'
+OUT = os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..", "..")), "extrabattery_repro/antbattery/out")
 
 
 def load(f):
@@ -330,5 +330,5 @@ R['T10_fit'] = {'a': round(aa, 4), 'L': round(ll, 0),
                 'ratio_pred_over_measured': {k: round((aa * k * k + ll) / t10[k]['median_onset'], 3)
                                              for k in (512, 1024, 2048, 4096, 8192)}}
 
-json.dump(R, open('/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/extrabattery_repro/antbattery/out/results.json', 'w'), indent=1)
+json.dump(R, open(os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..", "..")), "extrabattery_repro/antbattery/out/results.json"), 'w'), indent=1)
 print(json.dumps(R, indent=1))

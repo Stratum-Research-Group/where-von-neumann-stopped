@@ -1,8 +1,8 @@
 #!/bin/sh
 # usage: sh run_campaign.sh BUDGET_SECONDS cellsfile
 BUDGET=${1:-100}; CELLS=${2:-cells2.txt}
-SIM=/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/clearance_repro/clearance/src/antsim
-OUT=/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/clearance_repro/clearance/out
+SIM=$(cd "$(dirname "$0")" && pwd)/src/antsim
+OUT=$(cd "$(dirname "$0")" && pwd)/out
 START=$(date +%s)
 while read k m n cap; do
   now=$(date +%s); [ $((now-START)) -ge $BUDGET ] && { echo "budget reached"; exit 0; }

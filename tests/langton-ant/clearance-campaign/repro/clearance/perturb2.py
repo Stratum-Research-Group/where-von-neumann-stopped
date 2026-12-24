@@ -1,3 +1,4 @@
+import os
 import json
 P=104; DX=[0,1,0,-1]; DY=[1,0,-1,0]
 def adv(g,x,y,d,steps):
@@ -52,4 +53,4 @@ for (dx,dy) in ctrl:
     gg=dict(base); c=(x0+dx,y0+dy); gg[c]=1-gg.get(c,0)
     if maxstreak(gg,x0,y0,d0,60)>=60: surv+=1
 print("off-band control cells (|dx-dy|>16) whose flip leaves the orbit intact: %d of %d"%(surv,len(ctrl)))
-json.dump({"read_set":sorted(map(list,s1)),"n":len(s1)},open("/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/clearance_repro/clearance/readset.json","w"))
+json.dump({"read_set":sorted(map(list,s1)),"n":len(s1)},open(os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "clearance_repro/clearance/readset.json"),"w"))

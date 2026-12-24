@@ -1,5 +1,6 @@
+import os
 import json, glob, numpy as np
-OUT="/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/clearance_repro/clearance/out"
+OUT=os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "clearance_repro/clearance/out")
 SIZES=[8,16,32,64,128,256,512]
 def load(p): return [json.loads(l) for l in open(p) if l.strip()]
 def cells(k):
@@ -53,7 +54,7 @@ for k in SIZES:
     med=[np.median([x["maxstreak"] for x in d[m]]) for m in ms]
     print("  med :"+"".join(f"{v:5.1f}" for v in med))
     print("  q90 :"+"".join(f"{np.percentile([x['maxstreak'] for x in d[m]],90):5.1f}" for m in ms))
-json.dump({str(k):{str(r):res[k][r] for r in RL} for k in SIZES},open("/home/akarta/Projects/0.WiP/Where Von Neumann Stopped, A Visit Flips the Cell/clearance_repro/clearance/x50_by_r.json","w"),indent=1)
+json.dump({str(k):{str(r):res[k][r] for r in RL} for k in SIZES},open(os.path.join(os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "..")), "clearance_repro/clearance/x50_by_r.json"),"w"),indent=1)
 print("\n== slope dm*/dr, cells per required period ==")
 for k in SIZES:
     pts=[(r,res[k][r]["x50"]) for r in RL if res[k][r]["x50"] is not None]
