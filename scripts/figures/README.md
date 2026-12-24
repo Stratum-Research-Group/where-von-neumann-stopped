@@ -72,6 +72,23 @@ when every pixel matches. Compare decoded pixels instead, by loading both images
 RGBA arrays and reporting the count of differing pixels; byte identity is a same-machine check and
 is what the figure commits here rely on.
 
+## How a cell is read
+
+The five ant checks (`ant_step_frames`, `ant_forty_steps`, `ant_transition_frames`,
+`ant_highway_readset`, `ant_exit_spiral`) read their own PNG back by geometry, not by a colour
+average over a patch. Each cell is read twice: its middle, and each of its four edges. A filled
+mark fills the middle; a ring is a line along the edges, so a ringed cell has an empty middle and
+red (or blue) on three of its four edges, not four, because the ant's box is drawn over the ring
+on the edge the two cells share. Three of four is a ring. A ring's line is centred on the cell's
+boundary, so each edge strip reaches a pixel past the boundary, and an edge counts only when the
+line runs along its full length: a neighbouring cell's ring touching a corner is not an edge.
+Colours are read by hue, so a blended edge pixel still counts and no palette value is assumed.
+
+Each of the five also runs three broken cases on every run, in memory, on the image it has just
+drawn: one cell's fill erased, one ring erased, and one cell's colour moved to the wrong value.
+Each broken case must be caught and named at the cell that was changed, so a check whose failure
+path has never been exercised cannot pass quietly.
+
 ## What the ablation means
 
 For each effect the script runs the stage again with only its first *k* bits and finds the

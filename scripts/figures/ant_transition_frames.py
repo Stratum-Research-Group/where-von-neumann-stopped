@@ -19,8 +19,9 @@ The onset itself is measured the way chapter 7 defines it, on the turn trace: th
 from which the heading sequence repeats with period 104. That is 9,977 here, which is the
 paper's number.
 
-The script also reads its own PNG back and compares every material cell away from the paths with
-the run, so the drawing is checked against the rule rather than against itself.
+The script also reads its own PNG back and compares every cell of both panels with the run: the
+material's colour, and which cells each of the two paths passes through. The paths' cells are read
+by where the colour is, not by a colour average, so a path drawn a cell off its own route fails.
 
 Writes paper/figs/vn-ant-transition-frames.png
 Run: python3 scripts/figures/ant_transition_frames.py
@@ -32,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "checker", "lib"))
 
+import numpy as np
 import matplotlib
 PINNED_MATPLOTLIB = "3.10.9"
 if matplotlib.__version__ != PINNED_MATPLOTLIB:
@@ -138,38 +140,135 @@ def draw(pos):
     return out, rects, height
 
 
+def masks(im):
+    """The colours the figure draws with, read by hue so a blended edge pixel still counts."""
+    r, g, b = im[:, :, 0], im[:, :, 1], im[:, :, 2]
+    red = (r - g > 60) & (r - b > 60)
+    blue = ((b - r) > 40) & (b > 110)
+    black = (r < 120) & (g < 120) & (b < 120)
+    return red, blue, black
+
+
+def frame(rect, shape):
+    """Where a panel's cells are, from the axes box matplotlib drew into."""
+    px, py, pw, ph = rect
+    nx, ny = X1 - X0 + 1, Y1 - Y0 + 1
+    return px, shape[0] - (py + ph), pw / nx, ph / ny
+
+
+def read_cell(im, red, blue, black, left, top, w, h, j, i):
+    """One cell, from where the colour is: a path crosses the middle, the material fills it.
+
+    A path is a line through the cell's centre, so it covers a strip of the cell's middle and
+    little else. Material is a solid square over the cell's box. Reading the middle tells the
+    two apart without either one being assumed from the other.
+    """
+    cy0 = int(np.floor(top + i * h)); cy1 = int(np.ceil(top + (i + 1) * h))
+    cx0 = int(np.floor(left + j * w)); cx1 = int(np.ceil(left + (j + 1) * w))
+    cy1 = max(cy1, cy0 + 1); cx1 = max(cx1, cx0 + 1)
+    iy0 = int(np.ceil(cy0 + 0.18 * (cy1 - cy0))); iy1 = int(np.floor(cy1 - 0.18 * (cy1 - cy0)))
+    ix0 = int(np.ceil(cx0 + 0.18 * (cx1 - cx0))); ix1 = int(np.floor(cx1 - 0.18 * (cx1 - cx0)))
+    iy1 = max(iy1, iy0 + 1); ix1 = max(ix1, ix0 + 1)
+    area = max(1, (iy1 - iy0) * (ix1 - ix0))
+    sample = tuple(int(round(v)) for v in im[iy0:iy1, ix0:ix1].reshape(-1, 3).mean(axis=0))
+    got = set()
+    if red[iy0:iy1, ix0:ix1].sum() >= max(1, 0.12 * area):
+        got.add("red")
+    if blue[iy0:iy1, ix0:ix1].sum() >= max(1, 0.12 * area):
+        got.add("blue")
+    if not got and black[iy0:iy1, ix0:ix1].sum() >= max(1, 0.50 * area):
+        got.add("black")
+    if not got:
+        got.add("white")
+    return got, sample
+
+
+def wanted(t, cell, pos, black):
+    """What the run says this cell carries: a path, the ant, or the material's colour.
+
+    The second return says whether the cell carries a path at all. Where the two paths run
+    through one cell the later line is drawn over the earlier, and the earlier still shows
+    beside it, so a path cell is held to the colour the run requires and not to that alone.
+    """
+    early = set(pos[t - 2 * PERIOD:t - PERIOD + 1])
+    late = set(pos[t - PERIOD:t + 1])
+    if cell == pos[t]:
+        return {"blue"}, True                # the ant's marker is drawn over the cell's middle
+    if cell in late:
+        return {"red"}, True                 # the later path is drawn over the earlier one
+    if cell in early:
+        return {"blue"}, True
+    return ({"black"} if cell in black else {"white"}), False
+
+
+def compare(im, pos, rects):
+    """Every cell of every panel against the run: the paths' cells and the material's."""
+    red, blue, blackm = masks(im)
+    bad, cells = [], 0
+    for k, t in enumerate(PANELS):
+        left, top, w, h = frame(rects[k], im.shape)
+        black = material_at(pos, t)
+        for i in range(Y1 - Y0 + 1):
+            for j in range(X1 - X0 + 1):
+                cell = (X0 + j, Y1 - i)
+                want, has_path = wanted(t, cell, pos, black)
+                got, sample = read_cell(im, red, blue, blackm, left, top, w, h, j, i)
+                cells += 1
+                if (want - got) or (not has_path and (got - want)):
+                    bad.append((t, cell, got, want, sample))
+    return bad, cells
+
+
+def report(bad, n_cells):
+    for t, cell, got, want, sample in bad[:12]:
+        print("  step %d cell %s: sampled %s, image says %s, the run says %s"
+              % (t, cell, sample, "/".join(sorted(got)), "/".join(sorted(want))))
+    print("checked %d panels, %d cells (material and both paths): %s"
+          % (len(PANELS), n_cells, "all match" if not bad else "%d wrong" % len(bad)))
+
+
 def check(path, pos, rects, height):
     from PIL import Image
-    import numpy as np
     im = np.array(Image.open(path).convert("RGB")).astype(int)
-    nx, ny = X1 - X0 + 1, Y1 - Y0 + 1
-    bad, skipped = 0, 0
-    for k, t in enumerate(PANELS):
-        px, py, pw, ph = rects[k]
-        x0 = px
-        y0 = height - (py + ph)
-        w, h = pw / nx, ph / ny
-        black = material_at(pos, t)
-        near = set(pos[t - 2 * PERIOD:t + 1])
-        for i in range(ny):
-            for j in range(nx):
-                cell = (X0 + j, Y1 - i)
-                if cell in near or any((cell[0] + a, cell[1] + b) in near
-                                       for a in (-1, 0, 1) for b in (-1, 0, 1)):
-                    skipped += 1
-                    continue
-                cx = int(x0 + (j + 0.5) * w)
-                cy = int(y0 + (i + 0.5) * h)
-                patch = im[cy - 2:cy + 3, cx - 2:cx + 3].reshape(-1, 3)
-                got = "black" if patch.mean(axis=0).mean() < 110 else "white"
-                want = "black" if cell in black else "white"
-                if got != want:
-                    bad += 1
-                    if bad <= 5:
-                        print("  panel %d cell %s: image %s, rule %s" % (k, cell, got, want))
-    print("material cells checked against the run: %d cells skipped near the paths, %d wrong"
-          % (skipped, bad))
-    assert bad == 0, "the drawn material does not match the run"
+    bad, n = compare(im, pos, rects)
+    report(bad, n)
+    assert not bad, "the drawn material or paths do not match the run"
+
+
+def selftest(path, pos, rects, height):
+    """Three ways of being wrong, each of which the check must catch and name."""
+    from PIL import Image
+    im0 = np.array(Image.open(path).convert("RGB")).astype(int)
+
+    def paint(im, k, cell, colour, margin=1):
+        left, top, w, h = frame(rects[k], im.shape)
+        j, i = cell[0] - X0, Y1 - cell[1]
+        cy0 = int(np.floor(top + i * h)) - margin; cy1 = int(np.ceil(top + (i + 1) * h)) + margin
+        cx0 = int(np.floor(left + j * w)) - margin; cx1 = int(np.ceil(left + (j + 1) * w)) + margin
+        im[cy0:cy1, cx0:cx1] = colour
+
+    t = PANELS[0]
+    black = material_at(pos, t)
+    cells = [(X0 + j, Y1 - i) for i in range(Y1 - Y0 + 1) for j in range(X1 - X0 + 1)]
+    abl = [c for c in cells if wanted(t, c, pos, black) == ({"black"}, False)]
+    awhite = [c for c in cells if wanted(t, c, pos, black) == ({"white"}, False)]
+    ared = [c for c in cells if wanted(t, c, pos, black)[0] == {"red"}]
+    assert abl and awhite and ared, "not enough cells to break"
+    cases = [("a black material cell erased", abl[0], (255, 255, 255), 1),
+             ("the red path erased at one cell", ared[0], (255, 255, 255), 0),
+             ("a red line drawn off the path", awhite[0], (184, 51, 42), 0)]
+    for name, cell, colour, margin in cases:
+        im = im0.copy()
+        paint(im, 0, cell, colour, margin)
+        bad, _ = compare(im, pos, rects)
+        assert bad, "the check did not catch %s" % name
+        hit = [b for b in bad if b[1] == cell]
+        assert hit, "the check caught something, but not the cell that was changed: %s" % (
+            bad[0],)
+        t_got, cell_got, got, want, sample = hit[0]
+        print("selftest, %-30s caught: step %d cell %s, sampled %s, image says %s, "
+              "the run says %s" % (name, t_got, cell_got, sample, "/".join(sorted(got)),
+                                   "/".join(sorted(want))))
 
 
 if __name__ == "__main__":
@@ -187,3 +286,4 @@ if __name__ == "__main__":
     assert translate(pos[9900 - 208:9900 - 103], pos[9900 - 104:9901]) is None
     path, rects, height = draw(pos)
     check(path, pos, rects, height)
+    selftest(path, pos, rects, height)

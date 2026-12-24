@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "checker", "lib"))
 
+import numpy as np
 import matplotlib
 PINNED_MATPLOTLIB = "3.10.9"
 if matplotlib.__version__ != PINNED_MATPLOTLIB:
@@ -129,56 +130,144 @@ def draw(black, pos, head, read_set):
     plt.subplots_adjust(left=0.008, right=0.992, top=0.94, bottom=0.008)
     out = os.path.join(REPO, "paper", "figs", "vn-ant-highway-readset.png")
     fig.savefig(out, facecolor="white")
+    box = ax.get_window_extent().bounds
+    plt.close(fig)
     print("wrote", os.path.relpath(out, REPO))
-    return out, (x0, y0, x1, y1)
+    return out, (x0, y0, x1, y1), box
+
+
+def masks(im):
+    """The colours the figure draws with, read by hue so a blended edge pixel still counts."""
+    r, g, b = im[:, :, 0], im[:, :, 1], im[:, :, 2]
+    blue = ((b - r) > 40) & (b > 110)
+    black = (r < 120) & (g < 120) & (b < 120)
+    return blue, black
+
+
+def frame(box, shape):
+    """Where the window's cells are, from the axes box matplotlib drew into."""
+    bx, by, bw, bh = box
+    return bx, shape[0] - (by + bh), bw / SPAN, bh / SPAN
+
+
+def read_cell(im, blue, black, left, top, w, h, j, i):
+    """One cell, from where the blue is: the ant fills the cell, the read set rings it.
+
+    A ringed read cell can show blue on three edges and not four, because the ant's square is
+    drawn over the ring on the edge the two cells share. Three of four is a ring. A ring's line
+    is centred on the cell's boundary, so each strip reaches a pixel past it, and an edge counts
+    only when the line runs along it, not when a neighbouring cell's ring touches a corner.
+    """
+    cy0 = int(np.floor(top + i * h)); cy1 = int(np.ceil(top + (i + 1) * h))
+    cx0 = int(np.floor(left + j * w)); cx1 = int(np.ceil(left + (j + 1) * w))
+    cy1 = max(cy1, cy0 + 1); cx1 = max(cx1, cx0 + 1)
+    iy0 = int(np.ceil(cy0 + 0.18 * (cy1 - cy0))); iy1 = int(np.floor(cy1 - 0.18 * (cy1 - cy0)))
+    ix0 = int(np.ceil(cx0 + 0.18 * (cx1 - cx0))); ix1 = int(np.floor(cx1 - 0.18 * (cx1 - cx0)))
+    iy1 = max(iy1, iy0 + 1); ix1 = max(ix1, ix0 + 1)
+    strips = [((max(0, cy0 - 1), cy0 + 2), (cx0, cx1 + 1), 1),
+              ((cy1 - 2, cy1 + 1), (cx0, cx1 + 1), 1),
+              ((cy0, cy1 + 1), (max(0, cx0 - 1), cx0 + 2), 0),
+              ((cy0, cy1 + 1), (cx1 - 2, cx1 + 1), 0)]
+    area = max(1, (iy1 - iy0) * (ix1 - ix0))
+    sample = tuple(int(round(v)) for v in im[iy0:iy1, ix0:ix1].reshape(-1, 3).mean(axis=0))
+    if blue[iy0:iy1, ix0:ix1].sum() >= max(1, 0.10 * area):
+        return "ant", sample
+    sides = 0
+    for ry, rx, along in strips:
+        patch = blue[ry[0]:ry[1], rx[0]:rx[1]]
+        if not patch.size:
+            continue
+        runs = patch.mean(axis=along)        # a line runs along this edge, across its full length
+        if runs.size and runs.max() >= 0.60:
+            sides += 1
+    if sides >= 3:
+        return "read", sample
+    if black[iy0:iy1, ix0:ix1].sum() >= max(1, 0.50 * area):
+        return "black", sample
+    return "white", sample
+
+
+def wanted(cell, black, pos, read_set):
+    if cell == pos:
+        return "ant"
+    if cell in read_set:
+        return "read"
+    return "black" if cell in black else "white"
+
+
+def compare(im, black, pos, read_set, box):
+    """Every cell of the window against the run and the read set."""
+    blue, blackm = masks(im)
+    left, top, w, h = frame(box, im.shape)
+    x0, y0 = pos[0] - ANT_COL, pos[1] - ANT_ROW
+    y1 = y0 + SPAN - 1
+    bad = []
+    for i in range(SPAN):
+        for j in range(SPAN):
+            cell = (x0 + j, y1 - i)
+            want = wanted(cell, black, pos, read_set)
+            got, sample = read_cell(im, blue, blackm, left, top, w, h, j, i)
+            if got != want:
+                bad.append((cell, got, want, sample))
+    return bad, SPAN * SPAN
+
+
+def report(bad, n_cells):
+    for cell, got, want, sample in bad[:10]:
+        print("  cell %s: sampled %s, image says %s, the run says %s"
+              % (cell, sample, got, want))
+    print("checked %d cells in the window: %s"
+          % (n_cells, "all match" if not bad else "%d wrong" % len(bad)))
 
 
 def check(path, black, pos, read_set, box):
-    """Read the drawn PNG back and compare every cell with the run and the read set."""
     from PIL import Image
-    import numpy as np
     im = np.array(Image.open(path).convert("RGB")).astype(int)
-    x0, y0, x1, y1 = box
-    # the panel is the whole image inside its frame; find the frame by the edge colour
-    grey = (np.abs(im[:, :, 0] - int(EDGE[1:3], 16)) < 26) & \
-           (np.abs(im[:, :, 1] - int(EDGE[3:5], 16)) < 26) & \
-           (np.abs(im[:, :, 2] - int(EDGE[5:7], 16)) < 26)
-    rows = [i for i, v in enumerate(grey.sum(axis=1)) if v > im.shape[1] * 0.9]
-    cols = [i for i, v in enumerate(grey.sum(axis=0)) if v > im.shape[0] * 0.9]
-    top, bot, lef, rig = min(rows), max(rows), min(cols), max(cols)
-    w = (rig - lef) / SPAN
-    h = (bot - top) / SPAN
-    bad = 0
-    for i in range(SPAN):
-        for j in range(SPAN):
-            cx = int(lef + (j + 0.5) * w)
-            cy = int(top + (i + 0.5) * h)
-            cellpx = im[cy - 4:cy + 5, cx - 4:cx + 5]
-            isblue = (cellpx[:, :, 2] > 100) & (cellpx[:, :, 2] - cellpx[:, :, 0] > 40)
-            border = np.concatenate([isblue[0], isblue[-1], isblue[1:-1, 0], isblue[1:-1, -1]])
-            centre = cellpx[3:6, 3:6]
-            cell = (x0 + j, y1 - i)
-            marked = cell in read_set or cell == pos
-            if marked:
-                # a marked cell carries blue at its border: the read set's ring or the ant's fill
-                got = "marked" if isblue.mean() > 0.10 else "?"
-                want = "marked"
-            else:
-                # an unmarked cell carries no blue, and its centre holds the rule's colour
-                got = "white" if centre.mean() > 200 and isblue[3:6, 3:6].mean() < 0.05 else (
-                    "black" if centre.mean() < 80 and isblue[3:6, 3:6].mean() < 0.05 else "?")
-                want = "black" if cell in black else "white"
-            if got != want:
-                bad += 1
-                if bad <= 8:
-                    print("  cell %s: image %s, rule %s" % (cell, got, want))
-    print("checked %d cells in the window: %s" % (SPAN * SPAN, "match" if bad == 0 else
-                                                   "%d wrong" % bad))
-    assert bad == 0, "the drawn window does not match the run"
+    bad, n = compare(im, black, pos, read_set, box)
+    report(bad, n)
+    assert not bad, "the drawn window does not match the run"
+
+
+def selftest(path, black, pos, read_set, box):
+    """Three ways of being wrong, each of which the check must catch and name."""
+    from PIL import Image
+    im0 = np.array(Image.open(path).convert("RGB")).astype(int)
+    left, top, w, h = frame(box, im0.shape)
+    x0, y0 = pos[0] - ANT_COL, pos[1] - ANT_ROW
+    y1 = y0 + SPAN - 1
+
+    def paint(im, cell, colour, margin=1):
+        j, i = cell[0] - x0, y1 - cell[1]
+        cy0 = int(np.floor(top + i * h)) - margin; cy1 = int(np.ceil(top + (i + 1) * h)) + margin
+        cx0 = int(np.floor(left + j * w)) - margin; cx1 = int(np.ceil(left + (j + 1) * w)) + margin
+        im[cy0:cy1, cx0:cx1] = colour
+
+    cells = [(x0 + j, y1 - i) for i in range(SPAN) for j in range(SPAN)]
+    abl = [c for c in cells if wanted(c, black, pos, read_set) == "black"]
+    aring = [c for c in cells if wanted(c, black, pos, read_set) == "read"
+             and c != pos]
+    assert abl and aring, "not enough cells to break"
+    cases = [("a black cell's fill erased", abl[0], (255, 255, 255), 1),
+             ("a read-set ring erased", aring[0], (255, 255, 255), 2),
+             ("a white cell painted blue", next(c for c in cells
+                                                if wanted(c, black, pos, read_set) == "white"),
+              (45, 92, 148), 0)]
+    for name, cell, colour, margin in cases:
+        im = im0.copy()
+        paint(im, cell, colour, margin)
+        bad, _ = compare(im, black, pos, read_set, box)
+        assert bad, "the check did not catch %s" % name
+        hit = [b for b in bad if b[0] == cell]
+        assert hit, "the check caught something, but not the cell that was changed: %s" % (
+            bad[0],)
+        cell_got, got, want, sample = hit[0]
+        print("selftest, %-24s caught: cell %s, sampled %s, image says %s, the run says %s"
+              % (name, cell_got, sample, got, want))
 
 
 if __name__ == "__main__":
     black, pos, head, read, turns = run()
     read_set = measure(black, pos, read, turns)
-    path, box = draw(black, pos, head, read_set)
+    path, window, box = draw(black, pos, head, read_set)
     check(path, black, pos, read_set, box)
+    selftest(path, black, pos, read_set, box)

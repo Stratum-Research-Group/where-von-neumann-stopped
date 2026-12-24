@@ -33,6 +33,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "checker", "lib"))
 
+import numpy as np
 import matplotlib
 PINNED_MATPLOTLIB = "3.10.9"
 if matplotlib.__version__ != PINNED_MATPLOTLIB:
@@ -138,77 +139,148 @@ def draw(states):
     plt.subplots_adjust(left=0.006, right=0.994, top=0.90, bottom=0.15, wspace=0.10)
     out = os.path.join(REPO, "paper", "figs", "vn-ant-exit-spiral.png")
     fig.savefig(out, facecolor="white")
+    boxes = [(b.x0, b.y0, b.width, b.height) for b in
+             (ax.get_window_extent() for ax in axes)]
+    plt.close(fig)
     print("wrote", os.path.relpath(out, REPO))
-    return out
+    return out, boxes
 
 
-def check(path, states):
-    """Read the drawn PNG back and compare every panel with the run."""
-    from PIL import Image
-    import numpy as np
-    im = np.array(Image.open(path).convert("RGB")).astype(int)
-    grey = (np.abs(im[:, :, 0] - int(EDGE[1:3], 16)) < 26) & \
-           (np.abs(im[:, :, 1] - int(EDGE[3:5], 16)) < 26) & \
-           (np.abs(im[:, :, 2] - int(EDGE[5:7], 16)) < 26)
-    def group(idx):
-        out = []
-        for i in idx:
-            if out and i - out[-1][-1] <= 2:
-                out[-1].append(i)
-            else:
-                out.append([i])
-        return [int(round(sum(g) / len(g))) for g in out]
-    cols = group([i for i, v in enumerate(grey.sum(axis=0)) if v > im.shape[0] * 0.5])
-    rows = group([i for i, v in enumerate(grey.sum(axis=1)) if v > im.shape[1] * 0.5])
-    assert len(cols) == 2 * len(STEPS), "found %d panel edges for %d panels" % (
-        len(cols), len(STEPS))
-    bounds = [(cols[2 * k], cols[2 * k + 1]) for k in range(len(STEPS))]
-    y0p, y1p = rows[0], rows[-1]
-    bad = 0
-    for t, (px0, px1) in zip(STEPS, bounds):
-        black, pos, head, flip = states[t]
-        x0, y0 = window(black)
+def masks(im):
+    """The colours the figure draws with, read by hue so a blended edge pixel still counts."""
+    r, g, b = im[:, :, 0], im[:, :, 1], im[:, :, 2]
+    red = (r - g > 60) & (r - b > 60)
+    blue = ((b - r) > 40) & (b > 110)
+    black = (r < 120) & (g < 120) & (b < 120)
+    return red, blue, black
+
+
+def frame(box, shape, nrows, ncols):
+    """Where a panel's cells are, from the axes box matplotlib drew into."""
+    bx0, by0, bw, bh = box
+    return bx0, shape[0] - (by0 + bh), bw / ncols, bh / nrows
+
+
+def read_cell(im, red, blue, black, left, top, w, h, j, i):
+    """One cell, from where a colour is: its middle, and each of its four edges.
+
+    A ringed flip can show red on three edges and not four, because the ant's box is drawn over
+    the ring on the edge the two cells share. Three of four is a ring. A ring's line is centred
+    on the cell's boundary, so each strip reaches a pixel past it, and an edge counts only when
+    the line runs along it, not when a neighbouring cell's ring touches a corner.
+    """
+    cy0 = int(np.floor(top + i * h)); cy1 = int(np.ceil(top + (i + 1) * h))
+    cx0 = int(np.floor(left + j * w)); cx1 = int(np.ceil(left + (j + 1) * w))
+    cy1 = max(cy1, cy0 + 1); cx1 = max(cx1, cx0 + 1)
+    iy0 = int(np.ceil(cy0 + 0.18 * (cy1 - cy0))); iy1 = int(np.floor(cy1 - 0.18 * (cy1 - cy0)))
+    ix0 = int(np.ceil(cx0 + 0.18 * (cx1 - cx0))); ix1 = int(np.floor(cx1 - 0.18 * (cx1 - cx0)))
+    iy1 = max(iy1, iy0 + 1); ix1 = max(ix1, ix0 + 1)
+    strips = [((max(0, cy0 - 1), cy0 + 2), (cx0, cx1 + 1)),
+              ((cy1 - 2, cy1 + 1), (cx0, cx1 + 1)),
+              ((cy0, cy1 + 1), (max(0, cx0 - 1), cx0 + 2)),
+              ((cy0, cy1 + 1), (cx1 - 2, cx1 + 1))]
+    area = max(1, (iy1 - iy0) * (ix1 - ix0))
+    sample = tuple(int(round(v)) for v in im[iy0:iy1, ix0:ix1].reshape(-1, 3).mean(axis=0))
+    if blue[iy0:iy1, ix0:ix1].sum() >= max(1, 0.10 * area):
+        return "ant", sample
+    if red[iy0:iy1, ix0:ix1].sum() >= max(1, 0.30 * area):
+        return "red", sample
+    if black[iy0:iy1, ix0:ix1].sum() >= max(1, 0.30 * area):
+        return "black", sample
+    sides = 0
+    for (ry, rx), along in zip(strips, (1, 1, 0, 0)):
+        patch = red[ry[0]:ry[1], rx[0]:rx[1]]
+        if not patch.size:
+            continue
+        runs = patch.mean(axis=along)        # a line runs along this edge, across its full length
+        if runs.size and runs.max() >= 0.60:
+            sides += 1
+    if sides >= 3:
+        return "red ring", sample
+    return "white", sample
+
+
+def wanted(states, t, cell):
+    black, pos, head, flip = states[t]
+    if cell == pos:
+        return "ant"
+    if flip is not None and cell == flip[0]:
+        return "red ring" if flip[1] else "red"
+    return "black" if cell in black else "white"
+
+
+def compare(im, states, boxes):
+    """Every cell of every panel against the run."""
+    red, blue, blackm = masks(im)
+    bad = []
+    for k, t in enumerate(STEPS):
+        left, top, w, h = frame(boxes[k], im.shape, NR, NC)
+        x0, y0 = window(states[t][0])
         y1 = y0 + NR - 1
-        w = (px1 - px0) / NC
-        h = (y1p - y0p) / NR
         for i in range(NR):
             for j in range(NC):
-                cx = int(px0 + (j + 0.5) * w)
-                cy = int(y0p + (i + 0.5) * h)
                 cell = (x0 + j, y1 - i)
-                patch = im[cy - 3:cy + 4, cx - 3:cx + 4].reshape(-1, 3)
-                isred = ((patch[:, 0] > 130) & (patch[:, 1] < 110) & (patch[:, 2] < 110))
-                isblue = ((patch[:, 2] > 100) & (patch[:, 2] - patch[:, 0] > 40))
-                if cell == pos:
-                    got = "ant" if isblue.mean() > 0.10 or True else "?"
-                    got = "ant"
-                elif flip is not None and cell == flip[0]:
-                    got = "red ring" if flip[1] else "red"
-                elif isblue.mean() > 0.3:
-                    got = "ant"
-                elif patch.mean() < 80:
-                    got = "black"
-                elif isred.mean() > 0.5:
-                    got = "red"
-                elif isred.mean() > 0.22:
-                    got = "red ring"
-                else:
-                    got = "white"
-                if cell == pos:
-                    want = "ant"
-                elif flip is not None and cell == flip[0]:
-                    want = "red ring" if flip[1] else "red"
-                elif cell in black:
-                    want = "black"
-                else:
-                    want = "white"
+                want = wanted(states, t, cell)
+                got, sample = read_cell(im, red, blue, blackm, left, top, w, h, j, i)
                 if got != want:
-                    bad += 1
-                    if bad <= 10:
-                        print("  step %d cell %s: image %s, rule %s" % (t, cell, got, want))
-    print("checked %d panels, %d cells: %s" % (len(STEPS), len(STEPS) * NC * NR,
-                                               "match" if bad == 0 else "%d wrong" % bad))
-    assert bad == 0, "the drawn panels do not match the run"
+                    bad.append((t, cell, got, want, sample))
+    return bad, len(STEPS) * NC * NR
+
+
+def report(bad, n_cells):
+    for t, cell, got, want, sample in bad[:12]:
+        print("  step %d cell %s: sampled %s, image says %s, the run says %s"
+              % (t, cell, sample, got, want))
+    print("checked %d panels, %d cells: %s"
+          % (len(STEPS), n_cells, "all match" if not bad else "%d wrong" % len(bad)))
+
+
+def check(path, states, boxes):
+    from PIL import Image
+    im = np.array(Image.open(path).convert("RGB")).astype(int)
+    bad, n = compare(im, states, boxes)
+    report(bad, n)
+    assert not bad, "the drawn panels do not match the run"
+
+
+def selftest(path, states, boxes):
+    """Three ways of being wrong, each of which the check must catch and name."""
+    from PIL import Image
+    im0 = np.array(Image.open(path).convert("RGB")).astype(int)
+
+    def paint(im, k, cell, colour, margin=1):
+        left, top, w, h = frame(boxes[k], im.shape, NR, NC)
+        x0, y0 = window(states[STEPS[k]][0])
+        y1 = y0 + NR - 1
+        j, i = cell[0] - x0, y1 - cell[1]
+        cy0 = int(np.floor(top + i * h)) - margin; cy1 = int(np.ceil(top + (i + 1) * h)) + margin
+        cx0 = int(np.floor(left + j * w)) - margin; cx1 = int(np.ceil(left + (j + 1) * w)) + margin
+        im[cy0:cy1, cx0:cx1] = colour
+
+    ring = next((k, t) for k, t in enumerate(STEPS)
+                if states[t][3] is not None and states[t][3][1])
+    k_ring, t_ring = ring
+    x0, y0 = window(states[STEPS[0]][0]); y1 = y0 + NR - 1
+    black = [c for c in ((x0 + j, y1 - i) for i in range(NR) for j in range(NC))
+             if wanted(states, STEPS[0], c) == "black"]
+    assert black, "the first panel has no black cell to break"
+
+    cases = [("a black cell's fill erased", 0, black[0], (255, 255, 255), 1, "black"),
+             ("a ringed flip erased", k_ring, states[t_ring][3][0], (255, 255, 255), 2,
+              "red ring"),
+             ("the ant's box painted over", 0, states[STEPS[0]][1], (26, 26, 26), 0, "ant")]
+    for name, k, cell, colour, margin, want in cases:
+        im = im0.copy()
+        paint(im, k, cell, colour, margin)
+        bad, _ = compare(im, states, boxes)
+        assert bad, "the check did not catch %s" % name
+        hit = [b for b in bad if b[1] == cell]
+        assert hit, "the check caught something, but not the cell that was changed: %s" % (
+            bad[0],)
+        t, cell_got, got, want_got, sample = hit[0]
+        assert want_got == want, "the check named the wrong cell: %s" % (hit[0],)
+        print("selftest, %-26s caught: step %d cell %s, sampled %s, image says %s, "
+              "the run says %s" % (name, t, cell_got, sample, got, want_got))
 
 
 def first_exit(states):
@@ -232,5 +304,6 @@ if __name__ == "__main__":
         print("step %4d  ant %s heading %d  black %3d  flip %s%s" % (
             t, pos, head, len(black), flip[0],
             " to white" if flip[1] else " to black"))
-    path = draw(states)
-    check(path, states)
+    path, boxes = draw(states)
+    check(path, states, boxes)
+    selftest(path, states, boxes)
