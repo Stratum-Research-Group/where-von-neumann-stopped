@@ -3464,22 +3464,34 @@ over the same twenty-one organs plus the figures CU itself depends on. [measured
 
 | class | what it means | figures | count |
 | --- | --- | --- | --- |
-| wrong | the printed cells are inconsistent with the printed transition rule, so the figure cannot be executed as drawn | 47(a) to 47(b) | 1 |
+| wrong | the printed cells are inconsistent with the printed transition rule, so the figure cannot be executed as drawn | none | 0 |
 | schematic | drawn as labelled blocks, not cells, so a cell-level version is a design of ours | 37, 39, 40, 41, 53, and 50 not to scale | 5 |
 | mid-operation | cells are drawn, but the figure begins with pulses already in flight, so there is no quiescent state to test from | 42(a) | 1 |
 | prose-only schedule | the pulse sequence is printed in the text or a table rather than in the figure | p.274, p.275 twice, p.281, pp.283-285 | 5 places |
 
-The other ten figures are sound: three transcribe as printed (Figs 12, 42(b) and 44(b)/(c)) and seven
-are parametric with ellipses (Figs 15-30), where the figure fixes the shape and the book deliberately
-leaves k and u to the designer. Parametric is not an obstacle in the same sense: nothing is missing.
+The other eleven figures are sound: four transcribe as printed (Figs 12, 42(b), 44(b)/(c) and 47) and
+seven are parametric with ellipses (Figs 15-30), where the figure fixes the shape and the book
+deliberately leaves k and u to the designer. Parametric is not an obstacle in the same sense: nothing is missing.
 
-The wrong one is worth stating precisely because it is the only one. Fig. 47(a) cannot reach 47(b)
-under the rule: C1 must go from special-right to special-down, that requires destroying a special
-cell, only a special stimulus can destroy one, the only cell pointing at C1 is B1, and B1 is special
-in (a), so its pulse changes C1 to T100 or T101 and never to special-down. B1 becomes ordinary only
-at frame (d), and an exhaustive search of the rule gives two outcomes and no path. The prose settles
-that the five frames are one operation in order, the arrows were re-read at 900 dpi and B1 does point
-right, so the likely error is a state letter. [measured]
+Nothing falls in the first class now, and Fig. 47 is worth the sentence because it was the only one. It
+was counted wrong on a reading that put row two under A1 and B1. The row-two block is offset one
+column right, so its cells sit under B1 and C1, and B2 is an ordinary-up cell directly below C1. The
+old argument also had the rule backwards. A pulse destroys the cell of the opposite class and excites
+the cell of its own, measured one step at a time with a single excited neighbour to the west:
+
+| cell | ordinary pulse | special pulse |
+| --- | --- | --- |
+| T000 | T001 | U |
+| T010 | T011 | U |
+| T030 | T031 | U |
+| T100 | U | T101 |
+| T130 | U | T131 |
+| C00 | C01 | U |
+
+So B2 firing upward is exactly the stimulus that kills C1, and the printed string says as much: U,
+then down-special, 11110. Driven from o' below B2, 47(a) reaches 47(b) 5 of 5, and the three stages
+after it follow, so the five frames are one operation in order. The error was in the reading, not in
+the book. [measured]
 
 The mid-operation one is Fig. 42(a), the crossing organ: transcribed cell for cell as an 8 by 8 with
 56 occupied cells and ports a1, b2, a2 and b_j, it is not initially quiescent, with four cells and two
