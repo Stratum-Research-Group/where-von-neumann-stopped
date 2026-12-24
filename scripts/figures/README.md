@@ -6,6 +6,7 @@ rests on, and writes the PNG into `paper/figs/`.
 
 | script | figure | operation |
 | --- | --- | --- |
+| `ant_transition_frames.py` | `paper/figs/vn-ant-transition-frames.png` | the same run at 9,900 and 12,000: the transient, then the road, with the last two periods of the ant's path drawn (chapter 7) |
 | `ant_step_frames.py` | `paper/figs/vn-ant-step-frames.png` | Langton's ant, steps 0 to 7, one panel per step, with the cell flipped in each step marked both ways (chapter 7) |
 | `arm_advance_trace.py` | `paper/figs/vn-arm-advance-event-trace.png` | the arm's horizontal advance, 11101101110000 into s (Burks p. 274; chapter 24) |
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
@@ -20,6 +21,7 @@ rests on, and writes the PNG into `paper/figs/`.
 Run any of them from the repo root:
 
 ```bash
+python3 scripts/figures/ant_transition_frames.py
 python3 scripts/figures/ant_step_frames.py
 python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
