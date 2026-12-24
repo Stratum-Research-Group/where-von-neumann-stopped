@@ -3614,11 +3614,17 @@ Driven into the s port, the simulator reproduces all four effects in order on th
 |---|---|---|
 | 1110 | C1 goes U, S-eps, S-1, S-11, T130, which is special-down | 3 to 6 |
 | 1101 | C2 goes U, S-eps, S-1, S-10, T120, which is special-left | 8 to 11 |
-| 1 | B2 goes from special-up to U | 13 |
+| 1 | B2 goes from ordinary-up to U | 13 |
 | 10000 | B2 goes U, S-eps, S-0, S-00, S-000, T000, which is ordinary-right | 14 to 18 |
 
 The final block is A1 T100, B1 T100, C1 T130, A2 T000, B2 T000, C2 T120, which is exactly the
 prose's symbol string.
+
+The third row read special-up in an earlier transcription of this table. B2 enters the
+sub-sequence as ordinary-up, T010, and the run clears it at t = 13; with the cell set to
+special-up, T110, the single pulse leaves T111 and the cell is not cleared, so the row as
+printed described a cell the run does not contain. The row is corrected here on the same
+evidence that corrected the Fig. 47 block.
 
 What this reproduces, and what it does not. The reproduction is the p.274 sequence driven into the s
 port, and the effects it reproduces are the four in the table above, C1 to S_eps and on to T130 among
