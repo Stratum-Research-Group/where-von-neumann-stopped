@@ -52,6 +52,11 @@ python3 scripts/figures/injection_divergence.py
 Each prints the numbers the figure rests on, so a mismatch shows up in the console as well
 as in the image.
 
+**The ring rule.** A flip to white is drawn as a red ring, and a ring can show red on only three
+of its four edges: the ant's blue box is drawn at zorder 6 over the ring at zorder 5, so it covers
+the ring on the edge the two cells share. Three of four is a complete ring, and the checks read it
+that way.
+
 ## Checking a figure on another machine
 
 Each script's check reads its own PNG back and compares the cells with the run, and that check is

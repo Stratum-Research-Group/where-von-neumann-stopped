@@ -24,6 +24,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 sys.path.insert(0, os.path.join(REPO, "checker", "lib"))
 
+import numpy as np
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
@@ -101,16 +102,24 @@ def draw(states):
     return out
 
 
-def check(path, states):
-    """Read the drawn PNG back and compare every panel with the run."""
-    from PIL import Image
-    import numpy as np
-    im = np.array(Image.open(path).convert("RGB")).astype(int)
+PALETTE = {"white": (255, 255, 255), "black": (26, 26, 26), "red": (184, 51, 42),
+           "blue": (45, 92, 148)}
+
+
+def masks(im):
+    """The three colours the figure draws with, read by hue so a blended edge pixel still counts."""
+    r, g, b = im[:, :, 0], im[:, :, 1], im[:, :, 2]
+    red = (r - g > 60) & (r - b > 60)
+    blue = ((b - r) > 40) & (b > 110)
+    black = (r < 120) & (g < 120) & (b < 120)
+    return red, blue, black
+
+
+def panels(im):
     grey = (np.abs(im[:, :, 0] - int(EDGE[1:3], 16)) < 26) & \
            (np.abs(im[:, :, 1] - int(EDGE[3:5], 16)) < 26) & \
            (np.abs(im[:, :, 2] - int(EDGE[5:7], 16)) < 26)
-    colsum = grey.sum(axis=0)
-    rowsum = grey.sum(axis=1)
+
     def group(idx):
         out = []
         for i in idx:
@@ -120,52 +129,135 @@ def check(path, states):
                 out.append([i])
         return [int(round(sum(g) / len(g))) for g in out]
 
-    cols = group([i for i, v in enumerate(colsum) if v > im.shape[0] * 0.5])
-    rows = group([i for i, v in enumerate(rowsum) if v > im.shape[1] * 0.02])
+    cols = group([i for i, v in enumerate(grey.sum(axis=0)) if v > im.shape[0] * 0.5])
+    rows = group([i for i, v in enumerate(grey.sum(axis=1)) if v > im.shape[1] * 0.5])
     assert len(cols) == 2 * (STEPS + 1), "found %d panel edges for %d panels" % (
         len(cols), STEPS + 1)
-    bounds = [(cols[2 * k], cols[2 * k + 1]) for k in range(STEPS + 1)]
-    y0, y1 = rows[0], rows[-1]
+    return [(cols[2 * k], cols[2 * k + 1]) for k in range(STEPS + 1)], rows[0], rows[-1]
+
+
+def read_cell(im, red, blue, black, px0, top, w, h, j, i):
+    """One cell, from where a colour is: its middle, and each of its four edges.
+
+    A ringed flip can show red on three edges and not four, because the ant's blue box is drawn
+    over the ring on the edge the two cells share. Three of four is a ring.
+    """
+    def box(fx0, fy0, fx1, fy1):
+        return (int(round(top + (i + fy0) * h)), int(round(top + (i + fy1) * h)),
+                int(round(px0 + (j + fx0) * w)), int(round(px0 + (j + fx1) * w)))
+    inner = box(0.18, 0.18, 0.82, 0.82)
+    edges = [box(0.15, 0.00, 0.85, 0.16), box(0.15, 0.84, 0.85, 1.00),
+             box(0.00, 0.15, 0.16, 0.85), box(0.84, 0.15, 1.00, 0.85)]
+    y0, y1, x0, x1 = inner
+    sample = tuple(int(round(v)) for v in im[y0:y1, x0:x1].reshape(-1, 3).mean(axis=0))
+    if blue[y0:y1, x0:x1].any():
+        return "ant", sample
+    if red[y0:y1, x0:x1].any():
+        return "red", sample
+    if black[y0:y1, x0:x1].any():
+        return "black", sample
+    if sum(1 for a, b, c, d in edges if red[a:b, c:d].any()) >= 3:
+        return "red ring", sample
+    return "white", sample
+
+
+def compare(im, states):
+    """Every cell of every panel against the run."""
+    bounds, top, bot = panels(im)
+    red, blue, black = masks(im)
     n = X1 - X0 + 1
-    ok = True
-    for t, (x0, x1) in enumerate(bounds):
-        black, pos, head, flip = states[t]
-        w = (x1 - x0) / n
-        h = (y1 - y0) / n
+    bad = []
+    for t, (px0, px1) in enumerate(bounds):
+        blackc, pos, head, flip = states[t]
+        w = (px1 - px0) / n
+        h = (bot - top) / n
         for i in range(n):
             for j in range(n):
-                cx = int(x0 + (j + 0.5) * w)
-                cy = int(y0 + (i + 0.5) * h)
-                patch = im[cy - 5:cy + 6, cx - 5:cx + 6].reshape(-1, 3)
-                blue = ((patch[:, 2] > 100) & (patch[:, 2] - patch[:, 0] > 40)).sum()
-                m = patch.mean(axis=0)
-                cellpix = im[int(cy - w / 2):int(cy + w / 2) + 1,
-                              int(cx - w / 2):int(cx + w / 2) + 1].reshape(-1, 3)
-                reds = ((cellpix[:, 0] > 130) & (cellpix[:, 1] < 110) & (cellpix[:, 2] < 110))
                 cell = (X0 + j, Y1 - i)
-                if blue > 6:
-                    got = "ant"
-                elif m.mean() < 80:
-                    got = "black"
-                elif reds.mean() > 0.6:
-                    got = "red"
-                elif reds.mean() > 0.12:
-                    got = "red ring"
-                else:
-                    got = "white"
                 if cell == pos:
                     want = "ant"
                 elif flip is not None and cell == flip[0]:
                     want = "red ring" if flip[1] else "red"
-                elif cell in black:
+                elif cell in blackc:
                     want = "black"
                 else:
                     want = "white"
+                got, sample = read_cell(im, red, blue, black, px0, top, w, h, j, i)
                 if got != want:
-                    ok = False
-                    print("  panel %d cell %s: image %s, rule %s" % (t, cell, got, want))
-    print("checked %d panels against the rule: %s" % (len(bounds), "match" if ok else "MISMATCH"))
-    assert ok, "the drawn frames do not match the rule"
+                    bad.append((t, cell, got, want, sample))
+    return bad, len(bounds) * n * n
+
+
+def report(bad, n_cells):
+    for t, cell, got, want, sample in bad[:12]:
+        print("  panel %d cell %s: sampled %s, image %s, rule %s"
+              % (t, cell, sample, got, want))
+    print("checked %d cells against the rule: %s"
+          % (n_cells, "match" if not bad else "%d wrong" % len(bad)))
+
+
+def check(path, states):
+    from PIL import Image
+    im = np.array(Image.open(path).convert("RGB")).astype(int)
+    bad, n = compare(im, states)
+    report(bad, n)
+    assert not bad, "the drawn frames do not match the rule"
+
+
+def selftest(path, states):
+    """Three ways of being wrong, each of which the check must catch and name."""
+    from PIL import Image
+    im0 = np.array(Image.open(path).convert("RGB")).astype(int)
+    bounds, top, bot = panels(im0)
+    n = X1 - X0 + 1
+    w = (bounds[0][1] - bounds[0][0]) / n
+    h = (bot - top) / n
+
+    def cell_box(t, j, i):
+        px0 = bounds[t][0]
+        return (int(round(top + i * h)), int(round(top + (i + 1) * h)),
+                int(round(px0 + j * w)), int(round(px0 + (j + 1) * w)))
+
+    cases = []
+    # 1. a fill repainted: a white cell made black
+    im = im0.copy()
+    a, b, c, d = cell_box(0, 0, 0)
+    im[a:b, c:d] = PALETTE["black"]
+    cases.append(("a fill repainted", im))
+    # 2. a ring removed: a ringed cell's edges painted white
+    im = im0.copy()
+    for t in range(len(bounds)):
+        st = states[t]
+        if st[3] is not None and st[3][1]:
+            for i in range(n):
+                for j in range(n):
+                    if (X0 + j, Y1 - i) == st[3][0]:
+                        a, b, c, d = cell_box(t, j, i)
+                        im[a:b, c:c + 2] = PALETTE["white"]
+                        im[a:b, d - 2:d] = PALETTE["white"]
+                        im[a:a + 2, c:d] = PALETTE["white"]
+                        im[b - 2:b, c:d] = PALETTE["white"]
+            break
+    cases.append(("a ring removed", im))
+    # 3. a colour moved: a red-filled cell made white
+    im = im0.copy()
+    for t in range(len(bounds)):
+        st = states[t]
+        if st[3] is not None and not st[3][1]:
+            for i in range(n):
+                for j in range(n):
+                    if (X0 + j, Y1 - i) == st[3][0]:
+                        a, b, c, d = cell_box(t, j, i)
+                        im[a:b, c:d] = PALETTE["white"]
+            break
+    cases.append(("a colour moved", im))
+
+    for name, im in cases:
+        bad, _ = compare(im, states)
+        assert bad, "the check did not catch %s" % name
+        t, cell, got, want, sample = bad[0]
+        print("selftest, %-16s caught: panel %d cell %s, sampled %s, image %s, rule %s"
+              % (name, t, cell, sample, got, want))
 
 
 if __name__ == "__main__":
@@ -176,3 +268,4 @@ if __name__ == "__main__":
                  flip[0] if flip else "-", " to white" if flip and flip[1] else ""))
     path = draw(states)
     check(path, states)
+    selftest(path, states)
