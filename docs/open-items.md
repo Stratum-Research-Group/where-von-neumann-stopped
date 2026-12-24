@@ -54,3 +54,38 @@ Seven lines in the tree contain an absolute home path, and they stay:
 The first two are prose about paths. The other five are inside recorded output: a result file is a
 historical artifact, and rewriting a path in it would be falsifying the record. Code paths are all
 built from the file's own location, which is what the 152-path fix did, and that count is unchanged.
+
+## Blocked on an artifact the tree does not have
+
+### 2. Figure 12, the tree against the merge: blocked on the colour and merge packages
+
+**The claim.** Chapter 18's two reusable tapes, drawn as cells against bits: the 2^N tree at 3, 12,
+37, 102, 263 and 648 cells, the merged corridor at 11, 22, 33, 44, 55 and 66, with the merge cheaper
+from three bits up. The caption's source line names the colour and merge packages of messages
+`1a275aa51df3fefb` and `1a275ae59dce5a61`.
+
+**What the tree contains.** The caption's numbers, and nothing that produces them. No builder for
+either tape, no measured table, and neither package among the retrievable attachments.
+
+**Why there is no generator.** A script here could only plot six constants. It would pass its own
+check for ever and verify nothing, which is the defect this file exists to record.
+
+**What would close it.** Commit the two packages, or a table of the measured cell counts with the
+run that produced it, then write the generator against that.
+
+### 3. Figure 10, the NAND chain: the composed counts are unbacked
+
+**The claim.** The chain of AND, NOT and Copy at 292, 292, 300 and 364 steps for its four input
+cases, with AND at 124, 124, 132, 224, NOT at 76 and 48, and Copy at 108 and 144.
+
+**What the tree contains.** AND and Copy re-derive exactly from `gmj.pdf` through
+`gatekit.transcribe` and `gatekit.run`, at the boxes `gate_harness.py` records. NOT does not: the
+same harness gives 144 and 48 where the caption and `results/gate_sweeps.txt` say 76 and 48, so
+either the recorded 76 was measured under another stop condition or the transcription disagrees
+with it. The composed chain is not in the tree at all.
+
+**Why there is no generator yet.** The chain builder would compose a gate whose own count it cannot
+reproduce. Until NOT's 76 is settled, a chain figure would be drawing numbers it did not earn.
+
+**What would close it.** The stop condition NOT's 76 was measured under, or a decision to let the
+caption take the run's numbers (144 and 48). Then the composition, then the figure.
