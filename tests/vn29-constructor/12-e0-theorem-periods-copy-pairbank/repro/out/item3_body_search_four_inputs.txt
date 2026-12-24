@@ -1,0 +1,26 @@
+box: 24 x 48, entry: (0,5) E, input pair: [(8,0),(9,0)], maxlen: 60, budget: 5000000
+walks_enumerated: 5000000
+walks_visited_input_pair: 4999976
+
+reproduction of search_two_write_copy.c, inputs (0,0) and (1,1) only:
+wrote_two_pairs_sep22_any_exit: 8050
+wrote_two_pairs_sep22_right_edge_east: 0
+
+all four input pairs, the left bit carried to both cells of each pair:
+wrote_two_pairs_sep22_any_exit_four_inputs: 0
+wrote_two_pairs_sep22_right_edge_east_four_inputs: 0
+
+per input, two clean pairs for that input alone, any exit:
+  input (0,0): 3647558
+  input (0,1): 3647558
+  input (1,0): 0
+  input (1,1): 8651
+
+how often the four simulations differ at all:
+  (0,0) vs (0,1): 3647558
+  (0,0) vs (1,0): 3647558
+  (0,0) vs (1,1): 3647558
+
+exit: right edge x=24 heading East, one row for all four inputs
+
+reproduced the committed program: 8050 on any exit, 0 on the right edge east.
