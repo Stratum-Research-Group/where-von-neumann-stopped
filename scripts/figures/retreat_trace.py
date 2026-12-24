@@ -74,6 +74,37 @@ GREY = "#8d949e"
 FAINT = "#b9c0ca"
 RULE = "#e9ecf0"
 
+WORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven",
+        8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
+
+
+def count_markers(path):
+    """Count the highlight markers in the rendered PNG, so the caption can be checked."""
+    from PIL import Image
+    import numpy as np
+    im = np.array(Image.open(path).convert("RGB")).astype(int)
+    target = np.array([int(HIL[1:3], 16), int(HIL[3:5], 16), int(HIL[5:7], 16)])
+    mask = np.all(np.abs(im - target) < 20, axis=2)
+    seen = np.zeros_like(mask)
+    count = 0
+    ys, xs = np.nonzero(mask)
+    for y0, x0 in zip(ys, xs):
+        if seen[y0, x0]:
+            continue
+        count += 1
+        stack = [(y0, x0)]
+        seen[y0, x0] = True
+        while stack:
+            y, x = stack.pop()
+            for dy in (-1, 0, 1):
+                for dx in (-1, 0, 1):
+                    ny, nx = y + dy, x + dx
+                    if 0 <= ny < mask.shape[0] and 0 <= nx < mask.shape[1] \
+                            and mask[ny, nx] and not seen[ny, nx]:
+                        seen[ny, nx] = True
+                        stack.append((ny, nx))
+    return count
+
 
 def nm(s):
     if s == U:
@@ -112,18 +143,22 @@ def run(verbose=True):
         orig = g.get(*port)
         on = off + 1
         first = t + 1
+        def check():
+            for cell, want in FRAME[si].items():
+                if (si, cell) not in land and g.get(*cell) == want:
+                    land[(si, cell)] = t
+
         for i, bit in enumerate(seq):
             g.set(port[0], port[1], on if bit == "1" else off)
             g.step()
             t += 1
             bits.append({"stage": si, "bit": i + 1, "step": t, "v": bit})
-            for cell, want in FRAME[si].items():
-                if (si, cell) not in land and g.get(*cell) == want:
-                    land[(si, cell)] = t
+            check()
         for _ in range(settle):
             g.set(port[0], port[1], off)
             g.step()
             t += 1
+            check()
         if not had:
             g.set(port[0], port[1], U)
         else:
@@ -219,15 +254,21 @@ def draw(bits, stages, land, deliver, total):
     ax.text(55.0, AX_Y - 0.30, "step", ha="right", va="top", fontsize=7, color=GREY)
 
     fig.text(0.5, 0.05,
-             "Fig. 47: four stages, alternating ports, eight cell changes, each from one bit.",
+             "Fig. 47: four stages, alternating ports, %s cell changes, each from one bit."
+             % WORD[len(land)],
              ha="center", fontsize=10, color=INK)
     plt.subplots_adjust(left=0.055, right=0.99, top=0.97, bottom=0.13)
     out = os.path.join(REPO, "paper", "figs", "vn-retreat-event-trace.png")
     fig.savefig(out, facecolor="white")
     print("\nwrote", os.path.relpath(out, REPO))
+    return out
 
 
 if __name__ == "__main__":
     bits, stages, land = run()
     deliver = ablate()
-    draw(bits, stages, land, deliver, stages[-1]["end"])
+    path = draw(bits, stages, land, deliver, stages[-1]["end"])
+    drawn = count_markers(path)
+    print("markers in the rendered image: %d, landings: %d, caption: %s"
+          % (drawn, len(land), WORD[len(land)]))
+    assert drawn == len(land), "the image draws %d markers for %d landings" % (drawn, len(land))
