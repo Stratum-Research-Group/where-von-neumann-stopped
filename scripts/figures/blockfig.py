@@ -77,25 +77,39 @@ def draw_blocks(ax, specs):
         b["size"] = round(size, 2)
 
 
-def draw_arrow(ax, a, b, label=None, dashed=False, size=7.0, rad=0.0):
+ARROWS = []
+
+
+def draw_arrow(ax, a, b, label=None, dashed=False, size=7.0, rad=0.0, label_at=None):
     ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=8,
                                  linewidth=0.8, color=ARROW, zorder=1,
                                  linestyle=(0, (4, 2.5)) if dashed else "-",
                                  shrinkA=0, shrinkB=0,
                                  connectionstyle="arc3,rad=%.2f" % rad))
+    mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
     if label:
-        mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
-        ax.text(mx, my, label, fontsize=size, color=ARROW, ha="center", va="center",
+        lx, ly = label_at if label_at else (mx, my)
+        ax.text(lx, ly, label, fontsize=size, color=ARROW, ha="center", va="center",
                 bbox=dict(boxstyle="square,pad=0.15", facecolor="white", edgecolor="none"),
                 zorder=4)
+    else:
+        lx = ly = None
+    ARROWS.append(dict(a=tuple(a), b=tuple(b), rad=rad, label=label, label_at=(lx, ly),
+                       dashed=dashed))
 
 
-def legend(fig, kinds, x=0.03, y=0.015, step=0.11, width=0.022):
-    for k, kind in enumerate(kinds):
-        x0 = x + step * k
-        fig.patches.append(Rectangle((x0, y), width, 0.030, transform=fig.transFigure,
+def legend(fig, kinds, x=0.03, y=0.015, step=None, width=0.022, gap=0.010, pad=0.020):
+    """Lay the key out from the measured width of each label, so a long one cannot run into the next."""
+    fig.canvas.draw()
+    renderer = fig.canvas.get_renderer()
+    cx = x
+    for kind in kinds:
+        fig.patches.append(Rectangle((cx, y), width, 0.030, transform=fig.transFigure,
                                      facecolor=PALETTE[kind], edgecolor=BORDER, linewidth=0.6))
-        fig.text(x0 + width + 0.008, y + 0.004, LABEL[kind], fontsize=7.0, color=INK, va="bottom")
+        t = fig.text(cx + width + gap, y + 0.004, LABEL[kind], fontsize=7.0, color=INK,
+                     va="bottom")
+        w = t.get_window_extent(renderer).width / fig.bbox.width
+        cx += width + gap + w + pad
 
 
 def save(fig, ax, path, extent):
@@ -251,6 +265,64 @@ def check_containment(im, specs, box, extent, margin=1.5):
     return out
 
 
+def _on_edge(p, specs, tol=1.2):
+    for b in specs:
+        x0, y0, x1, y1 = b["x"], b["y"], b["x"] + b["w"], b["y"] + b["h"]
+        if x0 - tol <= p[0] <= x1 + tol and y0 - tol <= p[1] <= y1 + tol:
+            on_x = abs(p[0] - x0) <= tol or abs(p[0] - x1) <= tol
+            on_y = abs(p[1] - y0) <= tol or abs(p[1] - y1) <= tol
+            inside_x = x0 - tol <= p[0] <= x1 + tol
+            inside_y = y0 - tol <= p[1] <= y1 + tol
+            if (on_x and inside_y) or (on_y and inside_x):
+                return True
+    return False
+
+
+def _bezier(a, b, rad, t):
+    """The path matplotlib draws for connectionstyle arc3, in data coordinates.
+
+    arc3 bends the path in display coordinates, where y grows upward; this module's data y grows
+    downward, so the control point's y takes the opposite sign to the one matplotlib applies.
+    """
+    mx, my = (a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0
+    cx, cy = mx + rad * (b[1] - a[1]), my + rad * (b[0] - a[0])
+    u = 1.0 - t
+    return (u * u * a[0] + 2 * u * t * cx + t * t * b[0],
+            u * u * a[1] + 2 * u * t * cy + t * t * b[1])
+
+
+def check_arrows(im, arrows, specs, box, extent):
+    """Every arrow leaves a block and arrives at one, and the ink is continuous along its path."""
+    out = []
+    left, top, w, h = _frame(box, im.shape, extent)
+    x0d, y0d = extent[0], extent[2]
+    grey = np.array(Image.fromarray(im.astype(np.uint8)).convert("L")).astype(int)
+    for k, ar in enumerate(arrows):
+        name = ar["label"] or "arrow %d %s->%s" % (k, ar["a"], ar["b"])
+        if not _on_edge(ar["a"], specs):
+            out.append((name, "starts in blank space", "start on a block edge"))
+            continue
+        if not _on_edge(ar["b"], specs):
+            out.append((name, "ends in blank space", "end on a block edge"))
+            continue
+        gaps = 0
+        for i in range(1, 24):
+            t = i / 24.0
+            px, py = _bezier(ar["a"], ar["b"], ar["rad"], t)
+            if ar["label_at"][0] is not None:
+                lx, ly = ar["label_at"]
+                if abs(px - lx) < 2.0 and abs(py - ly) < 2.0:
+                    continue
+            ix = int(round(left + (px - x0d) * w))
+            iy = int(round(top + (py - y0d) * h))
+            win = grey[max(iy - 2, 0):iy + 3, max(ix - 2, 0):ix + 3]
+            if win.size == 0 or win.min() > 150:
+                gaps += 1
+        if gaps > 2:
+            out.append((name, "no line along %d of 23 samples" % gaps, "a continuous line"))
+    return out
+
+
 def check(path, specs, box, extent, dpi=200, quiet=False):
     im = (np.array(Image.open(path).convert("RGB")).astype(int)
           if isinstance(path, str) else np.asarray(path).astype(int))
@@ -258,12 +330,13 @@ def check(path, specs, box, extent, dpi=200, quiet=False):
     bad += compare_labels(im, specs, box, extent, dpi)
     bad += check_geometry(im, specs, box, extent)
     bad += check_containment(im, specs, box, extent)
+    bad += check_arrows(im, ARROWS, specs, box, extent)
     if not quiet:
         for b_id, got, want in bad[:10]:
             print("  block %s: %s (list says %s)" % (b_id, got, want))
-        print("checked %d blocks: %d labels against the list, %d fills and borders, %d label "
-              "margins: %s" % (len(specs), len(specs), len(specs), len(specs),
-                               "all match" if not bad else "%d wrong" % len(bad)))
+        print("checked %d blocks and %d arrows: labels against the list, fills, borders, label "
+              "margins, arrow ends and arrow lines: %s"
+              % (len(specs), len(ARROWS), "all match" if not bad else "%d wrong" % len(bad)))
     return bad, im
 
 
@@ -306,6 +379,19 @@ def selftest(path, specs, box, extent, dpi=200):
         assert ph < (by1 - by0 - 8) and pw < (bx1 - bx0 - 8), "the broken label does not fit"
         im[by0 + 4:by0 + 4 + ph, bx0 + 4:bx0 + 4 + pw] = paste
         cases.append(("a label string changed", im, "label", big["id"]))
+
+    if ARROWS:
+        ar = ARROWS[0]
+        im = im0.copy()
+        left, top, w, h = _frame(box, im0.shape, extent)
+        x0d, y0d = extent[0], extent[2]
+        for i in range(3, 8):
+            t = i / 24.0
+            px, py = _bezier(ar["a"], ar["b"], ar["rad"], t)
+            ix = int(round(left + (px - x0d) * w)); iy = int(round(top + (py - y0d) * h))
+            im[iy - 3:iy + 4, ix - 3:ix + 4] = WHITE
+        aname = ar["label"] or "arrow 0 %s->%s" % (ar["a"], ar["b"])
+        cases.append(("an arrow's line erased along its path", im, "no line", aname))
 
     for case in cases:
         name, im, kind = case[0], case[1], case[2]

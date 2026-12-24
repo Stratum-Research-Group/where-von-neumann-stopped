@@ -189,9 +189,16 @@ records, the drawing reads only those records, and after drawing, every label is
 PNG and compared, as a bitmap rendered through the same path, with the string the record holds. A
 label that drifts from the list fails the way a wrong cell fails a cell read. The check also reads
 each block's fill and border from the image and refuses a label that reaches its border, and each
-label is fitted to its box before drawing, so nothing can overflow by construction. Three broken
-cases run on every run: a fill in another kind's colour, a label on its border, and a label string
-the list does not hold.
+label is fitted to its box before drawing, so nothing can overflow by construction. Four broken
+cases run on every run: a fill in another kind's colour, a label on its border, a label string the
+list does not hold, and an arrow's line erased along its path.
+
+**An arrow is checked too, because it is the one element the first three checks did not read.** Every
+arrow's start point must lie on a block's edge and its end on a block's edge, and the ink along the
+path between them must be continuous: the check walks the drawn path, which is a straight line or
+matplotlib's own arc, and fails an arrow that starts in blank space or that is broken. Figure 22 had
+two arrows that began level with the CU box but outside its footprint, which reads tidier than the
+hand-drawn version and is still a connector from nowhere; the check is what caught it.
 
 ## The one figure that is not an event trace
 

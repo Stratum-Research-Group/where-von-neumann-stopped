@@ -55,9 +55,10 @@ def draw():
     for sp in ax.spines.values():
         sp.set_visible(False)
     B.draw_blocks(ax, SPECS)
+    starts = (52, 62, 98, 108)
     for k in range(STORES):
         cx = 2 + 40 * k + 18
-        B.draw_arrow(ax, (cx, 18), (cx, 28))
+        B.draw_arrow(ax, (starts[k], 18), (cx, 28))
     B.draw_arrow(ax, (20, 42), (20, 54))
     B.draw_arrow(ax, (140, 42), (140, 54))
     fig.text(0.02, 0.03,
