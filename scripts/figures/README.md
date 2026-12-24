@@ -1,8 +1,9 @@
 # Figure sources
 
-Each script is self-contained: it runs the operation from the 29-state rule in
-`tests/vn29-constructor/01-stage2-figure-fidelity/vn29.py`, prints the numbers the figure
-rests on, and writes the PNG into `paper/figs/`.
+Each script is self-contained: it runs the operation from the rule it names, prints the numbers
+the figure rests on, and, where there is a figure, writes the PNG into `paper/figs/`. The
+constructor scripts run the 29-state rule in the `vn29.py` they import; the ant scripts run
+Langton's rule as chapter 7 states it, in `checker/lib/ant.py`. The two records print only.
 
 | script | figure | operation |
 | --- | --- | --- |
