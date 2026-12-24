@@ -290,7 +290,7 @@ transcribed and checked quiescent).
 Archives: the attachments of those messages. The simulator is vn29.py, the validation runs are
 validate.py and validate2.py, their output is validation-output.txt, and the arm head check is
 in the stage-two package vn29_stage2_figure_fidelity.zip.
-Commands: `python3 validate.py` and `python3 validate2.py` for the thirteen validations; in the
+Commands: `python3 validate.py` and `python3 validate2.py` for the thirteen validations, run from `tests/vn29-constructor/00-stage-one-validations`; in the
 stage-two package `python3 fig12.py`, `python3 measure.py`, `python3 toolkit.py`.
 Where the numbers appear: stage-one report sections 1 and 2 (alphabet, quiescence,
 validations); stage-two report section 1.7 and ledger.md (arm head, ten quiescent states,
@@ -2831,7 +2831,7 @@ Message ids: 1a275789f2fc752d (the simulator and the thirteen validations), 1a27
 Archives: vn29.py, validate.py, validate2.py and validation-output.txt from the first;
 vn29_subtlety_batteries.zip from the second, with every .py, every log, the three case files,
 report.txt, pca_output.txt, tables_mi_kmeans.txt, tables_sobol_morris.txt and mutation_table.txt.
-Commands: `python3 validate.py` and `python3 validate2.py` for the thirteen validations;
+Commands: `python3 validate.py` and `python3 validate2.py` for the thirteen validations, run from `tests/vn29-constructor/00-stage-one-validations`;
 `sh run_all.sh` in the battery package regenerates the 877 cases, the mutation matrix and the
 tables. Seed 20261214, and the exact command for every run is at the end of the battery report.
 Where the numbers appear: stage-one report section 2 (V1 to V13 and the 7.4 times memoisation);

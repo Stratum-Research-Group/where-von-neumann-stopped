@@ -1,0 +1,60 @@
+=== validate.py ===
+PASS V1 unexcitable state is stable
+     50 steps of an empty plane, 0 cells non-U at the end. Burks p.150: U is the quiescent blank state and a lone pulse cannot excite it.
+
+PASS V2 pulse travels one cell per step and builds a new cell by the direct process
+     target cell (5,9), states from the step the pulse first reaches it:
+       observed  S_eps S_0 S_00 S_000 T000 T001
+       Burks p.154 S_eps S_0 S_00 S_000 T000 T001
+       (book table: input 0,1,0,0,0,0,1,0 at times 0-7 gives state U,U,S_eps,S_0,S_00,S_000,T000,T001)
+       full trajectory U U U S_eps S_0 S_00 S_000 T000 T001 T000 T000 T000 T000 T000 T000 T000 T000 T000 T000 T000
+
+PASS V2b wire cells return to quiescent after the pulse passes
+     cell (5,2) trajectory T000 T001 T000 T000 T000 T000 T000 T000 T000 T000 T000 T000
+
+PASS V3 confluent is a conjunction with double delay
+     inputs from the left and from above arriving together at t=3:
+       output cell (5,6) with both pulses: T000 T000 T000 T000 T000 T000 T001 T000 T000 T000 T000 T000
+       with one pulse only:                T000 T000 T000 T000 T000 T000 T000 T000 T000 T000 T000 T000
+       Burks p.151: excitation needs at least one such neighbour and all of them excited;
+       Fig. 11 (p.153) gives the output as g(t+3) = c(t) . d(t), i.e. two units of delay.
+
+PASS V4 reverse process kills, and killing dominates reception
+     excited ordinary -> special: U ; excited special -> ordinary: U ; excited special -> confluent: U (all expected U). Burks p.151, p.154.
+
+PASS V5 four-cell storage loop circulates with period 4
+     excited cell position by step: (0, 0) (0, 1) (1, 1) (1, 0) (0, 0) (0, 1) (1, 1) (1, 0) (0, 0) (0, 1) (1, 1) (1, 0)
+       measured period 4 steps; Burks p.153: loops of ordinary states store pulses indefinitely.
+
+PASS V6 direct-process sequences 1011 and 1111
+     sequence 1011 -> T100 (book: T100) ; sequence 1111 -> C00 (book: C00). Burks p.154.
+
+PASS V7 memoising block stepper agrees with the dense stepper
+     12 random 10x10 configurations over all 29 states, 30 steps each, compared cell by cell against the dense reference. mismatches: 0
+
+PASS V8 memoisation speed on a uniform wire
+     400-cell wire, 400 steps: dense 0.66s, memoising 0.09s (7.4x), identical result: True, memo hits 63291 misses 309
+
+======================================================================
+9/9 validations passed
+
+=== validate2.py ===
+PASS V9 ordinary stimuli do not excite special transmission states
+     excited ordinary cell pointing north, sitting beside a special wire pointing east: T100 T100 (both expected T100, untouched).
+       Burks p.150: a transmission state is excited only by a state of the same class.
+       Note that an ordinary pulse aimed AT a special cell kills it rather than exciting it (V4), so class separation can only be observed off-axis.
+
+PASS V10 confluent converts an ordinary stimulus into a special stimulus
+     special cell east of the confluent, states after each step: T100 T100 T100 T100 T101 T100 T100 T100 T100 T100
+       Burks p.152: the confluent states perform 'conversion of ordinary stimuli into special stimuli'.
+
+PASS V11 a periodic pulser keeps constructing
+     four-cell ring (period 4, V5) feeding a confluent, which branches one pulse per lap into a wire ending in U.
+       live cells at t=0,10,20,30,40: 6, 7, 9, 11, 12
+       new cells appear at a measured rate of 0.15 per step
+
+PASS V12 memoising stepper tracks a growing construction across many blocks
+     same configuration, 60 steps, 8x8 blocks: 16 live cells, identical to dense: True (memo hits 84, misses 549)
+
+======================================================================
+4/4 passed
