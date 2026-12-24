@@ -3683,10 +3683,10 @@ paper that said so would be overstating the record by four operations.
 | operation CU emits | where the sequence is printed | class of evidence |
 | --- | --- | --- |
 | horizontal advance | p.274, in full: 11101101110000 | prose, confirmed by Fig. 45 once decoded. Solid, and reproduced |
-| vertical advance | only Fig. 46's symbol string; no prose sequence anywhere | figure only, and from the figure's three cropped ports its frames do not reproduce; both are reached from a feed outside the crop, below. Weakest of the five, and the operation CU emits most often |
-| horizontal retreat, gamma and delta | one instance, p.275: gamma = C gives 1101111111, with the substitution rule on p.281 | prose, but the figure is the wrong one |
-| vertical retreat, gamma and delta | no sequence printed; p.277 gives only its length, 47 | a length, not a sequence |
-| injection | Fig. 49 | unread |
+| vertical advance | only Fig. 46's symbol string; no prose sequence anywhere | figure only, and from the figure's three cropped ports its frames do not reproduce; both are reached from a feed outside the crop, below, 5 of 5 either way (Table 1). Weakest of the five, and the operation CU emits most often |
+| horizontal retreat, gamma and delta | one instance, p.275: gamma = C gives 1101111111, with the substitution rule on p.281 | prose, and the four printed stages are driven from it and compared cell for cell, taking all 100 quiescent (gamma, delta) pairs and quiet forty steps after; the earlier aligned reading is kept as the negative control (RET-1, Figure 20) |
+| vertical retreat, gamma and delta | no sequence printed; p.277 gives only its length, 47 | a length, not a sequence: the four stages are a reconstruction, and they reach every printed frame 5 of 5 and take all 100 quiescent (gamma, delta) pairs, quiet forty steps after (RET-2, Figure 21) |
+| injection | Fig. 49 | figure only, and the mixed-class reading it invites delivers no pulse and leaves (-1,4) at T120; two class-consistent drives each deliver one pulse at t = 22 and restore the tip, so the class reading fails and not the block (Table 2) |
 
 ## The head, typed in
 
