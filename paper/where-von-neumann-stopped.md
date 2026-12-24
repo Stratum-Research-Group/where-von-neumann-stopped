@@ -3626,6 +3626,9 @@ special-up, T110, the single pulse leaves T111 and the cell is not cleared, so t
 printed described a cell the run does not contain. The row is corrected here on the same
 evidence that corrected the Fig. 47 block.
 
+<figure><img src="figs/vn-arm-advance-event-trace.png" alt="figs/vn-arm-advance-event-trace.png">
+<figcaption><strong>Figure 18.</strong> The horizontal advance drawn as an event trace rather than a frame strip, because the block never goes quiescent between t = 1 and t = 18. The clock runs across the top, the tape bit sits beneath it, and each of the four effects has its own row, with the bit that causes it joined to it by a line. <span class="src">Source: own run; script scripts/figures/arm_advance_trace.py, which removes each bit in turn and records whether its effect still lands.</span></figcaption></figure>
+
 What this reproduces, and what it does not. The reproduction is the p.274 sequence driven into the s
 port, and the effects it reproduces are the four in the table above, C1 to S_eps and on to T130 among
 them. It is not a claim that the arm reproduces the printed frames when it is driven by a machine of
@@ -3688,7 +3691,7 @@ them is half-written; the run stopped clean at its limit.
 
 
 <figure><img src="figs/fig-18-arm-head.png" alt="figs/fig-18-arm-head.png">
-<figcaption><strong>Figure 18.</strong> 44(b) and 44(c) cell for cell with their ports marked, and the correction to the earlier reading annotated beside them. ["The two arm-head forms transcribed from Fig. 44, drawn cell for cell from the transcription's own account: 44(b) a 5 by 2 block with row 1 all special-right and row 2 four ordinary-right with an ordinary-up in the fifth column, fed at s and o from the left; 44(c) a 2 by 5 block with row 1 both special-right and special-up in the fourth column below, fed at s' and o' from below. Blue special-right, tan ordinary-right, green special-up, lilac ordinary-up. The annotation records the correction chapter 24 makes to the earlier reading of 45(b): C2 turns out special-left and B2 ordinary-right, which is what the printed stimulus sequence forced. A reading, not a run: the head is checked quiescent, the advance is reproduced separately. [measured for quiescence]"] <span class="src">Source: chapter 24; arm.py transcription of Burks Fig. 44 at 600 dpi, message 1a276288e103440f.</span></figcaption></figure>
+<figcaption><strong>Figure 19.</strong> 44(b) and 44(c) cell for cell with their ports marked, and the correction to the earlier reading annotated beside them. ["The two arm-head forms transcribed from Fig. 44, drawn cell for cell from the transcription's own account: 44(b) a 5 by 2 block with row 1 all special-right and row 2 four ordinary-right with an ordinary-up in the fifth column, fed at s and o from the left; 44(c) a 2 by 5 block with row 1 both special-right and special-up in the fourth column below, fed at s' and o' from below. Blue special-right, tan ordinary-right, green special-up, lilac ordinary-up. The annotation records the correction chapter 24 makes to the earlier reading of 45(b): C2 turns out special-left and B2 ordinary-right, which is what the printed stimulus sequence forced. A reading, not a run: the head is checked quiescent, the advance is reproduced separately. [measured for quiescence]"] <span class="src">Source: chapter 24; arm.py transcription of Burks Fig. 44 at 600 dpi, message 1a276288e103440f.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -3750,6 +3753,9 @@ Retreats are given the same way as advances: to leave a cell holding C, the sequ
 The strings are in the book's compressed notation and the compression is additive. The retreat
 example on p.275 decodes as 1 + 1011 + 1 + 1111 = 1101111111. [proven] from the notation, and
 [measured] as a run.
+
+<figure><img src="figs/vn-retreat-event-trace.png" alt="figs/vn-retreat-event-trace.png">
+<figcaption><strong>Figure 20.</strong> The retreat on the same plan: clock, bit strip, one row per effect, a connector from the bit that delivers it. Every connector is ablated in scripts/figures/retreat_trace.py, and each effect fails when the bit its line is drawn from is removed. <span class="src">Source: own run of the retreat on the 1200-dpi transcription of Fig. 47.</span></figcaption></figure>
 
 ## What this changes
 
@@ -4021,7 +4027,7 @@ been fixed, and no result should be cited from it.
 
 
 <figure><img src="figs/fig-17-cu-blocks.png" alt="figs/fig-17-cu-blocks.png">
-<figcaption><strong>Figure 19.</strong> CU as the book gives it, a block diagram with four PP(1) stores and the delay blocks, drawn as a schematic because the book prints no cell layout for it. The shading separates what the book prints as blocks from what this paper reconstructs. It is a block diagram and not a cell drawing, and it shows no count. [open] <span class="src">Source: chapters 25 and 26; Burks pp.281-285 for the stores and delays.</span></figcaption></figure>
+<figcaption><strong>Figure 21.</strong> CU as the book gives it, a block diagram with four PP(1) stores and the delay blocks, drawn as a schematic because the book prints no cell layout for it. The shading separates what the book prints as blocks from what this paper reconstructs. It is a block diagram and not a cell drawing, and it shows no count. [open] <span class="src">Source: chapters 25 and 26; Burks pp.281-285 for the stores and delays.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -4194,7 +4200,7 @@ chapter 31 reports the one that looked like it did, and why it was size inferenc
 
 
 <figure><img src="figs/fig-20-onset-hist.png" alt="figs/fig-20-onset-hist.png">
-<figcaption><strong>Figure 20.</strong> Counts against onset on log axes for two colours at k = 1 to 5, exhaustive at each size. The onset distribution for two colours at each box size k = 1 to 5, exhaustive over each box, counts against onset on log axes. The k = 5 curve is the 33,554,432-configuration census. What it does not show is the large-cloud tail, which no census reaches. <span class="src">Source: onset_hist_n2_k1..4.csv in the onset reference repository, message 1a2761be477cfd69, and the k = 5 census histogram of message 1a276517c7a00cea.</span></figcaption></figure>
+<figcaption><strong>Figure 22.</strong> Counts against onset on log axes for two colours at k = 1 to 5, exhaustive at each size. The onset distribution for two colours at each box size k = 1 to 5, exhaustive over each box, counts against onset on log axes. The k = 5 curve is the 33,554,432-configuration census. What it does not show is the large-cloud tail, which no census reaches. <span class="src">Source: onset_hist_n2_k1..4.csv in the onset reference repository, message 1a2761be477cfd69, and the k = 5 census histogram of message 1a276517c7a00cea.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -4585,7 +4591,7 @@ permanence, and chapter 21 says what it does certify instead.
 
 
 <figure><img src="figs/fig-exit-spiral.png" alt="figs/fig-exit-spiral.png">
-<figcaption><strong>Figure 21.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled either side of the step the ant first leaves the material and through the spiral that follows: the panels are not consecutive and the caption's step numbers give the interval. Red is the cell flipped in that panel. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run; cloud convention as chapter 27, lag as chapter 32.</span></figcaption></figure>
+<figcaption><strong>Figure 23.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled either side of the step the ant first leaves the material and through the spiral that follows: the panels are not consecutive and the caption's step numbers give the interval. Red is the cell flipped in that panel. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run; cloud convention as chapter 27, lag as chapter 32.</span></figcaption></figure>
 
 ## Reproduction
 
