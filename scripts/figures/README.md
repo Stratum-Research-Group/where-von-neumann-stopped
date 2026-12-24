@@ -7,6 +7,12 @@ Langton's rule as chapter 7 states it, in `checker/lib/ant.py`. The two records 
 
 | script | figure | operation |
 | --- | --- | --- |
+| `arch_programme.py` | `paper/figs/fig-arch-programme.png` | the programme in one page: six blocks with their chapter ranges and the dependencies the text states, shaded by whose work each part is (structure of the paper) |
+| `arch_states.py` | `paper/figs/fig-arch-states.png` | the two state spaces: Langton's two colours and its turn, von Neumann's quiescent, ordinary, special and confluent states, with the direction count and the state count printed from `vn29.py` rather than written as constants (chapters 1 and 2) |
+| `arch_machine.py` | `paper/figs/fig-arch-machine.png` | the machine of Part II: eight blocks with their chapters and the counts line naming its route, fan-out on chapter 14 and the Cross on 11 (chapters 8 to 14) |
+| `arch_tapes.py` | `paper/figs/fig-arch-tapes.png` | the three candidate tapes, what each holds and what its read costs, with the comparison between the tree's designed restore pass and the highway's self-restore labelled on its arc (chapters 17, 18 and 20) |
+| `arch_constructor.py` | `paper/figs/fig-arch-constructor.png` | the constructor of Part IV: CU, the tape it reads, the five operations, the secondary and the arm head, every block carrying its chapter (chapters 18 and 22 to 26) |
+| `cu_blocks.py` | `paper/figs/fig-17-cu-blocks.png` | CU as the book gives it, a block diagram of four PP(1) stores and the delay paths with every arrow leaving a block, and no count (chapters 25 and 26; Burks pp.281-285) |
 | `ant_transition_frames.py` | `paper/figs/vn-ant-transition-frames.png` | the same run at 9,900 and 12,000: the transient, then the road, with the last two periods of the ant's path drawn (chapter 7) |
 | `ant_step_frames.py` | `paper/figs/vn-ant-step-frames.png` | Langton's ant, steps 0 to 7, one panel per step, with the cell flipped in each step marked both ways (chapter 7) |
 | `ant_forty_steps.py` | `paper/figs/vn-ant-forty-steps.png` | the same run, steps 0 to 40, one panel every five steps, nothing marked because a sample five steps apart has no single flipped cell to point at (chapter 7) |
@@ -40,6 +46,12 @@ figure: a drift of (-2,-2) is two cells west and two cells south, left and down 
 Run any of them from the repo root:
 
 ```bash
+python3 scripts/figures/arch_programme.py
+python3 scripts/figures/arch_states.py
+python3 scripts/figures/arch_machine.py
+python3 scripts/figures/arch_tapes.py
+python3 scripts/figures/arch_constructor.py
+python3 scripts/figures/cu_blocks.py
 python3 scripts/figures/ant_transition_frames.py
 python3 scripts/figures/ant_step_frames.py
 python3 scripts/figures/ant_forty_steps.py
@@ -158,6 +170,28 @@ Readings the figures depend on:
   scores 1 of 5 at frame (c); the script prints both. Its four stages are a reconstruction,
   not a printed sequence: the book gives only their length, 47, which is what the figure
   carries for gamma = C00 (4 bits) and delta = T000 (5 bits).
+
+## The schematics: one palette, one meaning
+
+The six block diagrams (Figures 1, 3, 7, 11, 14 and 22) are drawn by scripts like every other figure
+here, from a block list in the script. Two rules hold for all of them, and `blockfig.py` enforces
+both so the seventh schematic inherits them.
+
+**Colour says whose work a block is, and nothing else.** Blue is von Neumann's material, tan is this
+work's, pink is what stays open, and grey is Langton's rule, which is neither. Every figure that
+colours a block carries its own small legend, because a key that lives in one figure is not a key.
+A figure that needs a second distinction, such as Figure 22's stores against its delays, carries it
+in the label or the shape and never in a second meaning for the same colour: the stores and the
+delays are both the book's, so both are blue.
+
+**A label is checked against the block list, not against itself.** Each figure holds its blocks as
+records, the drawing reads only those records, and after drawing, every label is read back out of the
+PNG and compared, as a bitmap rendered through the same path, with the string the record holds. A
+label that drifts from the list fails the way a wrong cell fails a cell read. The check also reads
+each block's fill and border from the image and refuses a label that reaches its border, and each
+label is fitted to its box before drawing, so nothing can overflow by construction. Three broken
+cases run on every run: a fill in another kind's colour, a label on its border, and a label string
+the list does not hold.
 
 ## The one figure that is not an event trace
 

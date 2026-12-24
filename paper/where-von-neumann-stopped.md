@@ -1140,7 +1140,7 @@ rule, and chapter 16 shows that a gate drawn to emit a lane instead cannot be ch
 
 
 <figure><img src="figs/fig-arch-machine.png" alt="figs/fig-arch-machine.png">
-<figcaption><strong>Figure 7.</strong> The machine of Part II. Blocks carry the chapter that establishes them and the counts that matter; the dashed arrows are the constraints the closures impose, not data paths. Fan-out is marked open because the paper proves it impossible in this geometry, not because a gate is missing. <span class="src">Source: chapters 8 to 14; counts as printed in chapters 8, 9 and 11.</span></figcaption></figure>
+<figcaption><strong>Figure 7.</strong> The machine of Part II. Blocks carry the chapter that establishes them and the counts that matter; the dashed arrows are the constraints the closures impose, not data paths. Fan-out is marked open because the paper proves it impossible in this geometry, not because a gate is missing. <span class="src">Source: chapters 8 to 14; counts as printed in chapters 8 and 9.</span></figcaption></figure>
 
 
 <figure><img src="figs/fig-07-and.png" alt="figs/fig-07-and.png">
