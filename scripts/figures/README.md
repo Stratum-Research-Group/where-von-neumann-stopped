@@ -9,6 +9,9 @@ Langton's rule as chapter 7 states it, in `checker/lib/ant.py`. The two records 
 | --- | --- | --- |
 | `ant_transition_frames.py` | `paper/figs/vn-ant-transition-frames.png` | the same run at 9,900 and 12,000: the transient, then the road, with the last two periods of the ant's path drawn (chapter 7) |
 | `ant_step_frames.py` | `paper/figs/vn-ant-step-frames.png` | Langton's ant, steps 0 to 7, one panel per step, with the cell flipped in each step marked both ways (chapter 7) |
+| `ant_forty_steps.py` | `paper/figs/vn-ant-forty-steps.png` | the same run, steps 0 to 40, one panel every five steps, nothing marked because a sample five steps apart has no single flipped cell to point at (chapter 7) |
+| `ant_highway_readset.py` | `paper/figs/vn-ant-highway-readset.png` | the highway after 20,000 steps with the cells read in one 104-step period outlined, 41 cells at that phase (chapter 7; counts as chapter 20) |
+| `ant_exit_spiral.py` | `paper/figs/vn-ant-exit-spiral.png` | one run from a 50 per cent cloud of half-width 8, seed 20261214, at seven steps from 137 to 2597, with the flipped cell marked both ways (chapter 7; lag as chapter 32) |
 | `arm_advance_trace.py` | `paper/figs/vn-arm-advance-event-trace.png` | the arm's horizontal advance, 11101101110000 into s (Burks p. 274; chapter 24) |
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
 | `vertical_retreat_trace.py` | `paper/figs/vn-vertical-retreat-event-trace.png` | the arm's vertical retreat with gamma and delta, four stages reconstructed to p. 277's length of 47 (Burks p. 277; chapter 24) |
@@ -24,6 +27,9 @@ Run any of them from the repo root:
 ```bash
 python3 scripts/figures/ant_transition_frames.py
 python3 scripts/figures/ant_step_frames.py
+python3 scripts/figures/ant_forty_steps.py
+python3 scripts/figures/ant_highway_readset.py
+python3 scripts/figures/ant_exit_spiral.py
 python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
 python3 scripts/figures/vertical_retreat_trace.py
@@ -71,6 +77,12 @@ Two readings the figures depend on:
   quiescence twenty-two steps later, every time. The figure draws the stop at t = 60 and the
   script prints the sweep, so the caption's "wherever it arrives" is a measurement and not a
   turn of phrase.
+- **The exit and the spiral** run on the cloud the caption's seed names: the 17 by 17 square of
+  half-width 8, cells taken in x-major order, a cell black where `random.Random(20261214).random()`
+  falls below 0.5, which gives 156 black cells. The generator the old PNG came from is not in the
+  repository, so the convention was recovered rather than read: with that cloud and chapter 7's
+  rule, the old figure's step-137 panel reproduces exactly, 157 cells with the ant on the same
+  cell. The script prints the cloud size, so a different reading of the seed shows up there.
 - **The vertical retreat** runs on Fig. 44(c)'s vertical stem: A2 special-up, as the figure
   draws the left column, and stage (c)'s two arrows read as special. The earlier 600-dpi
   reading, A2 ordinary and the same arrows read as single, leaves A1 and B1 unmoved and
