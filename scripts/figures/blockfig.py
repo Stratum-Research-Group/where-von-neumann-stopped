@@ -305,6 +305,23 @@ def check_arrows(im, arrows, specs, box, extent):
         if not _on_edge(ar["b"], specs):
             out.append((name, "ends in blank space", "end on a block edge"))
             continue
+        joined = None
+        for other in arrows:
+            if other is ar:
+                continue
+            if abs(ar["a"][0] - other["b"][0]) < 1.5 and abs(ar["a"][1] - other["b"][1]) < 1.5:
+                joined = "another arrow's head"
+                break
+            for i in range(1, 24):
+                px, py = _bezier(other["a"], other["b"], other["rad"], i / 24.0)
+                if abs(ar["a"][0] - px) < 1.0 and abs(ar["a"][1] - py) < 1.0:
+                    joined = "another arrow's line"
+                    break
+            if joined:
+                break
+        if joined:
+            out.append((name, "starts on %s" % joined, "start on a block edge, not on an arrow"))
+            continue
         gaps = 0
         for i in range(1, 24):
             t = i / 24.0
@@ -392,6 +409,15 @@ def selftest(path, specs, box, extent, dpi=200):
             im[iy - 3:iy + 4, ix - 3:ix + 4] = WHITE
         aname = ar["label"] or "arrow 0 %s->%s" % (ar["a"], ar["b"])
         cases.append(("an arrow's line erased along its path", im, "no line", aname))
+
+    if len(ARROWS) >= 2:
+        probe = [dict(a=ARROWS[0]["a"], b=ARROWS[0]["b"], rad=0.0, label=None, label_at=(None, None),
+                      dashed=False),
+                 dict(a=ARROWS[0]["b"], b=ARROWS[1]["b"], rad=0.0, label=None,
+                      label_at=(None, None), dashed=False)]
+        got = check_arrows(im0, probe, specs, box, extent)
+        assert got, "the arrow rule did not catch an arrow that starts on another arrow's head"
+        print("selftest, %-42s caught: %s" % ("an arrow starting on another arrow's head", got[0][1]))
 
     for case in cases:
         name, im, kind = case[0], case[1], case[2]

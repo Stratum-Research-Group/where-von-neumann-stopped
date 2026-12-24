@@ -38,7 +38,7 @@ SPECS = [
          text="restored only by a pass\nthat has to be designed"),
     dict(id="road", x=114, y=6, w=52, h=18, kind="ours",
          text="the highway\nthe road's own colouring\nread by the ant, every period"),
-    dict(id="road_cost", x=114, y=36, w=52, h=18, kind="von",
+    dict(id="road_cost", x=114, y=36, w=52, h=18, kind="langton",
          text="restores itself\nno machinery at all"),
 ]
 
@@ -56,12 +56,12 @@ def draw():
     B.draw_blocks(ax, SPECS)
     for x in (28, 84, 140):
         B.draw_arrow(ax, (x, 24), (x, 36))
-    B.draw_arrow(ax, (84, 36), (140, 36), "no pass has to be designed here", dashed=True, rad=-0.15,
-                 size=6.2, label_at=(112, 28))
+    B.draw_arrow(ax, (102, 36), (152, 36), "no pass has to be designed here", dashed=True, rad=-0.15,
+                 size=6.2, label_at=(127, 28))
     fig.text(0.30, 0.025,
              "the highway is the only one of the three that puts back what it read (chapter 20)",
              fontsize=7.2, color=B.INK, va="bottom")
-    B.legend(fig, ["ours", "open", "von"], x=0.02, y=0.10, step=0.13)
+    B.legend(fig, ["ours", "open", "langton"], x=0.02, y=0.10, step=0.13)
     out = os.path.join(REPO, "paper", "figs", "fig-arch-tapes.png")
     print("wrote", os.path.relpath(out, REPO))
     return out, B.save(fig, ax, out, extent)

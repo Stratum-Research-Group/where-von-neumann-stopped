@@ -194,8 +194,11 @@ cases run on every run: a fill in another kind's colour, a label on its border, 
 list does not hold, and an arrow's line erased along its path.
 
 **An arrow is checked too, because it is the one element the first three checks did not read.** Every
-arrow's start point must lie on a block's edge and its end on a block's edge, and the ink along the
-path between them must be continuous: the check walks the drawn path, which is a straight line or
+arrow's start point must lie on a block's edge, its end on a block's edge, and the ink along the
+path between them must be continuous. An arrow may not start on another arrow's head or line, even
+where that point is also on a block's edge: a connector that grows out of another connector's head
+reads as one thing and is two. That case is tested on every run, because a rule the check quietly
+does not enforce is worse than no rule.: the check walks the drawn path, which is a straight line or
 matplotlib's own arc, and fails an arrow that starts in blank space or that is broken. Figure 22 had
 two arrows that began level with the CU box but outside its footprint, which reads tidier than the
 hand-drawn version and is still a connector from nowhere; the check is what caught it.
