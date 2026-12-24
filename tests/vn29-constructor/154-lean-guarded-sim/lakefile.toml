@@ -1,0 +1,12 @@
+name = "enum"
+defaultTargets = ["enum"]
+
+[[lean_lib]]
+name = "Vn29Rule"
+
+[[lean_lib]]
+name = "Statement"
+
+[[lean_exe]]
+name = "enum"
+root = "Enum"
