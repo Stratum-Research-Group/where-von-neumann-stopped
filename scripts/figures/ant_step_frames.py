@@ -60,7 +60,7 @@ def draw(states):
     for ax, t in zip(axes, range(len(states))):
         black, pos, head, flip = states[t]
         ax.set_xlim(X0 - 0.5, X1 + 0.5)
-        ax.set_ylim(Y1 + 0.5, Y0 - 0.5)        # y increases downward, as the rule has it
+        ax.set_ylim(Y0 - 0.5, Y1 + 0.5)        # y increases north, the paper's coordinates
         ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
@@ -139,17 +139,17 @@ def check(path, states):
                 patch = im[cy - 5:cy + 6, cx - 5:cx + 6].reshape(-1, 3)
                 blue = ((patch[:, 2] > 100) & (patch[:, 2] - patch[:, 0] > 40)).sum()
                 m = patch.mean(axis=0)
-                cellpix = im[int(cy - w / 2) + 2:int(cy + w / 2) - 1,
-                              int(cx - w / 2) + 2:int(cx + w / 2) - 1].reshape(-1, 3)
+                cellpix = im[int(cy - w / 2):int(cy + w / 2) + 1,
+                              int(cx - w / 2):int(cx + w / 2) + 1].reshape(-1, 3)
                 reds = ((cellpix[:, 0] > 130) & (cellpix[:, 1] < 110) & (cellpix[:, 2] < 110))
-                cell = (X0 + j, Y0 + i)
+                cell = (X0 + j, Y1 - i)
                 if blue > 6:
                     got = "ant"
                 elif m.mean() < 80:
                     got = "black"
-                elif reds.mean() > 0.5:
+                elif reds.mean() > 0.6:
                     got = "red"
-                elif reds.sum() > 12:
+                elif reds.mean() > 0.12:
                     got = "red ring"
                 else:
                     got = "white"

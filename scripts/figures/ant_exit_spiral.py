@@ -90,7 +90,7 @@ def draw(states):
         x0, y0 = window(black)
         x1, y1 = x0 + NC - 1, y0 + NR - 1
         ax.set_xlim(x0 - 0.5, x1 + 0.5)
-        ax.set_ylim(y1 + 0.5, y0 - 0.5)        # y increases downward, as the rule has it
+        ax.set_ylim(y0 - 0.5, y1 + 0.5)        # y increases north, the paper's coordinates
         ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
@@ -160,13 +160,14 @@ def check(path, states):
     for t, (px0, px1) in zip(STEPS, bounds):
         black, pos, head, flip = states[t]
         x0, y0 = window(black)
+        y1 = y0 + NR - 1
         w = (px1 - px0) / NC
         h = (y1p - y0p) / NR
         for i in range(NR):
             for j in range(NC):
                 cx = int(px0 + (j + 0.5) * w)
                 cy = int(y0p + (i + 0.5) * h)
-                cell = (x0 + j, y0 + i)
+                cell = (x0 + j, y1 - i)
                 patch = im[cy - 3:cy + 4, cx - 3:cx + 4].reshape(-1, 3)
                 isred = ((patch[:, 0] > 130) & (patch[:, 1] < 110) & (patch[:, 2] < 110))
                 isblue = ((patch[:, 2] > 100) & (patch[:, 2] - patch[:, 0] > 40))

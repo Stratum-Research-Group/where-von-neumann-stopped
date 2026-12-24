@@ -62,7 +62,7 @@ def draw(states):
     for ax, t in zip(axes, steps):
         black, pos, head = states[t]
         ax.set_xlim(X0 - 0.5, X1 + 0.5)
-        ax.set_ylim(Y1 + 0.5, Y0 - 0.5)        # y increases downward, as the rule has it
+        ax.set_ylim(Y0 - 0.5, Y1 + 0.5)        # y increases north, the paper's coordinates
         ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
@@ -134,7 +134,7 @@ def check(path, states):
                 cy = int(y0 + (i + 0.5) * h)
                 patch = im[cy - 4:cy + 5, cx - 4:cx + 5].reshape(-1, 3)
                 blue = ((patch[:, 2] > 100) & (patch[:, 2] - patch[:, 0] > 40)).sum()
-                cell = (X0 + j, Y0 + i)
+                cell = (X0 + j, Y1 - i)
                 if blue > 6:
                     got = "ant"
                 elif patch.mean() < 80:

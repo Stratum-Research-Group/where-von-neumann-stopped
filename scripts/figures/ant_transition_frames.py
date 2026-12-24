@@ -92,7 +92,7 @@ def draw(pos):
     fig, axes = plt.subplots(1, len(PANELS), figsize=(10.4, 4.4), dpi=200)
     for ax, t in zip(axes, PANELS):
         ax.set_xlim(X0 - 0.5, X1 + 0.5)
-        ax.set_ylim(Y1 + 0.5, Y0 - 0.5)
+        ax.set_ylim(Y0 - 0.5, Y1 + 0.5)
         ax.set_aspect("equal")
         ax.set_xticks([])
         ax.set_yticks([])
@@ -148,7 +148,7 @@ def check(path, pos, rects, height):
         near = set(pos[t - 2 * PERIOD:t + 1])
         for i in range(ny):
             for j in range(nx):
-                cell = (X0 + j, Y0 + i)
+                cell = (X0 + j, Y1 - i)
                 if cell in near or any((cell[0] + a, cell[1] + b) in near
                                        for a in (-1, 0, 1) for b in (-1, 0, 1)):
                     skipped += 1

@@ -30,11 +30,6 @@ is drawn, and `scripts/build_ant_walk.py` says so in as many words when it place
 board on the page. A coordinate pair in the prose therefore maps to the page the same way in every
 figure: a drift of (-2,-2) is two cells west and two cells south, left and down on the page.
 
-Five ant scripts are drawn with y increasing downward today and are the exception:
-`ant_step_frames.py`, `ant_transition_frames.py`, `ant_forty_steps.py`, `ant_highway_readset.py`
-and `ant_exit_spiral.py`. Their pictures are mirrored against the convention. They are being
-flipped to match, and this paragraph goes when they are.
-
 Run any of them from the repo root:
 
 ```bash

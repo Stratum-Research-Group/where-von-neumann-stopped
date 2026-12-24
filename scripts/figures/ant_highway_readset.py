@@ -10,8 +10,9 @@ The figure's claims are counts, so the script measures them before it draws:
   * the read set of the last period is 41 distinct cells, which is the caption's number;
   * across the 104 phases of a period the count runs from 38 to 53, which is the caption's range;
   * the period's drift is two cells along each axis, and the period has 58 right turns and 46
-    left. With y increasing downward in the rule, the drift is (-2, +2); in the paper's y-up
-    convention that is the (-2, -2) the caption quotes.
+    left. The rule in checker/lib/ant.py carries y increasing downward, which puts the drift at
+    (-2, +2) there; the figure is drawn with y increasing north, as the paper's coordinates have
+    it, so on the page the drift is the (-2, -2) the caption quotes. The script prints both.
 
 Then it draws, reads its own PNG back, and compares every cell in the window with the run and
 every outlined cell with the read set. A mismatch fails the run.
@@ -93,7 +94,7 @@ def draw(black, pos, head, read_set):
     x1, y1 = x0 + SPAN - 1, y0 + SPAN - 1
     fig, ax = plt.subplots(figsize=(6.2, 6.2), dpi=200)
     ax.set_xlim(x0 - 0.5, x1 + 0.5)
-    ax.set_ylim(y1 + 0.5, y0 - 0.5)          # y increases downward, as the rule has it
+    ax.set_ylim(y0 - 0.5, y1 + 0.5)          # y increases north, the paper's coordinates
     ax.set_aspect("equal")
     ax.set_xticks([])
     ax.set_yticks([])
@@ -151,7 +152,7 @@ def check(path, black, pos, read_set, box):
             isblue = (cellpx[:, :, 2] > 100) & (cellpx[:, :, 2] - cellpx[:, :, 0] > 40)
             border = np.concatenate([isblue[0], isblue[-1], isblue[1:-1, 0], isblue[1:-1, -1]])
             centre = cellpx[3:6, 3:6]
-            cell = (x0 + j, y0 + i)
+            cell = (x0 + j, y1 - i)
             marked = cell in read_set or cell == pos
             if marked:
                 # a marked cell carries blue at its border: the read set's ring or the ant's fill
