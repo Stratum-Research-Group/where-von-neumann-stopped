@@ -44,11 +44,11 @@
 ## Figures
 
 1. The programme in one page, and where each part sits.
-2. The first eight steps, one panel per step.
+2. The first eight steps, one panel per step, with both directions of the flip marked.
 3. The two state spaces side by side.
 4. The ladder's maxima.
 5. The first forty steps, sampled.
-6. The transient and the moment the road locks in.
+6. The transient and the road, at step 9,900 and at step 12,000.
 7. The machine of this part, block by block.
 8. AND as drawn, cell for cell.
 9. NOT as drawn, cell for cell.
@@ -280,8 +280,8 @@ classes; chapter 7 gives Langton's rule and the conventions that decide its beha
 
 
 
-<figure><img src="figs/fig-ant-8steps.png" alt="figs/fig-ant-8steps.png">
-<figcaption><strong>Figure 2.</strong> The first eight steps of Langton's ant from an empty plane, one panel per step, consecutive. Red marks the cell flipped in that step, black a cell flipped earlier, blue square and arrow the ant and its heading. Panels span the same window and the same scale. <span class="src">Source: own run of the rule as stated in chapter 7 (right on white, left on black); script figs/make_ant_figs.py.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-step-frames.png" alt="figs/vn-ant-step-frames.png">
+<figcaption><strong>Figure 2.</strong> The first eight steps of Langton's ant from an empty plane, one panel per step, consecutive. Red is the cell flipped in that step: filled where the flip turns it black, ringed where the flip turns it white, so every step's flip is marked in both directions. Black is a cell flipped earlier, and the blue square and arrow are the ant and its heading. The panels share one window of five cells square and one scale. <span class="src">Source: own run of the rule as stated in chapter 7 (right on white, left on black), from checker/lib/ant.py; script scripts/figures/ant_step_frames.py, which reads its own PNG back and compares all eight panels with the run.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -1008,12 +1008,12 @@ chapters can rely on them without repeating the citations.
 
 
 
-<figure><img src="figs/fig-ant-40steps.png" alt="figs/fig-ant-40steps.png">
-<figcaption><strong>Figure 5.</strong> Steps 0 to 40 of the same run, sampled every 5 steps (not consecutive). The pattern grows but no diagonal exists yet: the periodic road does not begin until about step 9,978, counting from the first periodic step; 9,977 in the turn trace (chapter 27). <span class="src">Source: own run, rule as chapter 7; script figs/make_ant_figs.py.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-forty-steps.png" alt="figs/vn-ant-forty-steps.png">
+<figcaption><strong>Figure 5.</strong> Steps 0 to 40 of the same run, sampled every 5 steps (not consecutive). The pattern grows but no diagonal exists yet: the longest straight run of black cells in any direction is four over these forty steps and three at step 40, and the periodic road does not begin until about step 9,978, counting from the first periodic step; 9,977 in the turn trace (chapter 27). Nothing is marked red here: a sample five steps apart has no single flipped cell to point at, so only the cells flipped earlier are drawn, with the ant in blue. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_forty_steps.py, which measures the longest run and prints it, and reads its own PNG back and compares all nine panels with the run.</span></figcaption></figure>
 
 
-<figure><img src="figs/fig-transient.png" alt="figs/fig-transient.png">
-<figcaption><strong>Figure 6.</strong> The transient and the lock-in, sampled at steps 9,400, 9,700, 9,900, 9,978, 10,060, 10,300 and 10,600, so the interval between panels is not constant and the jump from 9,900 to 9,978 is 78 steps, not one. Step 9,978 is the empty-grid onset the paper uses, counted from the first periodic step; chapter 5's turn trace counts the same onset as 9,977. Red is the cell flipped in that panel, black a cell flipped earlier, blue the ant and its heading. <span class="src">Source: own run of the rule as stated in chapter 7; onset as chapter 27.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-transition-frames.png" alt="figs/vn-ant-transition-frames.png">
+<figcaption><strong>Figure 6.</strong> The transient and the road, the same run at step 9,900 and at step 12,000. Red is the ant's path over the last 104 steps, blue its path over the 104 before them, both at their true positions in one window and at one scale. At 12,000 the blue path is the red one carried two cells along each axis, which is the road; at 9,900 no single shift carries one onto the other. The onset on the turn trace is 9,977, chapter 7's number, and the second panel is two thousand steps past it, which is why the road is long enough there to see. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_transition_frames.py, which measures the two paths and the onset and prints both.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -2452,8 +2452,8 @@ measures what a visit costs it, and the answer is why it cannot be used as a cha
 
 
 
-<figure><img src="figs/fig-highway-readset.png" alt="figs/fig-highway-readset.png">
-<figcaption><strong>Figure 13.</strong> The highway after 20,000 steps with the cells read in one 104-step period outlined (41 cells at this phase). The orbit is 104 steps with drift (-2,-2), 58 right turns and 46 left; the read set count runs 38 to 53 across the 104 phases and the swept width is 10.000000 cells at every phase (chapter 20). <span class="src">Source: own run; counts as chapter 20; script figs/make_ant_figs.py.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-highway-readset.png" alt="figs/vn-ant-highway-readset.png">
+<figcaption><strong>Figure 13.</strong> The highway after 20,000 steps with the cells read in one 104-step period outlined in blue (41 cells at this phase), and the ant as the filled blue cell. The orbit is 104 steps with drift (-2,-2), 58 right turns and 46 left; the read set count runs 38 to 53 across the 104 phases and the swept width is 10.000000 cells at every phase (chapter 20). <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_highway_readset.py, which measures the 41 cells, the 38-to-53 range, the drift and the 58 and 46 turns before it draws, and then reads its own PNG back and compares all 8,649 cells of the window with the run.</span></figcaption></figure>
 
 ## Reproduction
 
@@ -4590,8 +4590,8 @@ permanence, and chapter 21 says what it does certify instead.
 
 
 
-<figure><img src="figs/fig-exit-spiral.png" alt="figs/fig-exit-spiral.png">
-<figcaption><strong>Figure 23.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled either side of the step the ant first leaves the material and through the spiral that follows: the panels are not consecutive and the caption's step numbers give the interval. Red is the cell flipped in that panel. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run; cloud convention as chapter 27, lag as chapter 32.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-exit-spiral.png" alt="figs/vn-ant-exit-spiral.png">
+<figcaption><strong>Figure 21.</strong> One run from a 50 per cent cloud of half-width 8 (seed 20261214), sampled at seven steps from 137 to 2597, not consecutive; the step numbers give the intervals. The ant first steps outside the cloud's square at step 49, so every panel here begins well after the material is first left behind. Red is the cell flipped in that step, filled where the flip turns it black and ringed where it turns it white, so all seven panels are marked. The spiral is the ant hunting for its own trail, which is the lag chapter 32 measures; this is one run, illustrative, not a distribution. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_exit_spiral.py, which builds the cloud the seed names (the 17 by 17 square, cells in x-major order, black where the draw falls below 0.5, 156 cells), measures the step at which the ant first steps outside the square (49), draws the seven panels, and reads its own PNG back and compares all 8,092 cells with the run.</span></figcaption></figure>
 
 ## Reproduction
 
