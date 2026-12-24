@@ -3861,7 +3861,13 @@ in `0.012` s and completes simulation at step `6202` in `1.19` s—matching the 
 times (`217, 312, 407, 502, 6202` at `k = 0, 1, 2, 3, 63`) matched the predicted `95`-step
 cadence exactly, including the `64`th character. [measured] The tape is sized for the published
 machine. Nothing here builds a 6,329-cell grid; the assembled constructor is 1,528 cells at `cf77519` and the
-tape-length result is a statement about the tape, not about the assembly.
+tape-length result is a statement about the tape, not about the assembly. That count belongs to the
+layout it was measured on. At HEAD the same builder holds 2,095 cells at t = 0, and its self-test grid
+holds 2,097 after the 3,000 steps that test runs. The change is `761fa65`, which aligned the builder
+with the readout position of `653edb4`: measured with `measure_layout.py`, the count is 1,530 at
+`c73f369` and 2,095 at `761fa65`, and stays there. `c73f369` is itself the move of the sequencer
+pulser one column left so that its terminal confluent survives, which took 1,528 to 1,530 as
+`LAYOUT-RECORD.md` records. Both numbers stay on the record, each against its own commit.
 
 ## The pass condition
 
