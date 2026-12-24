@@ -91,6 +91,18 @@ def measure(black, pos, read, turns):
         drift,)
     assert (rights, lefts) == (58, 46), "turns are %d right, %d left, the caption says 58 and 46" % (
         rights, lefts)
+    spans = []
+    for k in range(PERIOD):
+        seg = read[-PERIOD - k:len(read) - k] if k else last
+        proj = [c[0] + c[1] for c in seg]
+        spans.append(max(proj) - min(proj))
+    print("extent of the swept set along x+y, the drift-normal axis, at each of the %d phases: %s"
+          % (PERIOD, sorted(set(spans))))
+    print("  that is %.6f cells of band width perpendicular to the drift (10 / root 2)"
+          % (max(spans) / 2 ** 0.5))
+    assert set(spans) == {10}, \
+        "the swept set's extent along x+y runs %s, the caption says 10.000000 at every phase" % (
+            sorted(set(spans)),)
     return read_set
 
 

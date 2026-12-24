@@ -61,6 +61,25 @@ The first two are prose about paths. The other five are inside recorded output: 
 historical artifact, and rewriting a path in it would be falsifying the record. Code paths are all
 built from the file's own location, which is what the 152-path fix did, and that count is unchanged.
 
+## A caption number that a run does not reproduce
+
+### 5. Figure 13's swept width: measured, 10 at all 104 phases
+
+**The claim.** Figure 13's caption: "the swept width is 10.000000 cells at every phase (chapter 20)",
+and chapter 21's statement that the swept set is a band 7.071068 cells wide perpendicular to the
+drift.
+
+**What the run says.** `scripts/figures/ant_highway_readset.py` projects each phase's read set on the
+drift-normal axis, x+y in the library's coordinates where the drift is (-2,+2), and takes the extent
+as the difference between the largest and smallest projection. It is 10 at every one of the 104
+phases, and 10 / root 2 = 7.071068 is the band width chapter 21 gives. Both are printed and the extent
+is asserted.
+
+**What went wrong first, recorded.** The first measurement here was the read set's bounding box in x
+and in y, which gives 8, 7 and 6 across the phases, and it was written up as the caption being
+unbacked. That was the wrong quantity: the caption names the extent normal to the drift, and chapter
+20 defines it three lines above the caption. The lesson is at the top of this file.
+
 ## Blocked on an artifact the tree does not have
 
 ### 2. Figure 12, the tree against the merge: blocked on the colour and merge packages

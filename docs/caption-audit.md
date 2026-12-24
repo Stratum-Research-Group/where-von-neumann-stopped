@@ -30,7 +30,7 @@ here, not passing.
 | 10 the chain | `nand_chain.py` runs the chain and prints 292/292/300/364; it now also prints the entry (0,5), the corridor from (28,5), the NOT entry (0,27) and the output (9,33),(10,33), which the caption states | tested by run |
 | 11 the tapes | `arch_tapes.py` checks blocks and arrows; the claims are chapter 17's and 20's | tested by construction and printed number |
 | 12 tree against merge | no generator: the colour and merge packages are not in the tree | untestable, blocked |
-| 13 the highway read set | `ant_highway_readset.py` asserts 41 cells, the 38 to 53 range, the drift and 58/46 turns, and reads 8,649 cells back | one gap, below |
+| 13 the highway read set | `ant_highway_readset.py` asserts 41 cells, the 38 to 53 range, the drift, 58/46 turns and the 10-cell swept extent normal to the drift at all 104 phases, and reads 8,649 cells back | tested by run |
 | 14 the constructor | `arch_constructor.py` checks blocks and arrows; every block carries its chapter | tested by construction |
 | 15 the clear bus | `clear_bus.py` prints the gates at (2,15), (2,36), (2,57), the clock's 58 cells and period 57, d4 at 254/368/482 and the 29 to 80 window | tested by run |
 | 16 the clock organ | `clock_organ.py` runs the organ and prints both trains | tested by run |
@@ -49,11 +49,13 @@ here, not passing.
 
 ## Gaps found, and what each needs
 
-**Figure 13's swept width.** The caption says "the swept width is 10.000000 cells at every phase".
-The script prints the read-set count per phase, the drift and the turns, and asserts all of them; it
-does not compute the swept width, so that one number in the caption rests on a measurement the
-script does not make. What would close it: compute the bounding-box width of the read set at each of
-the 104 phases and assert all ten. Until then it is a number in a caption with no run behind it.
+**Figure 13's swept width: measured, and the caption is right.** The caption says "the swept width is
+10.000000 cells at every phase". The script projects each phase's read set on the drift-normal axis,
+x+y where the drift is (-2,+2), and takes the extent as the difference between the largest and the
+smallest projection: 10 at every one of the 104 phases, printed and asserted, with 10 / root 2 =
+7.071068 the band width chapter 21 states. The first attempt at this measured the read set's bounding
+box in x and in y instead, got 8, 7 and 6, and called the caption unbacked; the caption was right and
+the quantity was wrong.
 
 **Figure 10's corridor shape.** The caption says the corridor wraps the left side and threads the
 empty cells around the second gate. The run settles its size (48 cells, 92 steps) and its endpoints,
