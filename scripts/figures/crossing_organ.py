@@ -18,7 +18,7 @@ What is measured, and printed:
     b2 -> a2: the port train when b2 alone is injected
     D8's internal in-degree: cells inside the block that can excite it
 
-Writes paper/figs/fig-20-crossing-organ-transcription.png
+Writes paper/figs/fig-20-crossing-organ.png, the paper's Figure 17.
 Run: python3 scripts/figures/crossing_organ.py
 """
 import os
@@ -76,8 +76,15 @@ def measure():
     # D8 is (7, 3): the cells inside the block that can excite it are its four neighbours that
     # are in the grid, minus itself.
     r, c = 7, 3
-    inside = [(r + dr, c + dc) for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0))
-              if 0 <= r + dr < N and 0 <= c + dc < N and (r + dr, c + dc) in cells]
+    inside = []
+    for dr, dc in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+        n = (r + dr, c + dc)
+        if not (0 <= n[0] < N and 0 <= n[1] < N) or n not in cells:
+            continue
+        kind, d, _ = classify(cells[n])
+        # the cell this neighbour points at: rows grow southward, so a northward dy subtracts
+        if kind == "confluent" or (d is not None and (n[0] - d[1], n[1] + d[0]) == (r, c)):
+            inside.append(n)
     return dict(cells=cells, live=live, hot=hot, a1=a1, b2=b2, d8_in=len(inside), d8=inside)
 
 
@@ -103,8 +110,8 @@ def draw(m):
             ax.add_patch(Rectangle((j - 0.5, i - 0.5), 1, 1, facecolor=fill, edgecolor="none",
                                    zorder=2))
             if d is not None:
-                dx, dy = d
-                px, py = dy, dx                        # the axes' y is flipped
+                dx, dy = d                             # the transcription's: y grows north
+                px, py = dx, -dy                       # the axes' y grows south, so negate it
                 tip = (j + 0.34 * px, i + 0.34 * py)
                 base = [(j - 0.16 * px + 0.17 * py, i - 0.16 * py + 0.17 * px),
                         (j - 0.16 * px - 0.17 * py, i - 0.16 * py - 0.17 * px)]
@@ -145,7 +152,7 @@ def draw(m):
              else "b2 injected: a2 reads %s" % b2, ha="center", fontsize=7.6, color=INK)
     fig.text(0.5, 0.02, "D8 has %d cells inside the block that could excite it: the reading does "
              "not work as drawn" % m["d8_in"], ha="center", fontsize=7.6, color=INK)
-    out = os.path.join(REPO, "paper", "figs", "fig-20-crossing-organ-transcription.png")
+    out = os.path.join(REPO, "paper", "figs", "fig-20-crossing-organ.png")
     fig.savefig(out, facecolor="white")
     box = ax.get_window_extent().bounds
     plt.close(fig)
@@ -192,18 +199,22 @@ def read_cell(mk, left, top, w, h, j, i):
     if kind is None:
         return None, None
     y0, y1, x0, x1 = box(0.10, 0.10, 0.90, 0.90)
-    arrow = mk["white"] if kind == "hot" else mk["ink"]
-    sub = arrow[y0:y1, x0:x1]
-    ys, xs = np.nonzero(sub)
-    if len(xs) < 0.02 * sub.size:
+    area = (y1 - y0) * (x1 - x0)
+    # The arrow is drawn in the colour that stands out against the fill: white on a hot cell,
+    # ink on an ordinary or confluent one. Read it as the minority colour of the middle, so no
+    # cell has to be told in advance which way round it is.
+    cand = [(mk["white"][y0:y1, x0:x1], "white"), (mk["ink"][y0:y1, x0:x1], "ink")]
+    sub, _ = max(cand, key=lambda pair: pair[0].sum())
+    if sub.sum() < 0.02 * area:
         return kind, None
-    dx = xs.mean() - (sub.shape[1] - 1) / 2.0
-    dy = ys.mean() - (sub.shape[0] - 1) / 2.0
-    if abs(dx) >= abs(dy):
-        d = (1, 0) if dx > 0 else (-1, 0)
-    else:
-        d = (0, -1) if dy > 0 else (0, 1)        # image rows grow downward
-    return kind, d
+    ys, xs = np.nonzero(sub)
+    cy = (sub.shape[0] - 1) / 2.0
+    cx = (sub.shape[1] - 1) / 2.0
+    # The arrow is a triangle: its tip reaches further from the cell's centre than its base does,
+    # so the direction is the side it reaches furthest, not the side its mass sits on.
+    reach = {(1, 0): xs.max() - cx, (-1, 0): cx - xs.min(),
+             (0, -1): ys.max() - cy, (0, 1): cy - ys.min()}
+    return kind, max(reach, key=reach.get)
 
 
 def wanted(cells):
@@ -219,7 +230,8 @@ def wanted(cells):
     return out
 
 
-PAD = 0.7                       # the axes run from -0.7 to N + 0.7, so the cells start inside
+PAD = 0.7                       # the axes run from -0.7 to N + 0.7
+OFF = 0.2                       # the first cell's left edge sits 0.2 units inside that
 
 
 def frame(box, shape):
@@ -227,7 +239,7 @@ def frame(box, shape):
     span = N + 2 * PAD
     w = box[2] / span
     h = box[3] / span
-    return box[0] + PAD * w, shape[0] - (box[1] + box[3]) + PAD * h, w, h
+    return box[0] + OFF * w, shape[0] - (box[1] + box[3]) + OFF * h, w, h
 
 
 def compare(im, cells, box):
@@ -265,7 +277,7 @@ def selftest(path, cells, box):
     left, top, w, h = frame(box, im0.shape)
     want = wanted(cells)
 
-    def paint(im, cell, colour, inset=0.18):
+    def paint(im, cell, colour, inset=0.06):
         i, j = cell
         y0 = int(np.ceil(top + (i + inset) * h)); y1 = int(np.floor(top + (i + 1 - inset) * h))
         x0 = int(np.ceil(left + (j + inset) * w)); x1 = int(np.floor(left + (j + 1 - inset) * w))
@@ -298,5 +310,5 @@ if __name__ == "__main__":
     print("b2 injected, a2 port train: %s" % "".join("1" if b else "0" for b in m["b2"]))
     print("D8 (7,3): %d cells inside the block can excite it: %s" % (m["d8_in"], m["d8"]))
     path, box = draw(m)
-    frame = check(path, m["cells"], box)
+    check(path, m["cells"], box)
     selftest(path, m["cells"], box)

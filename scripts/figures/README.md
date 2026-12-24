@@ -11,6 +11,7 @@ Langton's rule as chapter 7 states it, in `checker/lib/ant.py`. The two records 
 | `ant_step_frames.py` | `paper/figs/vn-ant-step-frames.png` | Langton's ant, steps 0 to 7, one panel per step, with the cell flipped in each step marked both ways (chapter 7) |
 | `ant_forty_steps.py` | `paper/figs/vn-ant-forty-steps.png` | the same run, steps 0 to 40, one panel every five steps, nothing marked because a sample five steps apart has no single flipped cell to point at (chapter 7) |
 | `ant_highway_readset.py` | `paper/figs/vn-ant-highway-readset.png` | the highway after 20,000 steps with the cells read in one 104-step period outlined, 41 cells at that phase (chapter 7; counts as chapter 20) |
+| `crossing_organ.py` | `paper/figs/fig-20-crossing-organ.png` | the Fig. 42(a) transcription as one complete frame, every cell outlined, with a cell-scale inset: 56 live cells, 10 excited in the transcription's own state, a1 reaching b1, b2 never reaching a2, and D8's internal in-degree 0 (chapter 23) |
 | `ant_exit_spiral.py` | `paper/figs/vn-ant-exit-spiral.png` | one run from a 50 per cent cloud of half-width 8, seed 20261214, at seven steps from 137 to 2597, with the flipped cell marked both ways (chapter 7; lag as chapter 32) |
 | `arm_advance_trace.py` | `paper/figs/vn-arm-advance-event-trace.png` | the arm's horizontal advance, 11101101110000 into s (Burks p. 274; chapter 24) |
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
@@ -38,6 +39,7 @@ python3 scripts/figures/ant_step_frames.py
 python3 scripts/figures/ant_forty_steps.py
 python3 scripts/figures/ant_highway_readset.py
 python3 scripts/figures/ant_exit_spiral.py
+python3 scripts/figures/crossing_organ.py
 python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
 python3 scripts/figures/vertical_retreat_trace.py
