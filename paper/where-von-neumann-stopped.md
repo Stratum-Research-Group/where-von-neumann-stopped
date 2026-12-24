@@ -5445,7 +5445,10 @@ The parts are assembled on one grid: the tape reader, the store, the sequencer a
 arm. After the grid is built the host issues nothing, and the tape drives the arm.
 
 `CU5-HEAD-ADVANCE-CHAIN` is the gate that says so, and its four assertions are chosen to make the claim
-falsifiable (4 of 4, `6807d2b`). The character `T030` leaves `('T030','T020')` in the two cells above the arm origin (the head advancing one row)
+falsifiable (4 of 4, `6807d2b`). The gate ran its three loops for 900 steps when it was written. The
+readout alignment of `761fa65` moved the advance past that budget, so at HEAD the gate failed on a
+budget rather than on the machine; its loops now run 1,200 steps and it passes 4 of 4 there too. A gate
+that fails for a budget is a fault in the gate. The character `T030` leaves `('T030','T020')` in the two cells above the arm origin (the head advancing one row)
 while `T020` leaves `('U','U')`, so the advance depends on the tape and not on the assembly merely
 being present. Severing the control leaves `('U','U')`, so the advance depends on the sequencer. The
 halt arrives at genuine quiescence, `tail_pulses=19`, `quiet_at=82`, `final_excited=0`; and a stall
