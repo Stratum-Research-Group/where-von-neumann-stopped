@@ -69,7 +69,7 @@ Two readings the figures depend on:
   row offset is what the figure carries and what the earlier aligned reading lost.
 - **The emitter** is `SEQUENCER-ARM` from `tests/vn29-constructor/153-crossover/`. Its pattern is
   a ROM: the pulser carries the opcode sequence, so the same nineteen bits are the drive and
-  the program. Two of its four effects are gated by a bit and two are not. `(50,11)` to T010 is
+  the program. Three of its four effects are gated by a bit and the fourth is not. `(50,11)` to T010 is
   gated by bit 6, `(49,11)` to T020 by bit 10, `(49,10)` to T030 by bit 13; `(50,10)` to T110 is
   gated by nothing, since every one of the nineteen flips loses it while a seventeen-bit prefix
   still lands it, so it is timed by the train's tail and the figure says so. The delay after a

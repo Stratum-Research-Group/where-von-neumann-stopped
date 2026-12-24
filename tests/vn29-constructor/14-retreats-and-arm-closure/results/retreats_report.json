@@ -1,7 +1,7 @@
 {
   "suite": "14-retreats-and-arm-closure",
   "verdict": "PASS",
-  "elapsed_s": 1.368,
+  "elapsed_s": 1.331,
   "checks": [
     {
       "check": "RET-1a cropped 5-cell stage (b) via o'=(2,2)",
