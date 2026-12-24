@@ -7,6 +7,9 @@ the caption's seed names: the 17 by 17 square, cells taken in x-major order, a c
 `random.Random(20261214).random()` falls below 0.5, which gives 156 black cells. The run is
 `checker/lib/ant.py`, the repository's own transcription of that rule.
 
+The ant first steps outside the cloud's square at step 49, which the script measures and the
+caption quotes, so every panel here is after the material is first left behind.
+
 Seven panels, at the steps the caption gives: 137, 197, 347, 597, 1097, 1797 and 2597. They are
 not consecutive, and each is its own window, 34 cells square, centred on the structure rather than
 on the ant, because the structure moves and grows: it is 18 cells wide at step 137 and 31 by 30 at
@@ -203,8 +206,20 @@ def check(path, states):
     assert bad == 0, "the drawn panels do not match the run"
 
 
+def first_exit(states):
+    """The first step at which the ant stands outside the cloud's square."""
+    for t in range(1, len(states)):
+        x, y = states[t][1]
+        if not (-HALF <= x <= HALF and -HALF <= y <= HALF):
+            return t
+    return None
+
+
 if __name__ == "__main__":
     states = run(max(STEPS))
+    exit_step = first_exit(states)
+    print("the ant first steps outside the cloud's square at step %s" % exit_step)
+    assert exit_step == 49, "the exit step is %s, the caption says 49" % exit_step
     print("cloud: %d black cells in the %d by %d square" % (
         len(cloud()), 2 * HALF + 1, 2 * HALF + 1))
     for t in STEPS:
