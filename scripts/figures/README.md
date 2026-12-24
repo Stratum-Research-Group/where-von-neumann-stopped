@@ -84,6 +84,11 @@ boundary, so each edge strip reaches a pixel past the boundary, and an edge coun
 line runs along its full length: a neighbouring cell's ring touching a corner is not an edge.
 Colours are read by hue, so a blended edge pixel still counts and no palette value is assumed.
 
+A check that takes its expected value from the same source as the value it is checking verifies
+nothing. This is the third time that defect has been found in this repository, after the Lean gate
+and the challenge suite, and it is why every check here reads the drawn image and nothing else: the
+run's answer and the image's answer are compared, never assumed to be the same.
+
 Each of the five also runs three broken cases on every run, in memory, on the image it has just
 drawn: one cell's fill erased, one ring erased, and one cell's colour moved to the wrong value.
 Each broken case must be caught and named at the cell that was changed, so a check whose failure
