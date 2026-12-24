@@ -8,6 +8,7 @@ rests on, and writes the PNG into `paper/figs/`.
 | --- | --- | --- |
 | `arm_advance_trace.py` | `paper/figs/vn-arm-advance-event-trace.png` | the arm's horizontal advance, 11101101110000 into s (Burks p. 274; chapter 24) |
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
+| `vertical_retreat_trace.py` | `paper/figs/vn-vertical-retreat-event-trace.png` | the arm's vertical retreat with gamma and delta, four stages reconstructed to p. 277's length of 47 (Burks p. 277; chapter 24) |
 | `vadv_divergence.py` | none, see `docs/fig46-vertical-advance-divergence.md` | the vertical advance as printed (Burks Fig. 46; chapter 24): 2 of 5 from the printed port, so a record and not a trace |
 
 Run any of them from the repo root:
@@ -15,6 +16,7 @@ Run any of them from the repo root:
 ```bash
 python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
+python3 scripts/figures/vertical_retreat_trace.py
 python3 scripts/figures/vadv_divergence.py
 ```
 
@@ -36,6 +38,12 @@ Two readings the figures depend on:
 - **The retreat** runs on Fig. 47(a) at the 1200-dpi reading: three cells in row 1, two in
   row 2, the row-two block offset one column right, so its cells sit under B1 and C1. The
   row offset is what the figure carries and what the earlier aligned reading lost.
+- **The vertical retreat** runs on Fig. 44(c)'s vertical stem: A2 special-up, as the figure
+  draws the left column, and stage (c)'s two arrows read as special. The earlier 600-dpi
+  reading, A2 ordinary and the same arrows read as single, leaves A1 and B1 unmoved and
+  scores 1 of 5 at frame (c); the script prints both. Its four stages are a reconstruction,
+  not a printed sequence: the book gives only their length, 47, which is what the figure
+  carries for gamma = C00 (4 bits) and delta = T000 (5 bits).
 
 ## Operations with no figure
 
