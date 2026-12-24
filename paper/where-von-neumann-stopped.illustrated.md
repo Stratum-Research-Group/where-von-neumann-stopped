@@ -1178,11 +1178,11 @@ rule, and chapter 16 shows that a gate drawn to emit a lane instead cannot be ch
 
 
 <figure><img src="figs/fig-07-and.png" alt="figs/fig-07-and.png">
-<figcaption><strong>Figure 8.</strong> AND transcribed from the 2002 construction at 600 dpi, one cell per drawn cell, coloured by the arrow direction the digitiser recorded; the hatched cells are the dashed breaks in the drawing. Not a truth table: the computation is shown in chapter 8's table. <span class="src">Source: gate_grids.json in the gate package of message 1a2708d4aa0246eb.</span></figcaption></figure>
+<figcaption><strong>Figure 8.</strong> AND transcribed from the 2002 construction at 600 dpi, one cell per drawn cell, coloured by the arrow direction the digitiser recorded, except at the output register's four cells, where the digitised reading does not compute and the library's corrected reading is drawn (chapter 8; the run is recorded in open-items); the hatched cells are the dashed breaks in the drawing. Not a truth table: the computation is shown in chapter 8's table. <span class="src">Source: gate_grids.json in the gate package of message 1a2708d4aa0246eb.</span></figcaption></figure>
 
 
 <figure><img src="figs/fig-08-not.png" alt="figs/fig-08-not.png">
-<figcaption><strong>Figure 9.</strong> NOT transcribed from the 2002 construction at 600 dpi, one cell per drawn cell, coloured by the arrow direction the digitiser recorded; the hatched cells are the dashed breaks in the drawing. Not a truth table: the computation is shown in chapter 8's table. <span class="src">Source: gate_grids.json in the gate package of message 1a2708d4aa0246eb.</span></figcaption></figure>
+<figcaption><strong>Figure 9.</strong> NOT transcribed from the 2002 construction at 600 dpi, one cell per drawn cell, coloured by the arrow direction the digitiser recorded, except at the output register's four cells, where the digitised reading does not compute and the library's corrected reading is drawn (chapter 8; the run is recorded in open-items); the hatched cells are the dashed breaks in the drawing. Not a truth table: the computation is shown in chapter 8's table. <span class="src">Source: gate_grids.json in the gate package of message 1a2708d4aa0246eb.</span></figcaption></figure>
 
 ## Reproduction
 
