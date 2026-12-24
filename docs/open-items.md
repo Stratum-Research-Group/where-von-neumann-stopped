@@ -73,48 +73,45 @@ check for ever and verify nothing, which is the defect this file exists to recor
 **What would close it.** Commit the two packages, or a table of the measured cell counts with the
 run that produced it, then write the generator against that.
 
-### 3. Figure 10, the NAND chain: the composed counts are unbacked
+### 3. Figure 10, the NAND chain: closed by a different route
 
-**The claim.** The chain of AND, NOT and Copy at 292, 292, 300 and 364 steps for its four input
-cases, with AND at 124, 124, 132, 224, NOT at 76 and 48, and Copy at 108 and 144.
+**What was claimed.** The chain of AND, NOT and Copy at 292, 292, 300 and 364 steps, with AND at
+124, 124, 132, 224, NOT at 76 and 48, and Copy at 108 and 144.
 
-**What the tree contains.** AND and Copy re-derive exactly from `gmj.pdf` through
-`gatekit.transcribe` and `gatekit.run`, at the boxes `gate_harness.py` records. NOT does not: the
-same harness gives 144 and 48 where the caption and `results/gate_sweeps.txt` say 76 and 48, so
-either the recorded 76 was measured under another stop condition or the transcription disagrees
-with it. The composed chain is not in the tree at all.
+**What closed it.** Not the paper's route. The tree carries a measured NAND on a different one:
+`results/verified_open_items_2_to_7.json`, item 3, gives the drawn AND, a 23-cell 44-step vertical
+descent corridor at zero columns of horizontal wrap, the redrawn 29-column right-to-left NOT, and
+its output read at (9,33) and (10,33), with rows 00 -> 1,1 at 553, 01 -> 1,1 at 553, 10 -> 1,1 at
+561 and 11 -> 0,0 at 441. `scripts/figures/nand_chain.py` rebuilds that circuit and reproduces all
+four rows and steps. The paper's 92 appears in that file only as `vs_left_wrap_corridor_steps`, a
+comparison against a route the tree never built, so its 292, 292, 300 and 364 belong to a
+construction that does not exist here. Figure 10 now draws the verified circuit and its caption
+says which route the numbers belong to.
 
-**Why there is no generator yet.** The chain builder would compose a gate whose own count it cannot
-reproduce. Until NOT's 76 is settled, a chain figure would be drawing numbers it did not earn.
+### 4. Where a gate writes its answer: answered by measurement
 
-**What would close it.** The stop condition NOT's 76 was measured under, or a decision to let the
-caption take the run's numbers (144 and 48). Then the composition, then the figure.
+**The question.** Whether a gate writes its answer into the register pair the paper names, or
+whether the answer lives in the ant's timing and path alone.
 
-### 4. Figure 10's chain: where does a gate write its answer?
+**The answer.** It writes it into the pair. Diffing each gate's final lattice against its initial
+state, four inputs each:
 
-**What is blocked.** Composing AND, NOT and Copy into the chain the caption's four numbers describe
-(292, 292, 300 and 364). The parts re-derive: AND at 124, 124, 132, 224, Copy at 108, 108, 144, 144,
-and NOT at 76, 76, 76, 48 for the two inputs the chain feeds it, and 124 + 92 + 76 = 292,
-132 + 92 + 76 = 300, 224 + 92 + 48 = 364, so the caption's arithmetic is the tree's parts plus a
-92-step corridor.
+- AND, output pair (9,21),(10,21): final values (0,0), (0,0), (0,0), (1,1) for 00, 01, 10, 11. On
+  the 11 case the ant writes both cells, at steps 160 and 161. On the other three it never reaches
+  them and leaves them at their initial 0, which is also the answer.
+- Copy, same pair: (0,0), (0,0), (1,1), (1,1), the left bit carried to both cells.
+- NOT, output cells (9,12),(10,12): written at 51 and 52 for input 0, left at 0 for input 1.
 
-**What stops the composition.** The AND's output register, (9,21) and (10,21), is never visited by
-the AND's own ant: on every input the ant exits at (28,5) after 124, 124, 132 or 224 steps, never
-goes below row 18, and leaves both register cells at 0. A NOT reading that pair therefore always
-reads 0 0 and always computes 1, and the chain cannot produce 1, 1, 1, 0 however the corridor is
-built. The harness has only ever measured steps to exit, so the tree has a validated way to time a
-gate and no validated statement of where a gate writes its answer.
+**A withdrawn claim, recorded.** An earlier entry here said the AND writes nothing into that pair.
+That was drawn from the 00 case alone and it was wrong; the four-input diff above is what settled
+it.
 
-**Two readings, and what settles each.** If the output pair is (9,21),(10,21), the drawn AND does
-not write it and the chain needs a different AND or a different convention: settle it by reading
-the AND's drawn output port off the page. If the output is read where the ant actually passes, most
-likely the exit row, then the caption's "the AND's register (9,21) and (10,21)" names where the
-NOT's input sits rather than where the AND's answer is, and the chain is built by reading the exit
-pair: settle it by finding the output port in the drawn AND and running the NOT against that.
-
-**A second finding while routing.** A beam search over the ant's own turn rule, with the gates'
-cells fixed, finds a corridor from the AND's exit to the NOT's entry at (0,27) heading east: 38
-cells, 80 steps. It goes over the top of the second gate, not under it. Constrained to the paper's
-route, down the right at x 28 to 29, west at rows 35 to 36, up at x -1 and -2, the search finds no
-path at all, so the 48-cell 92-step corridor the chapter describes may not be reachable as a single
-ant corridor. That needs checking against the paper's own drawing before it is called a divergence.
+**What is still not known: the corridor.** The paper's described route is a connected path of 72
+cells: (29,5) down to (29,35), west along row 35 from x 28 to -2, up column -2 to row 27, then
+(-1,27) and (0,27). A beam search over the ant's own turn rule, 4,000 states wide and 140 steps
+deep, with the gates' cells fixed and the search confined to that route plus every cell within one
+of it (222 cells), finds no corridor that delivers the ant to (0,27) heading east. Outside that
+envelope it finds one in two seconds: 38 cells, 80 steps, over the top of the second gate. Run as
+one machine that corridor leaves the NOT's output at (0,0) on all four cases, so arriving at the
+entry heading east is necessary and not sufficient. The paper's 92-step corridor therefore remains
+unbuilt and unmeasured; the figure does not depend on it any more.
