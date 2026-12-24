@@ -145,13 +145,22 @@ def draw(m):
     fig.text(0.86, 0.50, "outline: the cell\nfill: ordinary\narrow: the direction", fontsize=6.6,
              color=INK, ha="center", va="top")
 
-    a1 = "".join("1" if b else "0" for b in m["a1"])
-    b2 = "".join("1" if b else "0" for b in m["b2"])
-    fig.text(0.5, 0.10, "a1 injected: b1 reads %s" % a1, ha="center", fontsize=7.6, color=INK)
-    fig.text(0.5, 0.06, "b2 injected: a2 reads %s (nothing arrives)" % b2 if not any(m["b2"])
-             else "b2 injected: a2 reads %s" % b2, ha="center", fontsize=7.6, color=INK)
-    fig.text(0.5, 0.02, "D8 has %d cells inside the block that could excite it: the reading does "
-             "not work as drawn" % m["d8_in"], ha="center", fontsize=7.6, color=INK)
+    def train(bits):
+        at = [i for i, v in enumerate(bits) if v]
+        if not at:
+            return "nothing"
+        if len(at) == 1:
+            return "one pulse, at step %d of %d" % (at[0], len(bits))
+        return "%d pulses, at steps %s of %d" % (len(at), ", ".join(str(i) for i in at), len(bits))
+
+    fig.text(0.5, 0.105, "a1 injected: b1 reads %s" % train(m["a1"]),
+             ha="center", fontsize=7.6, color=INK)
+    fig.text(0.5, 0.072, "b2 injected: a2 reads %s: the reading does not work as drawn"
+             % train(m["b2"]), ha="center", fontsize=7.6, color=INK)
+    fig.text(0.5, 0.039, "D8 has %d cells inside the block that point at it: the topological claim "
+             "holds" % m["d8_in"], ha="center", fontsize=7.6, color=INK)
+    fig.text(0.5, 0.008, "that count depends on how the arrows are read",
+             ha="center", fontsize=7.6, color=INK)
     out = os.path.join(REPO, "paper", "figs", "fig-20-crossing-organ.png")
     fig.savefig(out, facecolor="white")
     box = ax.get_window_extent().bounds
