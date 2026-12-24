@@ -319,7 +319,7 @@ U for the quiescent state and T for a transmission state, the encoding is
 
     U,  T_ua e
 
-with u the direction, a the class, ordinary or special, and e the excitation, 0, 1 or 2. The
+with u the class, ordinary or special, a the direction, and e the excitation, 0 or 1. The
 alphabet has 29 states, ten of them quiescent.
 
 The excitation count is not decoration. A cell goes through it as a pulse arrives and leaves,
@@ -457,7 +457,7 @@ the only place in the constructor work where the book checks itself.
 
 The nine sequences are not nine arbitrary codes. Read as a binary tree, each bit decides whether
 the next step takes the ordinary branch or the special one, until the last two bits choose the
-direction or the confluent. So the first bit chooses the class, which is the same two families
+direction or the confluent. So the second bit chooses the class, which is the same two families
 chapter 2 described, and the remaining bits choose the direction inside that class. The
 confluent is the exception: it is reached by 1111, which is the special branch with no direction
 chosen.
@@ -777,9 +777,9 @@ period cap raised to 5,000, and at 200,000 steps for two sizes. [measured]
 | 50 | 60,000 | 100 | 0.440 | 0.425 | +0.015 |
 | 60 | 200,000 | 50 | 0.540 | 0.550 | -0.010 |
 | 70 | 60,000 | 100 | 0.480 | 0.480 | 0.000 |
-| 90 | 60,000 | 100 | 0.490 | not run | |
-| 100 | 60,000 | 100 | 0.570 | not run | |
-| 100 | 200,000 | 50 | 0.580 | not run | |
+| 90 | 60,000 | 100 | 0.490 | 0.380 | +0.110 |
+| 100 | 60,000 | 100 | 0.570 | 0.525 | +0.045 |
+| 100 | 200,000 | 50 | 0.580 | 0.525 | +0.055 |
 
 Ten times the budget leaves the decline largely where it was, with a possible few points at high d. At
 d = 60 it takes 0.550 to 0.540; at d = 90 the 60,000-step rerun gives 0.490 against the sweep's 0.380,
@@ -874,7 +874,7 @@ tried and closed, with the kind of closure and where the proof or the bound live
 | more usable capacity than 1.585 bits per cell | impossible | proven | 4 |
 | merge cells to beat the 2^N floor | no saving in reads | measured | 4 |
 | dual rail to rescue a register read | 0 of 10 register pairs | measured | 4 |
-| native addition on a chain of write-back cells | impossible | proven | 4 |
+| native addition on a chain of write-back cells | impossible | proven | 18 |
 | a 3D highway | none in 576 rules | measured | 5 |
 | more routing from 4D than 3D | no | measured | 5 |
 | the parity invariant as a law above 2D | contingent, 213 of 576 | proven and measured | 5 |
