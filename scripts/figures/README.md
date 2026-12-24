@@ -10,6 +10,9 @@ PNG into `paper/figs/`. The two records print only.
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
 | `vertical_retreat_trace.py` | `paper/figs/vn-vertical-retreat-event-trace.png` | the arm's vertical retreat with gamma and delta, four stages reconstructed to p. 277's length of 47 (Burks p. 277; chapter 24) |
 | `cu_emitter_trace.py` | `paper/figs/vn-cu-emitter-event-trace.png` | the control unit's emitter driving the arm: the 19-bit v_adv opcode carried in a pulser, one seed pulse, no host writes after t = 0 (chapter 37) |
+| `phase_ring_staircase.py` | `paper/figs/vn-phase-ring-staircase.png` | the eight-phase one-hot ring that clocks the ROM: a staircase, one row per ring cell, not an event trace (chapter 37) |
+| `handshake_trace.py` | `paper/figs/vn-handshake-event-trace.png` | the handshake: one emitted train split to the arm port and the op-done lane, and the lane carries it with the arm severed (chapter 37) |
+| `halt_trace.py` | `paper/figs/vn-halt-event-trace.png` | the halt: PP(1) stopped at t = 60, nineteen pulses of tail, quiescent at t = 82, against the same machine with no stop (chapter 37) |
 | `vadv_divergence.py` | none, see `docs/fig46-vertical-advance-divergence.md` | the vertical advance as printed (Burks Fig. 46; chapter 24): 2 of 5 from the printed port, so a record and not a trace |
 | `injection_divergence.py` | none, see `docs/fig49-injection-divergence.md` | the starting-stimulus injection (Burks Fig. 49; chapter 24): the mixed-class reading delivers no pulse, so a record and not a trace |
 
@@ -20,6 +23,9 @@ python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
 python3 scripts/figures/vertical_retreat_trace.py
 python3 scripts/figures/cu_emitter_trace.py
+python3 scripts/figures/phase_ring_staircase.py
+python3 scripts/figures/handshake_trace.py
+python3 scripts/figures/halt_trace.py
 python3 scripts/figures/vadv_divergence.py
 python3 scripts/figures/injection_divergence.py
 ```
@@ -50,12 +56,32 @@ Readings the figures depend on:
   still lands it, so it is timed by the train's tail and the figure says so. The delay after a
   bit is the pulser's own and not a fixed gate delay: the pattern is two steps faster to start
   for every bit it does not carry, which the script prints as a table.
+- **The handshake** is `OP-DONE-HEAD-ADVANCE` from the same directory. Its claim is a wiring
+  claim, so its ablation is the two severs rather than prefix truncation: the op-done lane
+  carries all ten pulses at the same steps with the arm severed, and none with the split's
+  input cut. That is what makes "done" a tap on the emission and not a report from the arm.
+- **The halt** is `HALT` from `tests/vn29-constructor/153-crossover/`. Its dependency is the
+  stop, and the measured surprise is that the tail does not depend on when the stop lands:
+  stopping at any of t = 20, 30, 40, 50, 60, 70, 80, 90 or 100 gives nineteen pulses and
+  quiescence twenty-two steps later, every time. The figure draws the stop at t = 60 and the
+  script prints the sweep, so the caption's "wherever it arrives" is a measurement and not a
+  turn of phrase.
 - **The vertical retreat** runs on Fig. 44(c)'s vertical stem: A2 special-up, as the figure
   draws the left column, and stage (c)'s two arrows read as special. The earlier 600-dpi
   reading, A2 ordinary and the same arrows read as single, leaves A1 and B1 unmoved and
   scores 1 of 5 at frame (c); the script prints both. Its four stages are a reconstruction,
   not a printed sequence: the book gives only their length, 47, which is what the figure
   carries for gamma = C00 (4 bits) and delta = T000 (5 bits).
+
+## The one figure that is not an event trace
+
+`phase_ring_staircase.py` breaks the form on purpose. Every other figure here carries a bit
+strip on the time axis because its operation has a drive, a sequence of bits, and the figure's
+job is to say which bit delivers which effect. The ring has no such drive: it is seeded once,
+and its claim is an order over cells, one hot cell at every tick and the eight taps in a strict
+rotation. A strip would be decoration carrying nothing, so that figure is a staircase, one row
+per ring cell with a marker at each tick it is hot, and the two-hot control on its own greyed
+row. The deviation is a decision, not an inconsistency, and the caption says which form it is.
 
 ## Operations with no figure
 
