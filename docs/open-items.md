@@ -9,6 +9,12 @@ as the value it is checking verifies nothing.** It is the third instance of this
 this repository, after the Lean gate and the challenge suite. Where a check is supposed to read a
 result, it must read the result, not the run that was supposed to produce it.
 
+**A standing caution, from two withdrawals in one night.** A negative from one search is not a claim
+about the object, and a result on one input is not a claim about four. Both sentences in this file
+came from breaking that rule: "the AND writes nothing" generalised one input pair, and "the paper's
+chain was never built" generalised one search's envelope. Before writing either form, run the object
+or say which envelope the search covered.
+
 ## Closed
 
 ### 1. Chapter 14's two-write-copy count: closed
@@ -73,30 +79,36 @@ check for ever and verify nothing, which is the defect this file exists to recor
 **What would close it.** Commit the two packages, or a table of the measured cell counts with the
 run that produced it, then write the generator against that.
 
-### 3. Figure 10, the NAND chain: closed by a different route
+### 3. Figure 10, the NAND chain: closed on the paper's own route
 
 **What was claimed.** The chain of AND, NOT and Copy at 292, 292, 300 and 364 steps, with AND at
 124, 124, 132, 224, NOT at 76 and 48, and Copy at 108 and 144.
 
-**What closed it.** Not the paper's route. The tree carries a measured NAND on a different one:
-`results/verified_open_items_2_to_7.json`, item 3, gives the drawn AND, a 23-cell 44-step vertical
-descent corridor at zero columns of horizontal wrap, the redrawn 29-column right-to-left NOT, and
-its output read at (9,33) and (10,33), with rows 00 -> 1,1 at 553, 01 -> 1,1 at 553, 10 -> 1,1 at
-561 and 11 -> 0,0 at 441. `scripts/figures/nand_chain.py` rebuilds that circuit and reproduces all
-four rows and steps. Figure 10 now draws the verified circuit and its caption says which route the
-numbers belong to.
-
-**A withdrawn claim, recorded.** An earlier version of this entry, and the caption committed with
-Figure 10, said the paper's 292 route was never built and that its numbers belonged to a
-construction that does not exist here. That was wrong. The route is built and runs in the tree:
+**What closed it.** The paper's own route, run in the tree. `chain_verify.py` in
 `tests/vn29-constructor/12-e0-theorem-periods-copy-pairbank/repro/antmachine_pkg/antmachine.zip`
-carries `chain_verify.py`, which assembles the drawn AND at (0,0) and the drawn NOT at (0,21) on one
-grid, routes a 48-cell corridor by breadth-first search over ant-legal turn-only paths, and runs one
-continuous ant from (0,5) east. Run from that extraction it prints a 48 to-right-cell,
-93-path-cell corridor and, for 00, 01, 10 and 11, NAND at 292, 292, 300 and 364 with the output
-correct on all four rows. The 292 numbers are that run's. What the open-problems search could not
-find is a corridor confined to the exact 72-cell path chapter 9 describes in words, which is a
-narrower claim than the one this entry used to make.
+assembles the drawn AND at (0,0) and the drawn NOT at (0,21) on one grid, routes the corridor by
+breadth-first search over ant-legal turn-only paths, and runs one continuous ant from (0,5) east. It
+prints a 48 to-right-cell, 93-path-cell corridor, which is 92 steps, and NAND at 292, 292, 300 and
+364 with the output correct on all four rows: chapter 9's table exactly. `scripts/figures/nand_chain.py`
+calls that package's `place`, `bfs_corridor` and `run_circuit` rather than restating them, prints the
+four rows, asserts them against chapter 9, and draws the circuit. Figure 10 is that drawing.
+
+The corridor is 48 cells and 92 steps and it is not an outside-only path: it wraps the left side and
+threads the empty cells around the second gate, which is why a search confined to the outside route
+finds nothing while the route itself runs.
+
+**The second circuit, kept as a comparison.** The drawn AND with a 23-cell, 44-step descent at zero
+columns of horizontal wrap and the redrawn 29-column right-to-left NOT computes at 553, 553, 561 and
+441 (`results/verified_open_items_2_to_7.json` item 3; chapter 9's own paragraph). It is cheaper in
+the corridor, 44 steps against 92 and no horizontal wrap at all, and dearer overall, because the
+redrawn NOT takes 385, 385, 73 and 173 against 76, 76, 76 and 48. Figure 10 draws the paper's route
+and its caption carries both, with the comparison in the text rather than in the drawing.
+
+**A withdrawn claim, recorded.** An earlier version of this entry, and the caption committed with the
+first version of Figure 10, said the paper's 292 route "was never built" and that its numbers
+belonged to a construction that does not exist here. That was wrong, and the run above is what
+settles it. The claim generalised from a search that had failed inside one envelope, and the same
+mistake is recorded twice in this file (see the standing caution at the top).
 
 ### 4. Where a gate writes its answer: answered by measurement
 
@@ -123,7 +135,7 @@ deep, with the gates' cells fixed and the search confined to that route plus eve
 of it (222 cells), finds no corridor that delivers the ant to (0,27) heading east. Outside that
 envelope it finds one in two seconds: 38 cells, 80 steps, over the top of the second gate. Run as
 one machine that corridor leaves the NOT's output at (0,0) on all four cases, so arriving at the
-entry heading east is necessary and not sufficient for that body. The paper's 92-step corridor is a
-separate matter and it is built: see item 3's correction, where `chain_verify.py` walks it and reads
-NAND on all four rows. What stays open is the exact 72-cell path chapter 9 describes in words,
-which no search has walked.
+entry heading east is necessary and not sufficient for that body. The paper's corridor is a separate
+matter and it is built: `chain_verify.py` walks a 48-cell, 92-step route and reads NAND on all four
+rows (item 3), and Figure 10 draws it. What this search establishes is the narrower thing it tested:
+no corridor inside that outside-only envelope reaches the entry for the mirrored body.

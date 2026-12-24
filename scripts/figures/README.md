@@ -15,6 +15,7 @@ Langton's rule as chapter 7 states it, in `checker/lib/ant.py`. The two records 
 | `onset_hist.py` | `paper/figs/fig-20-onset-hist.png` | counts against onset for k = 1 to 5 from the five exhaustive censuses, each checked to add up to the whole space and to end at the caption's largest onset (chapter 4) |
 | `clear_bus.py` | `paper/figs/fig23-clear-bus.png` | the three-stage counter, chain4_measure.build3(26, 4, 0) run for 760 steps, every number the step that cell is first excited; prints and asserts the caption's numbers: 50 live cells per block, gates at (2,15), (2,36), (2,57), the clock's 58 cells and period 57, d4 at 254, 368, 482, the first pulse's window 29 to 80 (chapter 8) |
 | `clock_organ.py` | `paper/figs/fig-19-clock-organ.png` | the Fig. 42(b) four-cell clock drawn and run: every cell period 2, the trains 101010 and 010101 in antiphase, as the caption states (chapter 23) |
+| `nand_chain.py` | `paper/figs/fig-16-nand-chain.png` | the NAND chain of chapter 9, assembled and run by calling `chain_verify.py`'s own code from the tree's `antmachine.zip`: the drawn AND at the origin, a 48-cell 92-step corridor wrapping the left side, the drawn NOT entered from the west, one continuous ant, and chapter 9's four rows 292, 292, 300 and 364 printed by the run (chapter 9); the second, cheaper-corridor circuit at 553, 553, 561 and 441 is printed beside it from `verified_open_items_2_to_7.json` and is text, not the drawing |
 | `crossing_organ.py` | `paper/figs/fig-20-crossing-organ.png` | the Fig. 42(a) transcription as one complete frame, every cell outlined, with a cell-scale inset: 56 live cells, 10 excited in the transcription's own state, a1 reaching b1, b2 never reaching a2, and D8's internal in-degree 0 (chapter 23) |
 | `arm_head.py` | `paper/figs/fig-18-arm-head.png` | the two arm-head forms of Fig. 44 transcribed cell for cell, with their ports marked: 44(b) a 5 by 2 block fed at s and o from the left, 44(c) a 2 by 5 block fed at s' and o' from below, both checked quiescent with no drift over 40 steps; the annotation records chapter 24's correction to the earlier reading of 45(b) (chapter 24) |
 | `ant_exit_spiral.py` | `paper/figs/vn-ant-exit-spiral.png` | one run from a 50 per cent cloud of half-width 8, seed 20261214, at seven steps from 137 to 2597, with the flipped cell marked both ways (chapter 7; lag as chapter 32) |
@@ -45,6 +46,7 @@ python3 scripts/figures/ant_forty_steps.py
 python3 scripts/figures/ant_highway_readset.py
 python3 scripts/figures/ant_exit_spiral.py
 python3 scripts/figures/crossing_organ.py
+python3 scripts/figures/nand_chain.py
 python3 scripts/figures/colour_ladder.py
 python3 scripts/figures/onset_hist.py
 python3 scripts/figures/clear_bus.py
