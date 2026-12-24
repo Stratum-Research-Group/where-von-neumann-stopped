@@ -91,6 +91,15 @@ def check(hot, active):
     print("at most one tap per tick:   yes")
     print("tap order:                  %s" % order)
     print("taps are ring cells:        %s" % ", ".join(str(i) for i in range(0, 24, 3)))
+    step = {(hot[t + 1][0] - hot[t][0]) % len(ring) for t in range(len(hot) - 1)}
+    tap_ticks = [t for t in range(len(active)) if active[t]]
+    gaps = {tap_ticks[i + 1] - tap_ticks[i] for i in range(len(tap_ticks) - 1)}
+    print("hot cell advances per tick: %s ring cell" % sorted(step))
+    print("a tap fires every:          %s ticks" % sorted(gaps))
+    print("one lap of the eight taps:  %d ticks; %d ticks is %d laps"
+          % (8 * sorted(gaps)[0], len(hot), len(tap_ticks) // 8))
+    assert step == {1} and gaps == {3} and len(tap_ticks) == 8 * (len(hot) // 24), \
+        "the ring does not advance one cell a tick with a tap every third cell"
 
 
 def draw(hot, ring, taps):
