@@ -10,6 +10,7 @@ rests on, and writes the PNG into `paper/figs/`.
 | `retreat_trace.py` | `paper/figs/vn-retreat-event-trace.png` | the arm's horizontal retreat with gamma and delta, four printed stages (Burks p. 275; chapter 24) |
 | `vertical_retreat_trace.py` | `paper/figs/vn-vertical-retreat-event-trace.png` | the arm's vertical retreat with gamma and delta, four stages reconstructed to p. 277's length of 47 (Burks p. 277; chapter 24) |
 | `vadv_divergence.py` | none, see `docs/fig46-vertical-advance-divergence.md` | the vertical advance as printed (Burks Fig. 46; chapter 24): 2 of 5 from the printed port, so a record and not a trace |
+| `injection_divergence.py` | none, see `docs/fig49-injection-divergence.md` | the starting-stimulus injection (Burks Fig. 49; chapter 24): the mixed-class reading delivers no pulse, so a record and not a trace |
 
 Run any of them from the repo root:
 
@@ -18,6 +19,7 @@ python3 scripts/figures/arm_advance_trace.py
 python3 scripts/figures/retreat_trace.py
 python3 scripts/figures/vertical_retreat_trace.py
 python3 scripts/figures/vadv_divergence.py
+python3 scripts/figures/injection_divergence.py
 ```
 
 Each prints the numbers the figure rests on, so a mismatch shows up in the console as well
@@ -53,3 +55,7 @@ a drawing, because a trace would have to show a drive the figure does not print:
 - **The vertical advance (Fig. 46).** 2 of 5 driven into the port chapter 24 names, and stage
   (c) cannot be reached from the three cropped ports at all. `docs/fig46-vertical-advance-divergence.md`
   has the cells, the steps and the smallest change of the drive that reaches each frame.
+- **The starting-stimulus injection (Fig. 49).** The mixed-class reading delivers no pulse and
+  leaves the tip at T120. Two class-consistent drives each deliver one pulse and restore the
+  tip, so what fails is the class reading and not the block. `docs/fig49-injection-divergence.md`
+  has both and the trace of the failing one.
