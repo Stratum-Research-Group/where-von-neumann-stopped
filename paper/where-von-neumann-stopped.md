@@ -1005,8 +1005,8 @@ chapters can rely on them without repeating the citations.
 
 
 
-<figure><img src="figs/fig-ant-40steps.png" alt="figs/fig-ant-40steps.png">
-<figcaption><strong>Figure 5.</strong> Steps 0 to 40 of the same run, sampled every 5 steps (not consecutive). The pattern grows but no diagonal exists yet: the periodic road does not begin until about step 9,978, counting from the first periodic step; 9,977 in the turn trace (chapter 27). <span class="src">Source: own run, rule as chapter 7; script figs/make_ant_figs.py.</span></figcaption></figure>
+<figure><img src="figs/vn-ant-forty-steps.png" alt="figs/vn-ant-forty-steps.png">
+<figcaption><strong>Figure 5.</strong> Steps 0 to 40 of the same run, sampled every 5 steps (not consecutive). The pattern grows but no diagonal exists yet: the periodic road does not begin until about step 9,978, counting from the first periodic step; 9,977 in the turn trace (chapter 27). Nothing is marked red here: a sample five steps apart has no single flipped cell to point at, so only the cells flipped earlier are drawn, with the ant in blue. <span class="src">Source: own run of the rule as stated in chapter 7, from checker/lib/ant.py; script scripts/figures/ant_forty_steps.py, which reads its own PNG back and compares all nine panels with the run.</span></figcaption></figure>
 
 
 <figure><img src="figs/vn-ant-transition-frames.png" alt="figs/vn-ant-transition-frames.png">
