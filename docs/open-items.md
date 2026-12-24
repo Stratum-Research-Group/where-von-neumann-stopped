@@ -40,3 +40,17 @@ reproduces the tree's two numbers and exits non-zero if it cannot: 8,050 on the 
 the right edge with the left-bit copy test. On the four-input left-bit test, where a pair must read
 `(0,0)` under `(0,0)` and `(0,1)` and `(1,1)` under `(1,0)` and `(1,1)`, the count is 0 under both
 exit criteria. So the zero does not depend on the exit fix: the copy test alone removes every walk.
+
+## Absolute paths left in the tree, deliberately
+
+Seven lines in the tree contain an absolute home path, and they stay:
+
+- one comment, `scripts/build_logos.py:21`, naming where the reference logo dimensions came from;
+- one sentence in `docs/vn29-build-record-20261222.md:37`, a dated record of what was removed;
+- five lines inside two recorded probe results,
+  `tests/vn29-constructor/11-arm46-and-crossing42a-probes/repro/probe01_tier3.txt` and
+  `probe02_results.txt`.
+
+The first two are prose about paths. The other five are inside recorded output: a result file is a
+historical artifact, and rewriting a path in it would be falsifying the record. Code paths are all
+built from the file's own location, which is what the 152-path fix did, and that count is unchanged.

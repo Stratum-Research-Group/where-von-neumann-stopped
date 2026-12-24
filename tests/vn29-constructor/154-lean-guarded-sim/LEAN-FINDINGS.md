@@ -129,3 +129,17 @@ cd tests/vn29-constructor/154-lean-guarded-sim
 ./negative_controls.sh  # both controls must be rejected
 ./cross_check_rule.sh   # Lean rule against vn29.py's rule, all 29^5 (about 60 s)
 ```
+
+## Verified on main
+
+The checks above were run on the branch before the merge. On the merged tree the user re-ran all
+four at `2059486` and all four passed with the numbers recorded above: the comparator gate
+(`check.sh`), the rule cross-check (`cross_check_rule.sh`) with `count 20511149` and
+`hash 4939036776235510387` on both sides, and both negative controls rejected by
+`negative_controls.sh`. The verification therefore stands on `main`, and it was made by the user's
+run, not by the branch author's.
+
+The Python side of the rule hash was re-run again on a fresh clone of `2059486` and prints
+`python count 20511149 hash 4939036776235510387`, the same number. The Lean side needs the Lean
+toolchain; the machine that holds this checkout did not have it, so the Lean half is the user's run
+above.
