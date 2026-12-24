@@ -4,7 +4,7 @@ Split by what each of the five Chapter 35 open questions needs (`cbc473a`):
 
 ## A. Compute Batteries (for Nick's machine)
 1. **Slow re-entry tail exponent at large `k`**:
-   - Runnable program: `tests/langton-ant/k6-100m-sampler/pilot_12k_60k.py` (or full `k >= 16384` sweep writing JSON under `tests/langton-ant/open-problems/results/`).
+   - Runnable program: `tests/langton-ant/k6-100m-sampler/onset_k6_sample.py` (or full `k >= 16384` sweep writing JSON under `tests/langton-ant/open-problems/results/`).
    - Pass condition: power-law tail exponent $\alpha$ measured with 95% CI excluding flat/exponential; inconclusive if $< 100$ slow-tail samples.
 2. **Six-colour rule space ($24^6 = 191,102,976$ rules)**:
    - Runnable program: sharded C/Python census in the shape of `tests/langton-ant/open-problems/code/` writing `results/six_colour_census.json`.
