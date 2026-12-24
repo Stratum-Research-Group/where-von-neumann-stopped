@@ -61,6 +61,24 @@ The first two are prose about paths. The other five are inside recorded output: 
 historical artifact, and rewriting a path in it would be falsifying the record. Code paths are all
 built from the file's own location, which is what the 152-path fix did, and that count is unchanged.
 
+## Figures 8 and 9: the digitisation and the library disagree at eight cells
+
+**What is now backed.** `scripts/figures/gate_grids.py` draws both gates from `antlib.GATES` in the
+committed palette, checks its own PNG cell for cell, and compares every cell with the committed
+digitisation, which is kept at
+`tests/vn29-constructor/01-stage2-figure-fidelity/gate_transcriptions/`. The direction colouring is
+reproducible and checked. The hatched breaks and the 600 dpi remain provenance with no artifact in the
+tree; the captions keep that claim on the author's word.
+
+**What it found.** Four cells per gate disagree, and they are the output register's cells. In the AND,
+rows 20 and 21 at columns 9 and 10: the digitisation has blue above tan, the library tan above blue.
+In the NOT, rows 11 and 12 at the same columns, the same swap. The figures draw the library and the
+reference copy keeps the digitisation; neither was adjusted.
+
+**What would close it.** The author's word on which reading the figures should carry at those eight
+cells, and a one-line change to the captions' phrase "coloured by the arrow direction the digitiser
+recorded" if the drawing is to stay the library's.
+
 ## A caption number that a run does not reproduce
 
 ### 5. Figure 13's swept width: measured, 10 at all 104 phases

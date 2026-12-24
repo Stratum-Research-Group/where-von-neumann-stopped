@@ -25,8 +25,8 @@ here, not passing.
 | 5 forty steps | `ant_forty_steps.py` measures the longest run (four, and three at step 40); 9,978 is the ladder's, 9,977 is chapter 27's printed onset | tested by run and printed number |
 | 6 transient and road | `ant_transition_frames.py` measures both paths and the shift between them | tested by run |
 | 7 the machine | `arch_machine.py` checks blocks and arrows; the counts are chapter 8's and chapter 9's | tested by printed number |
-| 8 AND | no generator: `gate_grids.json` is not in the tree | untestable, blocked in `open-items.md` |
-| 9 NOT | no generator: same package | untestable, blocked |
+| 8 AND | `gate_grids.py` draws it from `antlib.GATES`, checks its own cells, and compares every cell against the committed digitisation: 4 cells disagree, below | direction reproducible, digitisation differs at 4 cells |
+| 9 NOT | same, and the same 4-cell pattern | direction reproducible, digitisation differs at 4 cells |
 | 10 the chain | `nand_chain.py` runs the chain and prints 292/292/300/364; it now also prints the entry (0,5), the corridor from (28,5), the NOT entry (0,27) and the output (9,33),(10,33), which the caption states | tested by run |
 | 11 the tapes | `arch_tapes.py` checks blocks and arrows; the claims are chapter 17's and 20's | tested by construction and printed number |
 | 12 tree against merge | no generator: the colour and merge packages are not in the tree | untestable, blocked |
@@ -56,6 +56,25 @@ smallest projection: 10 at every one of the 104 phases, printed and asserted, wi
 7.071068 the band width chapter 21 states. The first attempt at this measured the read set's bounding
 box in x and in y instead, got 8, 7 and 6, and called the caption unbacked; the caption was right and
 the quantity was wrong.
+
+**Figures 8 and 9: what the generator establishes, and what it does not.** `scripts/figures/gate_grids.py`
+draws both gates from `antlib.GATES` in the committed figures' palette, to-left blue and to-right tan,
+with grey where the committed figure has a hatched break, the same title and the same legend. It
+reads its own PNG back cell for cell and every cell matches the library. It then reads the committed
+digitisation, kept at `tests/vn29-constructor/01-stage2-figure-fidelity/gate_transcriptions/`, and
+compares every cell: 616 cells for the AND and 234 for the NOT, of which 14 and 5 are hatched.
+
+What that establishes: the direction colouring is reproducible from the library and checked against
+the digitisation. What it does not: the hatched breaks and the 600 dpi are provenance with no artifact
+in the tree, and the captions keep that claim on the author's word.
+
+What it found, and it is reported rather than reconciled: four cells per gate disagree. In the AND
+they are rows 20 and 21, columns 9 and 10, where the digitisation has blue above tan and the library
+has tan above blue; in the NOT, rows 11 and 12, the same two columns, the same swap. Those are the
+output register's cells in both gates. The figure draws the library, the reference copy keeps the
+digitisation, and neither was adjusted. The captions' phrase "coloured by the arrow direction the
+digitiser recorded" is now true of the drawing except at those eight cells, and the caption question
+is the author's.
 
 **Figure 10's corridor shape.** The caption says the corridor wraps the left side and threads the
 empty cells around the second gate. The run settles its size (48 cells, 92 steps) and its endpoints,
