@@ -56,8 +56,8 @@ def draw():
     B.draw_blocks(ax, SPECS)
     for x in (28, 84, 140):
         B.draw_arrow(ax, (x, 24), (x, 36))
-    B.draw_arrow(ax, (102, 36), (152, 36), "no pass has to be designed here", dashed=True, rad=-0.15,
-                 size=6.2, label_at=(127, 28))
+    B.draw_arrow(ax, (84, 54), (140, 54), "no pass has to be designed here", dashed=True, rad=0.20,
+                 size=6.2, label_at=(112, 65))
     fig.text(0.30, 0.025,
              "the highway is the only one of the three that puts back what it read (chapter 20)",
              fontsize=7.2, color=B.INK, va="bottom")

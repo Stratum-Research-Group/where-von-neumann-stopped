@@ -291,6 +291,22 @@ def _bezier(a, b, rad, t):
             u * u * a[1] + 2 * u * t * cy + t * t * b[1])
 
 
+def _crossings(arrows):
+    """Two connectors may not pass through each other: a crossing reads as a junction that is not one."""
+    out = []
+    for i, a1 in enumerate(arrows):
+        for j, a2 in enumerate(arrows):
+            if j <= i:
+                continue
+            pts1 = [_bezier(a1["a"], a1["b"], a1["rad"], k / 24.0) for k in range(1, 24)]
+            pts2 = [_bezier(a2["a"], a2["b"], a2["rad"], k / 24.0) for k in range(1, 24)]
+            hit = any(abs(p[0] - q[0]) < 1.2 and abs(p[1] - q[1]) < 1.2 for p in pts1 for q in pts2)
+            if hit:
+                out.append((a1["label"] or "arrow %d" % i, "crosses another arrow's line",
+                            "no crossing"))
+    return out
+
+
 def check_arrows(im, arrows, specs, box, extent):
     """Every arrow leaves a block and arrives at one, and the ink is continuous along its path."""
     out = []
@@ -337,6 +353,7 @@ def check_arrows(im, arrows, specs, box, extent):
                 gaps += 1
         if gaps > 2:
             out.append((name, "no line along %d of 23 samples" % gaps, "a continuous line"))
+    out += _crossings(arrows)
     return out
 
 
@@ -418,6 +435,14 @@ def selftest(path, specs, box, extent, dpi=200):
         got = check_arrows(im0, probe, specs, box, extent)
         assert got, "the arrow rule did not catch an arrow that starts on another arrow's head"
         print("selftest, %-42s caught: %s" % ("an arrow starting on another arrow's head", got[0][1]))
+
+    probe = [dict(a=(0, 0), b=(10, 10), rad=0.0, label="probe one", label_at=(None, None),
+                  dashed=False),
+             dict(a=(0, 10), b=(10, 0), rad=0.0, label="probe two", label_at=(None, None),
+                  dashed=False)]
+    got = _crossings(probe)
+    assert got, "the crossing rule did not catch two arrows that pass through each other"
+    print("selftest, %-42s caught: %s" % ("two arrows crossing", got[0][1]))
 
     for case in cases:
         name, im, kind = case[0], case[1], case[2]
