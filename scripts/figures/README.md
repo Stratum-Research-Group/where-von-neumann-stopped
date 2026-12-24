@@ -1,8 +1,8 @@
 # Figure sources
 
-Each script is self-contained: it runs the operation from the 29-state rule in
-`tests/vn29-constructor/01-stage2-figure-fidelity/vn29.py`, prints the numbers the figure
-rests on, and writes the PNG into `paper/figs/`.
+Each script is self-contained: it runs the operation from the 29-state rule in the `vn29.py`
+it imports, prints the numbers the figure rests on, and, where there is a figure, writes the
+PNG into `paper/figs/`. The two records print only.
 
 | script | figure | operation |
 | --- | --- | --- |
@@ -34,7 +34,7 @@ smallest *k* at which the cell holds the state the printed frame shows. That *k*
 the connector starts from. It is a prefix test, not a single-bit flip: it establishes that
 the effect does not happen without that bit, given the bits before it.
 
-Two readings the figures depend on:
+Readings the figures depend on:
 
 - **The advance** runs on arm3.py's `FRAME_A`, the Fig. 45(a) transcription. Three of its
   four effects are gated by their bit; B2 to U is timed by its bit rather than gated, since
@@ -44,7 +44,7 @@ Two readings the figures depend on:
   row offset is what the figure carries and what the earlier aligned reading lost.
 - **The emitter** is `SEQUENCER-ARM` from `tests/vn29-constructor/153-crossover/`. Its pattern is
   a ROM: the pulser carries the opcode sequence, so the same nineteen bits are the drive and
-  the program. Two of its four effects are gated by a bit and two are not. `(50,11)` to T010 is
+  the program. Three of its four effects are gated by a bit and one is not. `(50,11)` to T010 is
   gated by bit 6, `(49,11)` to T020 by bit 10, `(49,10)` to T030 by bit 13; `(50,10)` to T110 is
   gated by nothing, since every one of the nineteen flips loses it while a seventeen-bit prefix
   still lands it, so it is timed by the train's tail and the figure says so. The delay after a

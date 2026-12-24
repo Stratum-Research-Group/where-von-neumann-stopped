@@ -5,7 +5,8 @@ Operation: the vertical retreat with construction of gamma and delta, driven wit
 reconstructed stage strings on the vertical stem (Burks p. 277; chapter 24).
 
 The book prints no sequence for this operation, only its length, 47 bits (p. 277). The block
-is Fig. 44(c), the vertical arm tip at the 1200-dpi reading:
+is Fig. 44(c), the vertical arm tip, with the reading that matches the column the figure
+draws:
 
     row 1   A1 T100   B1 T100
     row 2   A2 T110   B2 T010          A2 special-up, as Fig. 44(c) draws the left column
